@@ -20,10 +20,25 @@ class Program
             return ElevatedDriverHelper.Run(args);
         }
 
+        var exitRequested = SingleInstanceGuard.IsExitRequest(args);
         using var singleInstance = SingleInstanceGuard.TryAcquire();
         if (singleInstance == null)
         {
-            SingleInstanceGuard.SignalExistingInstance();
+            if (exitRequested)
+            {
+                SingleInstanceGuard.SignalExistingInstanceToExit();
+            }
+            else
+            {
+                SingleInstanceGuard.SignalExistingInstance();
+            }
+
+            return 0;
+        }
+
+        if (exitRequested)
+        {
+            // Nothing is running, so there is nothing to close.
             return 0;
         }
 

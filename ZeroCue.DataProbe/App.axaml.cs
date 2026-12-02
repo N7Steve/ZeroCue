@@ -34,6 +34,10 @@ public partial class App : Application
             desktop.MainWindow = mainWindow;
             SingleInstanceGuard.Current?.ListenForShowRequests(() =>
                 Avalonia.Threading.Dispatcher.UIThread.Post(RestoreMainWindow));
+            // "zerocue.exe --exit" (the updater) closes through the same path as
+            // Tray > Exit, so Disconnect releases every held key before the process ends.
+            SingleInstanceGuard.Current?.ListenForExitRequests(() =>
+                Avalonia.Threading.Dispatcher.UIThread.Post(ShutdownApplication));
         }
 
         base.OnFrameworkInitializationCompleted();

@@ -19,6 +19,24 @@ safety-critical.
 
 Run build + both test suites + the scripts before declaring work done.
 
+## Local install (do this after every finished implementation)
+
+The user runs a permanent, updatable install in `%LOCALAPPDATA%\Programs\ZeroCue`
+(Start Menu/Desktop shortcuts, "Installed apps" entry, autostart repointed there).
+Profiles and settings live in `%APPDATA%\ZeroCue` and survive updates.
+
+When a new implementation is finished and build + tests + checks are green, run:
+
+`powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-local.ps1`
+
+It publishes the build, closes the running ZeroCue (`zerocue.exe --exit`, a clean shutdown
+that releases held keys; it force-closes only builds that do not answer), updates the install
+and relaunches it. **The user has given standing permission to close and relaunch ZeroCue for
+this**; do not ask first. This is the only exception to rule 1 below: launching the user's
+installed app is allowed, but never run driver operations or drive the controller yourself.
+The script aborts if an elevated driver helper is running: wait and retry, never kill it.
+Do not create new portable copies on the Desktop; uninstall is `uninstall.ps1` in the install folder.
+
 ## Code map (`ZeroCue.DataProbe/`, the app project; the name is historical)
 
 - `Services/Drivers/` — driver install/restore.

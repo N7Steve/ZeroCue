@@ -323,7 +323,9 @@ namespace ZeroCue.DataProbe.Services
             ["MacroClear"] = "Clear Macro",
             ["MacroRepeatWhileHeld"] = "Repeat while held",
             ["MacroRecordFixedDelay"] = "Record fixed delay",
-            ["TriggerOutputScrollHint"] = "Scroll to change output percentage"
+            ["TriggerOutputScrollHint"] = "Scroll to change output percentage",
+            ["ToggleHold"] = "Toggle hold",
+            ["ToggleHoldDescription"] = "Press once to hold the output down, press again to release it."
         };
 
         private static readonly Dictionary<string, string> SpanishStrings = new()
@@ -634,7 +636,9 @@ namespace ZeroCue.DataProbe.Services
             ["MacroClear"] = "Limpiar macro",
             ["MacroRepeatWhileHeld"] = "Repetir mientras se mantiene pulsado",
             ["MacroRecordFixedDelay"] = "Grabar con delay fijo",
-            ["TriggerOutputScrollHint"] = "Desplaza para cambiar el porcentaje de salida"
+            ["TriggerOutputScrollHint"] = "Desplaza para cambiar el porcentaje de salida",
+            ["ToggleHold"] = "Mantener fijo",
+            ["ToggleHoldDescription"] = "Pulsa una vez para dejar la salida pulsada y otra vez para soltarla."
         };
 
         public static void SetLanguage(string? languageCode)

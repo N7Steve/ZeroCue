@@ -493,6 +493,7 @@ namespace ZeroCue.DataProbe.ViewModels
                     OnPropertyChanged(nameof(IsRemapInputTabMouse));
                     OnPropertyChanged(nameof(IsRemapInputTabAction));
                     OnPropertyChanged(nameof(IsRemapInputTabMacro));
+                    OnPropertyChanged(nameof(IsToggleHoldOptionVisible));
 
                     if (IsRemapInputTabMacro)
                     {
@@ -515,6 +516,63 @@ namespace ZeroCue.DataProbe.ViewModels
         public bool IsRemapInputTabAction => RemapInputTabIndex == 3;
         public bool IsRemapInputTabMacro => RemapInputTabIndex == 4;
         public bool IsActionInputTabEnabled => CanUseActionsForGesture(SelectedRemapGestureType);
+
+        // Gamepad, keyboard and mouse outputs can be latched; actions and macros cannot.
+        public bool IsToggleHoldOptionVisible => RemapInputTabIndex is 0 or 1 or 2;
+
+        private bool _remapToggleHold;
+
+        /// <summary>
+        /// "Toggle hold" option of the remap dialog: outputs picked while it is on are mapped as
+        /// "Toggle:&lt;output&gt;" (first press holds, next press releases). Changing it also
+        /// converts the current mapping of the selected gesture when that mapping can be latched.
+        /// </summary>
+        public bool RemapToggleHold
+        {
+            get => _remapToggleHold;
+            set
+            {
+                if (!SetProperty(ref _remapToggleHold, value))
+                {
+                    return;
+                }
+
+                ApplyToggleHoldToCurrentMapping(value);
+            }
+        }
+
+        private void SyncRemapToggleHoldFromTarget(string target)
+        {
+            // Bypasses the setter: reflecting the stored mapping must not rewrite it.
+            SetProperty(ref _remapToggleHold, ToggleHoldTarget.IsToggleTarget(target), nameof(RemapToggleHold));
+        }
+
+        private string ApplyToggleHoldOption(string target)
+        {
+            var output = ToggleHoldTarget.Unwrap(target);
+            return RemapToggleHold && ToggleHoldTarget.CanToggle(output)
+                ? ToggleHoldTarget.Create(output)
+                : target;
+        }
+
+        private void ApplyToggleHoldToCurrentMapping(bool toggleHold)
+        {
+            if (!IsRemapping || string.IsNullOrWhiteSpace(RemappingTargetName))
+            {
+                return;
+            }
+
+            var current = _service.GetRemapTarget(RemappingTargetName, SelectedRemapGestureType, IsShiftMode);
+            var output = ToggleHoldTarget.Unwrap(current);
+            if (!ToggleHoldTarget.CanToggle(output) || ToggleHoldTarget.IsToggleTarget(current) == toggleHold)
+            {
+                return;
+            }
+
+            var updated = toggleHold ? ToggleHoldTarget.Create(output) : output;
+            ApplyRemap(RemappingTargetName, updated);
+            DetectedTarget = updated;
+        }
 
         private bool _isMacroRecording;
         private long _macroRecordingLastEventMs;
@@ -3579,6 +3637,7 @@ namespace ZeroCue.DataProbe.ViewModels
 
         private int GetInitialRemapInputTabIndex(string target)
         {
+            target = ToggleHoldTarget.Unwrap(target);
             if (string.IsNullOrWhiteSpace(target) || target == "Sin Mapeo" || target == "Original")
             {
                 return 0;
@@ -4197,6 +4256,7 @@ namespace ZeroCue.DataProbe.ViewModels
             }
 
             key = ApplyPendingTriggerOutputPercent(key);
+            key = ApplyToggleHoldOption(key);
             DetectedTarget = key;
             ClearShiftModifierIfOverwritten(RemappingTargetName, SelectedRemapGestureType, DetectedTarget);
             _service.SetRemapTarget(RemappingTargetName, SelectedRemapGestureType, DetectedTarget, IsShiftMode);
@@ -4465,6 +4525,7 @@ namespace ZeroCue.DataProbe.ViewModels
         {
             if (string.IsNullOrEmpty(RemappingTargetName)) return;
             DetectedTarget = _service.GetRemapTarget(RemappingTargetName, SelectedRemapGestureType, IsShiftMode);
+            SyncRemapToggleHoldFromTarget(DetectedTarget);
         }
 
         private void NotifyRemapGestureStateChanged()

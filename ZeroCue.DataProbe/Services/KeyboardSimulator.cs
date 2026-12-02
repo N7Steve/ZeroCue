@@ -180,8 +180,13 @@ namespace ZeroCue.DataProbe.Services
             SendInput(1, new[] { input }, Marshal.SizeOf(typeof(INPUT)));
         }
 
-        private static ushort GetVirtualKey(string keyName)
+        internal static ushort GetVirtualKey(string keyName)
         {
+            if (TryGetFunctionKey(keyName, out var functionKey))
+            {
+                return functionKey;
+            }
+
             if (keyName.StartsWith("Key", StringComparison.OrdinalIgnoreCase) &&
                 keyName.Length == 4 &&
                 char.IsLetter(keyName[3]))
@@ -198,12 +203,13 @@ namespace ZeroCue.DataProbe.Services
 
             return keyName.ToUpperInvariant() switch
             {
-                "LSHIFT" => 0xA0,
-                "RSHIFT" => 0xA1,
-                "LCTRL" => 0xA2,
-                "RCTRL" => 0xA3,
-                "LALT" => 0xA4,
-                "RALT" => 0xA5,
+                // The mapping UI and the macro recorder use the Left*/Right* names.
+                "LSHIFT" or "LEFTSHIFT" => 0xA0,
+                "RSHIFT" or "RIGHTSHIFT" => 0xA1,
+                "LCTRL" or "LEFTCTRL" => 0xA2,
+                "RCTRL" or "RIGHTCTRL" => 0xA3,
+                "LALT" or "LEFTALT" => 0xA4,
+                "RALT" or "RIGHTALT" => 0xA5,
                 "SPACE" => 0x20,
                 "ENTER" => 0x0D,
                 "RETURN" => 0x0D,
@@ -267,6 +273,23 @@ namespace ZeroCue.DataProbe.Services
                 "OEMQUESTION" => 0xBF,
                 _ => 0
             };
+        }
+
+        /// <summary>F1..F24 map to VK_F1 (0x70)..VK_F24 (0x87).</summary>
+        private static bool TryGetFunctionKey(string keyName, out ushort virtualKey)
+        {
+            virtualKey = 0;
+            if (keyName.Length is < 2 or > 3
+                || (keyName[0] != 'F' && keyName[0] != 'f')
+                || !int.TryParse(keyName.AsSpan(1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number)
+                || number < 1
+                || number > 24)
+            {
+                return false;
+            }
+
+            virtualKey = (ushort)(0x70 + number - 1);
+            return true;
         }
     }
 }

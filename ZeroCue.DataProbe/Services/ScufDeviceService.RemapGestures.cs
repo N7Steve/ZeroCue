@@ -44,6 +44,8 @@ namespace ZeroCue.DataProbe.Services
         private readonly Dictionary<string, CancellationTokenSource> _macroPlaybackCancellations = new Dictionary<string, CancellationTokenSource>();
         private readonly Dictionary<string, int> _macroOutputRefs = new Dictionary<string, int>();
         private readonly HashSet<string> _macroFrameTargets = new HashSet<string>();
+        private readonly ToggleHoldLatch _toggleHoldLatch = new ToggleHoldLatch();
+        private readonly List<(string Output, bool IsHeld)> _toggleHoldChanges = new List<(string Output, bool IsHeld)>();
         private const int XInputMismatchMinimumSamples = 3;
         private const int XInputVerificationIntervalMs = 50;
         private long _lastXInputVerificationMs;
@@ -349,6 +351,33 @@ namespace ZeroCue.DataProbe.Services
             }
         }
 
+        /// <summary>
+        /// Turns "Toggle:" targets into latched outputs. Runs after macros so a macro step
+        /// that resolves to a toggle mapping flips it too, and before the output stage.
+        /// </summary>
+        private void ProcessToggleHoldTargets(HashSet<string> frameTargets)
+        {
+            _toggleHoldChanges.Clear();
+            _toggleHoldLatch.Process(frameTargets, _toggleHoldChanges);
+            foreach (var (output, isHeld) in _toggleHoldChanges)
+            {
+                LogInput($"[INPUT] Toggle hold {output} {(isHeld ? "latched" : "released")}.");
+            }
+        }
+
+        /// <summary>
+        /// Releases every toggle-held output. The next frame drops them from the output set,
+        /// which sends the key/button up; teardown also goes through ReleaseAllSyntheticOutputs.
+        /// </summary>
+        public void ReleaseToggleHolds(string reason)
+        {
+            var released = _toggleHoldLatch.ReleaseAll();
+            if (released > 0)
+            {
+                LogInput($"[INPUT] Released {released} toggle-held output(s) reason={reason}.");
+            }
+        }
+
         private bool TryGetMacroFromTarget(string macroTarget, out MacroDefinition macro)
         {
             macro = null!;
@@ -599,6 +628,8 @@ namespace ZeroCue.DataProbe.Services
         public void ReleaseAllSyntheticOutputs(string reason)
         {
             int released = 0;
+            // Clear the latch first so a frame built after this point cannot press them again.
+            ReleaseToggleHolds(reason);
             lock (_macroPlaybackLock)
             {
                 foreach (var cts in _macroPlaybackCancellations.Values)
@@ -793,6 +824,9 @@ namespace ZeroCue.DataProbe.Services
         {
             _gestureStates.Remove(GetGestureStateKey(sourceName, false));
             _gestureStates.Remove(GetGestureStateKey(sourceName, true));
+            // An edited mapping may no longer contain the toggle that latched an output,
+            // which would leave it held with no way to release it.
+            ReleaseToggleHolds("remap-changed");
             foreach (var target in _previousFrameTargets.Where(t => !IsXboxButton(t)).ToArray())
             {
                 KeyboardSimulator.KeyUp(target);
@@ -881,6 +915,11 @@ namespace ZeroCue.DataProbe.Services
 
         private static string NormalizeVirtualTarget(string target)
         {
+            if (ToggleHoldTarget.IsToggleTarget(target))
+            {
+                return ToggleHoldTarget.Create(NormalizeVirtualTarget(ToggleHoldTarget.GetOutput(target)));
+            }
+
             var baseTarget = VirtualTarget.GetBaseTarget(target);
             var normalizedTarget = baseTarget switch
             {

@@ -273,6 +273,8 @@ namespace ZeroCue.DataProbe.Services
 
         public static string? GetIconUri(string mapping, MappingIconInputKind inputKind)
         {
+            // A toggle-hold mapping shows the icon of the output it latches.
+            mapping = ToggleHoldTarget.Unwrap(mapping);
             if (string.IsNullOrWhiteSpace(mapping) || mapping == "Sin Mapeo")
                 return null;
 
@@ -295,6 +297,7 @@ namespace ZeroCue.DataProbe.Services
 
         public static string GetFallbackText(string mapping)
         {
+            mapping = ToggleHoldTarget.Unwrap(mapping);
             if (string.IsNullOrWhiteSpace(mapping) || mapping == "Sin Mapeo")
                 return string.Empty;
 

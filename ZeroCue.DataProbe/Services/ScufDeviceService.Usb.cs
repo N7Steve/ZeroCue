@@ -1276,6 +1276,7 @@ namespace ZeroCue.DataProbe.Services
 
                     AddActivePulseTargets(_frameTargets, now);
                     ProcessMacroTargets(_frameTargets);
+                    ProcessToggleHoldTargets(_frameTargets);
                     ProcessActionTargets(_frameTargets);
                     ObserveMacroControllerStates(new (string Target, bool IsPressed)[]
                     {

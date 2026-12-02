@@ -36,6 +36,8 @@ Corsair or SCUF Gaming.
 - Wired and wireless-receiver controller communication.
 - Xbox-compatible virtual controller output through ViGEm.
 - Face-button, paddle, G-key, keyboard, mouse, macro, and shifted mappings.
+- Toggle hold: one press latches a key, mouse button or pad input down, the
+  next press releases it.
 - Per-profile stick curves, deadzones, trigger curves, rumble, RGB, eco mode,
   and automatic application linking.
 - Profile import and export through portable, versioned JSON files. Machine-local

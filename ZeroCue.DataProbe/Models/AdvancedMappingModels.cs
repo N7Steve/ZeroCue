@@ -97,9 +97,10 @@ namespace ZeroCue.DataProbe.Models
         public bool HasTargetText => TargetIcon == null && string.IsNullOrWhiteSpace(TargetFallbackText) && !string.IsNullOrWhiteSpace(Target);
         public bool HasTargetContent => HasTargetIcon || HasTargetFallback || HasTargetText;
         public bool HasTriggerOutputPercent =>
-            VirtualTarget.IsTriggerTarget(Target)
-            && VirtualTarget.GetTriggerOutputPercent(Target) < 100;
-        public string TriggerOutputPercentLabel => $"{VirtualTarget.GetTriggerOutputPercent(Target)}%";
+            VirtualTarget.IsTriggerTarget(ToggleHoldTarget.Unwrap(Target))
+            && VirtualTarget.GetTriggerOutputPercent(ToggleHoldTarget.Unwrap(Target)) < 100;
+        public string TriggerOutputPercentLabel => $"{VirtualTarget.GetTriggerOutputPercent(ToggleHoldTarget.Unwrap(Target))}%";
+        public bool IsToggleHold => ToggleHoldTarget.IsToggleTarget(Target);
 
         public bool IsHighlighted
         {

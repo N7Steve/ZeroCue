@@ -937,6 +937,15 @@
                                     </StackPanel>
                                 </Border>
 
+                                <Border Classes="mappingContextChip" IsVisible="{Binding IsToggleHoldOptionVisible}" ToolTip.Tip="{DynamicResource ToggleHoldDescription}">
+                                    <CheckBox IsChecked="{Binding RemapToggleHold}" Foreground="{DynamicResource TextHeaderColor}" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                            <materialIcons:MaterialIcon Kind="Lock" Width="14" Height="14" Foreground="{DynamicResource AccentColor}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource ToggleHold}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+
                                 <Border Classes="mappingContextChip" MinWidth="132" IsVisible="{Binding IsGestureDelayEditorVisible}">
                                     <Grid ColumnDefinitions="*,58" VerticalAlignment="Center">
                                         <StackPanel Grid.Column="0" Spacing="2">

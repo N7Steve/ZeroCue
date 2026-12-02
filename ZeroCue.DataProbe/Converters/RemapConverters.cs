@@ -48,6 +48,8 @@ namespace ZeroCue.DataProbe.Converters
             {
                 "Original" => LocalizationService.Get("Original"),
                 "Sin Mapeo" => LocalizationService.Get("Unmapped"),
+                _ when ToggleHoldTarget.IsToggleTarget(target) =>
+                    $"{LocalizationService.Get("ToggleHold")}: {ToggleHoldTarget.GetOutput(target)}",
                 _ => target
             };
 
@@ -68,7 +70,40 @@ namespace ZeroCue.DataProbe.Converters
 
             var target = RemapConverterTargetResolver.GetTarget(name);
             var displayValue = target == "Original" ? name : target;
+            var content = BuildContent(name, displayValue);
+            return ToggleHoldTarget.IsToggleTarget(displayValue)
+                ? AddToggleHoldBadge(content)
+                : content;
+        }
 
+        private static Control AddToggleHoldBadge(Control content)
+        {
+            var panel = new Panel
+            {
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            panel.Children.Add(content);
+            panel.Children.Add(new Border
+            {
+                Background = new SolidColorBrush(Color.Parse("#FFB300")),
+                CornerRadius = new Avalonia.CornerRadius(11),
+                Padding = new Avalonia.Thickness(4),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Top,
+                Child = new Material.Icons.Avalonia.MaterialIcon
+                {
+                    Kind = Material.Icons.MaterialIconKind.Lock,
+                    Width = 16,
+                    Height = 16,
+                    Foreground = new SolidColorBrush(Color.Parse("#10141C"))
+                }
+            });
+            return panel;
+        }
+
+        private static Control BuildContent(string name, string displayValue)
+        {
             if (displayValue == "Sin Mapeo" || string.IsNullOrWhiteSpace(displayValue))
             {
                 displayValue = name.StartsWith("Paddle_") || name.StartsWith("SAX_") || name.StartsWith("G")

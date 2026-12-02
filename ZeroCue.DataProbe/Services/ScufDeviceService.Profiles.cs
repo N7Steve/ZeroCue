@@ -127,6 +127,9 @@ namespace ZeroCue.DataProbe.Services
                     var profile = JsonSerializer.Deserialize<ScufProfile>(json);
                     if (profile != null)
                     {
+                        // A latched output belongs to the profile that latched it; the new
+                        // profile may have no toggle left to release it.
+                        ReleaseToggleHolds("profile-load");
                         if (profile.ShiftModifierButton != null) ShiftModifierButton = profile.ShiftModifierButton;
 
                         RgbRed = profile.RgbRed;
@@ -453,6 +456,7 @@ namespace ZeroCue.DataProbe.Services
 
         public void ResetToDefaults()
         {
+            ReleaseToggleHolds("reset-defaults");
             ShiftModifierButton = string.Empty;
             TriggerCurve = "Lineal";
             CustomCurveX = new double[] { 0.0, 0.25, 0.5, 0.75, 1.0 };

@@ -376,6 +376,16 @@
                                                                                                 Margin="0,0,-4,-3">
                                                                                             <TextBlock Text="{Binding TriggerOutputPercentLabel}" Foreground="#10141C" FontSize="10" FontWeight="Bold"/>
                                                                                         </Border>
+                                                                                        <Border IsVisible="{Binding IsToggleHold}"
+                                                                                                Background="{DynamicResource AccentColor}"
+                                                                                                CornerRadius="8"
+                                                                                                Padding="3"
+                                                                                                HorizontalAlignment="Right"
+                                                                                                VerticalAlignment="Top"
+                                                                                                Margin="0,-3,-4,0"
+                                                                                                ToolTip.Tip="{DynamicResource ToggleHoldDescription}">
+                                                                                            <materialIcons:MaterialIcon Kind="Lock" Width="12" Height="12" Foreground="#10141C"/>
+                                                                                        </Border>
                                                                                     </Grid>
                                                                                 </Button>
                                                                                 <Border Grid.Column="3" Width="42">

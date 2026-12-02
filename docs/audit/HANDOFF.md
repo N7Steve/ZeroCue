@@ -122,6 +122,26 @@ Las 4 operaciones (restaurar e instalar, cable y receptor) terminaron bien.
   cable y receptor, y repetir la prueba de restaurar mientras el mando conecta. Si vuelve a aparecer
   Code 10, instalar debe terminar en segundos con el mensaje de error.
 
+### 1.4 Función nueva: «Mantener fijo» (toggle hold), publicada en `v0.1.0-alpha.20` (02/12/2026)
+
+Petición de un usuario: G5 → pulsar una vez deja F pulsada, pulsar otra vez la suelta.
+- Target nuevo `Toggle:<salida>` (`Models/ToggleHoldTarget.cs`): vale para teclas, botones de ratón y
+  botones/gatillos del pad virtual, en cualquier gesto (simple, doble toque, mantener, al pulsar,
+  al soltar). No admite acciones, macros, rueda ni movimiento de ratón.
+- `Services/ToggleHoldLatch.cs`: flanco de subida del target → alterna el latch; el latch añade la
+  salida a `_frameTargets` en cada frame (tras macros, antes de acciones). Se suelta en
+  `ReleaseAllSyntheticOutputs`, al cargar perfil, al restablecer valores y al editar un mapeo.
+- UI: casilla «Mantener fijo» en el pie del diálogo de remapeo (pestañas mando/teclado/ratón) y
+  candado en la vista del mando y en mapeos avanzados.
+- IN-6 parcial: `KeyboardSimulator` ya resuelve F1–F24 y `LeftShift/RightShift/LeftCtrl/...`
+  (antes no enviaban nada). Siguen faltando scan codes y la tecla extendida.
+- Sin cambio de esquema de perfil (el target es un string más).
+- Instalación local permanente: `scripts/install-local.ps1` (en `%LOCALAPPDATA%\Programs\ZeroCue`;
+  ver AGENTS.md). `zerocue.exe --exit` cierra la instancia abierta por la vía normal de salida.
+- **Validar con hardware:** cable y receptor; G5 → Mantener fijo F y G4 → Mantener fijo Shift izq.;
+  cerrar la app y desconectar con F fijada (no debe quedar pulsada); cambiar de perfil con F fijada.
+  Por cable sin ViGEmBus no funciona (IN-10, igual que el resto de mapeos a teclado).
+
 ## 2. Lo primero que hay que hacer
 
 1. **Recoger el resultado de la prueba con hardware de la dev.5** (dev.2–dev.4 analizadas en §1.1–§1.3). El log está en

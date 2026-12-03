@@ -48,6 +48,7 @@ namespace ZeroCue.DataProbe.Services
         private const int GlobalTimeoutMs = 30_000;
         private const int MaxAttempts = 5;
         private const int MaxEnumerationAttempts = 8;
+        private const int InitialHeartbeatSpacingMs = 500;
 
         private readonly Action<string> _uiLogger;
         private readonly SemaphoreSlim _ioLock;
@@ -266,6 +267,11 @@ namespace ZeroCue.DataProbe.Services
                         await sessionController.StartHeartbeatAsync(ct);
 
                         failureStage = "StableSessionWindow";
+                        if (_options.StableSessionTargetMs <= 0)
+                        {
+                            Log("Stable session window skipped; the background heartbeat controller monitors the session.");
+                        }
+
                         var stableSw = Stopwatch.StartNew();
                         while (stableSw.ElapsedMilliseconds < _options.StableSessionTargetMs)
                         {
@@ -600,7 +606,14 @@ namespace ZeroCue.DataProbe.Services
                     }
                 }
 
-                await Task.Delay(500, ct);
+                // Do not wait after the last heartbeat that fits in the window: that wait only
+                // delays the connection without validating anything.
+                if (sw.ElapsedMilliseconds + InitialHeartbeatSpacingMs >= _options.FirstHeartbeatWindowMs)
+                {
+                    break;
+                }
+
+                await Task.Delay(InitialHeartbeatSpacingMs, ct);
             }
 
             return true;

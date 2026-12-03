@@ -69,10 +69,13 @@ namespace ZeroCue.DataProbe.Services
             {
                 var dummy = new byte[64];
                 int dummyRead;
-                if (_readerEp82.Read(dummy, 10, out dummyRead) == Error.Success && dummyRead > 0)
+                if (_readerEp82.Read(dummy, 10, out dummyRead) != Error.Success || dummyRead <= 0)
                 {
-                    LogTransport($"[DRAIN] Descartado paquete pendiente de {dummyRead} bytes en Ep82");
+                    // Nothing pending: the endpoint is empty, no need to keep polling for the full 100 ms.
+                    break;
                 }
+
+                LogTransport($"[DRAIN] Descartado paquete pendiente de {dummyRead} bytes en Ep82");
                 await Task.Delay(1);
             }
         }

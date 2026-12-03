@@ -5,7 +5,13 @@ namespace ZeroCue.DataProbe.Services
 {
     public static class WirelessInitializationSequence
     {
-        private static readonly SequenceEntry[] Entries =
+        // The sequence is an iCUE capture. Entries marked RepeatedRadioReport resend, over the
+        // radio link, a payload identical to an earlier entry (repeated reads, and the 0x84/0x85
+        // sets with the same value). Each radio round trip costs ~80 ms, so skipping the 13 repeats
+        // saves ~1 s per connection. Set to false to replay the full capture again.
+        internal static readonly bool SkipRepeatedRadioReports = true;
+
+        internal static readonly SequenceEntry[] Entries =
         {
             new("02080203", 5, 0),
             new("020801030002", 5, 3),
@@ -56,12 +62,12 @@ namespace ZeroCue.DataProbe.Services
             new("02090214", 87, 1257),
             new("020901030002", 53, 1344),
             new("0208060003", 36, 1397),
-            new("02090211", 93, 1433),
-            new("02090212", 90, 1526),
-            new("02090203", 79, 1616),
-            new("02090203", 25, 1695),
+            new("02090211", 93, 1433, RepeatedRadioReport: true),
+            new("02090212", 90, 1526, RepeatedRadioReport: true),
+            new("02090203", 79, 1616, RepeatedRadioReport: true),
+            new("02090203", 25, 1695, RepeatedRadioReport: true),
             new("0208060003000000FF", 45, 1720),
-            new("02090213", 92, 1765),
+            new("02090213", 92, 1765, RepeatedRadioReport: true),
             new("0209025F", 66, 1857),
             new("02090D0005", 80, 1923),
             new("020909", 80, 2003),
@@ -82,21 +88,21 @@ namespace ZeroCue.DataProbe.Services
             new("0209020E", 72, 2912),
             new("020901840064", 88, 2984),
             new("020901850064", 80, 3072),
-            new("020901840064", 80, 3152),
-            new("020901850064", 90, 3232),
+            new("020901840064", 80, 3152, RepeatedRadioReport: true),
+            new("020901850064", 90, 3232, RepeatedRadioReport: true),
             new("0209020F", 93, 3322),
             new("02090210", 69, 3415),
-            new("0209020F", 91, 3484),
-            new("02090210", 69, 3575),
+            new("0209020F", 91, 3484, RepeatedRadioReport: true),
+            new("02090210", 69, 3575, RepeatedRadioReport: true),
             new("02090D0002", 68, 3644),
             new("02090600200000000101010101010101010101010101010101010101010101010101010101010101", 210, 3712),
             new("02090501", 70, 3922),
-            new("020901840064", 70, 3992),
-            new("020901850064", 90, 4062),
+            new("020901840064", 70, 3992, RepeatedRadioReport: true),
+            new("020901850064", 90, 4062, RepeatedRadioReport: true),
             new("02090D0001", 5, 4152),
             new("020906001B", 5, 4155),
-            new("020901840064", 94, 4158),
-            new("020901850064", 70, 4252),
+            new("020901840064", 94, 4158, RepeatedRadioReport: true),
+            new("020901850064", 70, 4252, RepeatedRadioReport: true),
             new("0209010D", 60, 4322),
             new("020901800002", 90, 4382),
             new("0209017C0008", 90, 4472),
@@ -119,10 +125,15 @@ namespace ZeroCue.DataProbe.Services
 
         private static IReadOnlyList<InitializationReport> BuildReports()
         {
-            var reports = new InitializationReport[Entries.Length];
+            var reports = new List<InitializationReport>(Entries.Length);
             for (var index = 0; index < Entries.Length; index++)
             {
                 var entry = Entries[index];
+                if (SkipRepeatedRadioReports && entry.RepeatedRadioReport)
+                {
+                    continue;
+                }
+
                 var command = Convert.FromHexString(entry.PayloadHex);
                 if (command.Length < 3 || command.Length > 64 || command[0] != 0x02 || (command[1] != 0x08 && command[1] != 0x09))
                 {
@@ -132,7 +143,7 @@ namespace ZeroCue.DataProbe.Services
                 var payload = ScufReportBuilder.Pad64(command);
                 var ackChannel = command[1] == 0x08 ? (byte)0x00 : (byte)0x01;
                 var name = $"WirelessInit_{index:D3}_{payload[1]:X2}_{payload[2]:X2}_{payload[3]:X2}_{payload[4]:X2}";
-                reports[index] = new InitializationReport(
+                reports.Add(new InitializationReport(
                     name,
                     payload,
                     ackChannel,
@@ -140,13 +151,13 @@ namespace ZeroCue.DataProbe.Services
                     AllowNonZeroStatus: true,
                     AllowTimeout: false,
                     entry.DelayAfterMs,
-                    entry.RelativeTimestampMs);
+                    entry.RelativeTimestampMs));
             }
 
-            return Array.AsReadOnly(reports);
+            return reports.AsReadOnly();
         }
 
-        private sealed record SequenceEntry(string PayloadHex, int DelayAfterMs, int RelativeTimestampMs);
+        internal sealed record SequenceEntry(string PayloadHex, int DelayAfterMs, int RelativeTimestampMs, bool RepeatedRadioReport = false);
 
         public sealed record InitializationReport(
             string Name,

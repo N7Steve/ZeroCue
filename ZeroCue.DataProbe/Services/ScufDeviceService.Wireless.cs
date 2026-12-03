@@ -58,7 +58,8 @@ namespace ZeroCue.DataProbe.Services
             {
                 while (!wiredUsbMonitorCts.IsCancellationRequested && !ct.IsCancellationRequested)
                 {
-                    await Task.Delay(500, wiredUsbMonitorCts.Token);
+                    // Hot-plug notifications wake this check at once; the 500 ms poll is the fallback.
+                    await _wiredDuringWirelessProbeSignal.WaitAsync(500, wiredUsbMonitorCts.Token);
                     if (IsWiredUsbDevicePresent())
                     {
                         canceledForWiredUsb = true;
@@ -84,8 +85,14 @@ namespace ZeroCue.DataProbe.Services
                     UsbLock,
                     new WirelessWinUsbAggressiveSessionProbeOptions
                     {
-                        FirstHeartbeatWindowMs = 1500,
-                        StableSessionTargetMs = 1500,
+                        // Two heartbeats ~0.5 s apart, on top of the first heartbeat and the runtime
+                        // get/set validation.
+                        FirstHeartbeatWindowMs = 1000,
+                        // The session is already validated by replay, heartbeat, runtime get/set and the
+                        // initial heartbeat window. An extra stability wait only delays the user: the
+                        // background heartbeat controller keeps watching and raises SessionLost (its first
+                        // failure verdict needs several missed heartbeats, well after we subscribe).
+                        StableSessionTargetMs = 0,
                         AckWaitTimeoutMs = 2500,
                         AckReadTimeoutMs = 90,
                         ReplayDelayCapMs = 0,

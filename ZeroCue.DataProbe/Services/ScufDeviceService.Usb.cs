@@ -27,6 +27,7 @@ namespace ZeroCue.DataProbe.Services
         private Task? _autoConnectTask;
         private DevicePresenceMonitor? _presenceMonitor;
         private readonly SemaphoreSlim _presenceSignal = new(0, 1);
+        private readonly SemaphoreSlim _wiredDuringWirelessProbeSignal = new(0, 1);
         private string? _lastPresenceSignature;
 
         /// <summary>Most recent device presence snapshot (drivers, problem codes).</summary>
@@ -117,11 +118,17 @@ namespace ZeroCue.DataProbe.Services
             // controller turns on) deserves an immediate attempt, not the backoff.
             Interlocked.Exchange(ref _nextWirelessAutoProbeTimestamp, 0);
             Interlocked.Exchange(ref _wirelessAutoProbeFailureCount, 0);
+            ReleaseSignal(_presenceSignal);
+            ReleaseSignal(_wiredDuringWirelessProbeSignal);
+        }
+
+        private static void ReleaseSignal(SemaphoreSlim signal)
+        {
             try
             {
-                if (_presenceSignal.CurrentCount == 0)
+                if (signal.CurrentCount == 0)
                 {
-                    _presenceSignal.Release();
+                    signal.Release();
                 }
             }
             catch (SemaphoreFullException)

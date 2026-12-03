@@ -10,6 +10,9 @@ namespace ZeroCue.DataProbe.Services
         private const int AckReadTimeoutMs = 90;
 
         private const int StaleDrainReadTimeoutMs = 2;
+        // Pause after each matched ACK. The next command already waits for its own ACK, so this
+        // only added ~5 ms per command (~1 s across the wired init replay). Set to 5 to restore it.
+        private static readonly int PostAckCourtesyDelayMs = 0;
         private const int MaxStaleFramesPerCommand = 8;
 
         private readonly IScufRawTransport _transport;
@@ -134,7 +137,11 @@ namespace ZeroCue.DataProbe.Services
                             {
                                 _transport.LogTransport($"[FAIL] ACK Status Error (0x{status:X2}) para Opcode 0x{expectedOpcode:X2}.");
                             }
-                            await Task.Delay(5, ct); // Pequeño delay de cortesía al MCU
+                            if (PostAckCourtesyDelayMs > 0)
+                            {
+                                await Task.Delay(PostAckCourtesyDelayMs, ct);
+                            }
+
                             return status;
                         }
 

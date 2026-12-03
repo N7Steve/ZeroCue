@@ -8,7 +8,11 @@
              xmlns:views="using:ZeroCue.DataProbe.Views"
              xmlns:controls="using:ZeroCue.DataProbe.Controls"
              xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:conv="using:ZeroCue.DataProbe.Converters"
              x:Class="ZeroCue.DataProbe.Views.RemappingOverlayView">
+        <UserControl.Resources>
+            <conv:RemapTargetIconConverter x:Key="RemapTargetIconConverter"/>
+        </UserControl.Resources>
 
         <Grid IsVisible="{Binding IsRemapping}">
 
@@ -21,216 +25,83 @@
                 </Button.Template>
             </Button>
 
-            <Border Background="{DynamicResource PanelBackgroundColor}" CornerRadius="14" BorderBrush="{DynamicResource BorderHighlightColor}" BorderThickness="2"
-                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="24" Padding="18"
-                    MaxWidth="1120" MaxHeight="780">
-
-                <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,Auto">
-
-                    <!-- Close button kept hidden; the overlay itself handles outside-click close. -->
-                    <Button Grid.Row="0" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="False"
-                            Command="{Binding CancelRemapCommand}"
-                            Background="Transparent" Foreground="{DynamicResource TextMutedColor}"
-                            BorderThickness="0" FontSize="18" FontWeight="Bold" Padding="9,5" Margin="10,0,0,0"
-                            ToolTip.Tip="{DynamicResource Close}">
-                        <TextBlock Text="X" />
-                    </Button>
-
-                    <Grid.Styles>
-                        <Style Selector="Button.gestureTab">
-                            <Setter Property="Background" Value="{DynamicResource HeaderBackgroundColor}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
-                            <Setter Property="BorderBrush" Value="{DynamicResource BorderHighlightColor}"/>
-                            <Setter Property="BorderThickness" Value="1"/>
-                            <Setter Property="CornerRadius" Value="6"/>
-                            <Setter Property="Padding" Value="12,7"/>
-                            <Setter Property="FontSize" Value="13"/>
-                            <Setter Property="FontWeight" Value="SemiBold"/>
-                        </Style>
-                        <Style Selector="Button.gestureTab.active">
-                            <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource AppBackgroundColor}"/>
-                            <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
-                        </Style>
-                            <Style Selector="Button.addGestureBtn">
-                                <Setter Property="Background" Value="{DynamicResource HeaderBackgroundColor}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
-                                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
-                            <Setter Property="BorderThickness" Value="1"/>
-                            <Setter Property="CornerRadius" Value="6"/>
-                            <Setter Property="Padding" Value="11,7"/>
-                                <Setter Property="FontSize" Value="16"/>
-                                <Setter Property="FontWeight" Value="Bold"/>
-                            </Style>
-                            <Style Selector="MenuFlyoutPresenter">
-                                <Setter Property="Background" Value="{DynamicResource PanelBackgroundColor}"/>
-                                <Setter Property="BorderBrush" Value="{DynamicResource BorderHighlightColor}"/>
-                                <Setter Property="BorderThickness" Value="1"/>
-                                <Setter Property="CornerRadius" Value="8"/>
-                                <Setter Property="Padding" Value="6"/>
-                            </Style>
-                            <Style Selector="MenuItem">
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="Foreground" Value="{DynamicResource TextHeaderColor}"/>
-                                <Setter Property="FontSize" Value="13"/>
-                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                <Setter Property="Padding" Value="12,8"/>
-                                <Setter Property="Margin" Value="0,1"/>
-                                <Setter Property="CornerRadius" Value="6"/>
-                            </Style>
-                            <Style Selector="MenuItem:pointerover">
-                                <Setter Property="Background" Value="{DynamicResource BorderHighlightColor}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
-                            </Style>
-                            <Style Selector="Button.inputTab">
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="BorderThickness" Value="0"/>
-                                <Setter Property="Padding" Value="0"/>
-                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
-                                <Setter Property="FontSize" Value="14"/>
-                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                <Setter Property="Cursor" Value="Hand"/>
-                            </Style>
-                            <Style Selector="Button.inputTab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="BorderBrush" Value="Transparent"/>
-                            </Style>
-                            <Style Selector="Button.inputTab:pressed /template/ ContentPresenter#PART_ContentPresenter">
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="BorderBrush" Value="Transparent"/>
-                            </Style>
-                            <Style Selector="Button.inputTab.active">
-                                <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
-                            </Style>
-                            <Style Selector="Border.inputTabUnderline">
-                                <Setter Property="Height" Value="2"/>
-                                <Setter Property="Margin" Value="0,8,0,0"/>
-                                <Setter Property="Background" Value="Transparent"/>
-                            </Style>
-                            <Style Selector="Button.inputTab.active Border.inputTabUnderline">
-                                <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
-                            </Style>
-                            <Style Selector="Border.mappingContextChip">
-                                <Setter Property="Background" Value="{DynamicResource HeaderBackgroundColor}"/>
-                                <Setter Property="BorderBrush" Value="{DynamicResource BorderHighlightColor}"/>
-                                <Setter Property="BorderThickness" Value="1"/>
-                                <Setter Property="CornerRadius" Value="8"/>
-                                <Setter Property="Padding" Value="12,7"/>
-                                <Setter Property="MinWidth" Value="138"/>
-                            </Style>
-                            <Style Selector="TextBlock.mappingContextLabel">
-                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
-                                <Setter Property="FontSize" Value="11"/>
-                                <Setter Property="FontWeight" Value="SemiBold"/>
-                            </Style>
-                            <Style Selector="TextBlock.mappingContextValue">
-                                <Setter Property="Foreground" Value="{DynamicResource TextHeaderColor}"/>
-                                <Setter Property="FontSize" Value="15"/>
-                                <Setter Property="FontWeight" Value="Bold"/>
-                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-                            </Style>
-                            <Style Selector="Button.footerAction">
-                                <Setter Property="Background" Value="{DynamicResource HeaderBackgroundColor}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource TextHeaderColor}"/>
-                                <Setter Property="BorderBrush" Value="{DynamicResource BorderHighlightColor}"/>
-                                <Setter Property="BorderThickness" Value="1"/>
-                                <Setter Property="CornerRadius" Value="7"/>
-                                <Setter Property="Padding" Value="16,9"/>
-                                <Setter Property="FontSize" Value="13"/>
-                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                <Setter Property="Cursor" Value="Hand"/>
-                            </Style>
-                            <Style Selector="Button.footerAction:pointerover">
-                                <Setter Property="Background" Value="{DynamicResource BorderHighlightColor}"/>
-                                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
-                            </Style>
-                            <Style Selector="Button.footerAction.danger">
-                                <Setter Property="Foreground" Value="{DynamicResource ErrorColor}"/>
-                            </Style>
-                    </Grid.Styles>
-
-                    <Border Grid.Row="0" Grid.ColumnSpan="2" BorderBrush="{DynamicResource BorderHighlightColor}" BorderThickness="0,0,0,1" IsHitTestVisible="False"/>
-
-                    <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="36" Margin="38,0,0,0">
-                        <Button Classes="inputTab" Classes.active="{Binding IsRemapInputTabXbox}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="0">
-                            <StackPanel>
-                                <TextBlock Text="{DynamicResource XboxController}"/>
-                                <Border Classes="inputTabUnderline"/>
+            <Border Classes="dialog" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Padding="0" MaxWidth="1160" MaxHeight="820" ClipToBounds="True">
+                <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="*">
+                    <!-- What is being mapped, and where the new action comes from -->
+                    <Border Grid.Row="0" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,0,1" Padding="20,14">
+                        <Grid ColumnDefinitions="*,Auto,*">
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left">
+                                <Panel Width="44" Height="40" VerticalAlignment="Center">
+                                    <Image Source="{Binding RemappingTargetIcon}" IsVisible="{Binding HasRemappingTargetIcon}" Stretch="Uniform"/>
+                                    <controls:GenericMappingIcon Text="{Binding RemappingTargetFallbackText}" Width="44" Height="40" CornerRadius="8" IsVisible="{Binding HasRemappingTargetFallback}"/>
+                                </Panel>
+                                <materialIcons:MaterialIcon Kind="ArrowRight" Width="17" Height="17" Foreground="{DynamicResource TextMutedColor}"/>
+                                <Panel Width="44" Height="40" VerticalAlignment="Center">
+                                    <Viewbox Stretch="Uniform">
+                                        <ContentControl Content="{Binding DetectedTarget, Converter={StaticResource RemapTargetIconConverter}}"/>
+                                    </Viewbox>
+                                    <materialIcons:MaterialIcon Kind="LinkOff" Width="20" Height="20" Foreground="{DynamicResource TextMutedColor}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                IsVisible="{Binding DetectedTarget, Converter={StaticResource RemapTargetIconConverter}, ConverterParameter=empty}"/>
+                                </Panel>
+                                <StackPanel Spacing="1" VerticalAlignment="Center" MaxWidth="170">
+                                    <TextBlock Classes="value" Text="{Binding SelectedRemapActionDisplayName}" TextTrimming="CharacterEllipsis"/>
+                                    <Panel>
+                                        <TextBlock Classes="overline" Text="{DynamicResource StandardLayerName}" IsVisible="{Binding !IsShiftMode}"/>
+                                        <TextBlock Classes="overline" Text="{DynamicResource ShiftLayerName}" Foreground="{DynamicResource AccentColor}" IsVisible="{Binding IsShiftMode}"/>
+                                    </Panel>
+                                </StackPanel>
                             </StackPanel>
-                        </Button>
-                        <Button Classes="inputTab" Classes.active="{Binding IsRemapInputTabKeyboard}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="1">
-                            <StackPanel>
-                                <TextBlock Text="{DynamicResource Keyboard}"/>
-                                <Border Classes="inputTabUnderline"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Classes="inputTab" Classes.active="{Binding IsRemapInputTabMouse}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="2">
-                            <StackPanel>
-                                <TextBlock Text="{DynamicResource Mouse}"/>
-                                <Border Classes="inputTabUnderline"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Classes="inputTab" Classes.active="{Binding IsRemapInputTabAction}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="3" IsVisible="{Binding IsActionInputTabEnabled}">
-                            <StackPanel>
-                                <TextBlock Text="{DynamicResource Actions}"/>
-                                <Border Classes="inputTabUnderline"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Classes="inputTab" Classes.active="{Binding IsRemapInputTabMacro}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="4">
-                            <StackPanel>
-                                <TextBlock Text="{DynamicResource Macro}"/>
-                                <Border Classes="inputTabUnderline"/>
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
 
-                    <Button Grid.Row="0" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
-                            Command="{Binding CancelRemapCommand}"
-                            Background="Transparent" Foreground="{DynamicResource TextMutedColor}"
-                            BorderThickness="0" FontSize="18" FontWeight="Bold" Padding="9,5" Margin="10,0,0,0"
-                            ToolTip.Tip="{DynamicResource Close}">
-                        <TextBlock Text="X" />
-                    </Button>
+                            <Border Grid.Column="1" Classes="segmentShell">
+                                <StackPanel Orientation="Horizontal">
+                                <Button Classes="segment" Classes.active="{Binding IsRemapInputTabXbox}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="0">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <materialIcons:MaterialIcon Kind="MicrosoftXboxController" Width="17" Height="17"/>
+                                        <TextBlock Text="{DynamicResource XboxController}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="segment" Classes.active="{Binding IsRemapInputTabKeyboard}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="1">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <materialIcons:MaterialIcon Kind="KeyboardOutline" Width="17" Height="17"/>
+                                        <TextBlock Text="{DynamicResource Keyboard}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="segment" Classes.active="{Binding IsRemapInputTabMouse}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="2">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <materialIcons:MaterialIcon Kind="Mouse" Width="17" Height="17"/>
+                                        <TextBlock Text="{DynamicResource Mouse}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="segment" Classes.active="{Binding IsRemapInputTabAction}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="3" IsVisible="{Binding IsActionInputTabEnabled}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <materialIcons:MaterialIcon Kind="LightningBoltOutline" Width="17" Height="17"/>
+                                        <TextBlock Text="{DynamicResource Actions}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="segment" Classes.active="{Binding IsRemapInputTabMacro}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <materialIcons:MaterialIcon Kind="RobotOutline" Width="17" Height="17"/>
+                                        <TextBlock Text="{DynamicResource Macro}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                </StackPanel>
+                            </Border>
 
-                    <Grid Grid.Row="1" Grid.ColumnSpan="2" RowDefinitions="*" Background="Transparent" Margin="0" VerticalAlignment="Stretch">
+                            <Button Grid.Column="2" Classes="btn ghost icon" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding CancelRemapCommand}" ToolTip.Tip="{DynamicResource Close}">
+                                <materialIcons:MaterialIcon Kind="Close" Width="19" Height="19"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <Grid Grid.Row="1" RowDefinitions="*" Background="Transparent" Margin="20,0" VerticalAlignment="Stretch">
 
                         <Grid.Styles>
-
-                            <Style Selector="TabItem">
-
-                                <Setter Property="FontSize" Value="14"/>
-
-                                <Setter Property="FontWeight" Value="SemiBold"/>
-
-                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
-
-                                <Setter Property="Margin" Value="8,0,28,0"/>
-
-                                <Setter Property="Padding" Value="0,8"/>
-
-                                <Setter Property="MinWidth" Value="0"/>
-
-                            </Style>
-
-                            <Style Selector="TabItem:selected">
-
-                                <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
-
-                            </Style>
-
-                            <Style Selector="TabItem:selected /template/ Border#PART_SelectedPipe">
-
-                                <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
-
-                            </Style>
-
                             <Style Selector="Button.keyBtn">
 
                                 <Setter Property="Background" Value="{DynamicResource HeaderBackgroundColor}"/>
 
                                 <Setter Property="Foreground" Value="{DynamicResource TextHeaderColor}"/>
 
-                                <Setter Property="CornerRadius" Value="6"/>
+                                <Setter Property="CornerRadius" Value="7"/>
 
                                 <Setter Property="FontSize" Value="14"/>
 
@@ -244,10 +115,9 @@
 
                                 <Setter Property="BorderThickness" Value="1"/>
 
-                                <Setter Property="Padding" Value="5"/>
+                                <Setter Property="Padding" Value="1"/>
 
                             </Style>
-
                             <Style Selector="Button.keyBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
 
                                 <Setter Property="Background" Value="{DynamicResource BorderHighlightColor}"/>
@@ -257,44 +127,9 @@
                                 <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
 
                             </Style>
-
-                            <Style Selector="Button.inputTab">
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="BorderThickness" Value="0"/>
-                                <Setter Property="Padding" Value="0"/>
-                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
-                                <Setter Property="FontSize" Value="14"/>
-                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                <Setter Property="Cursor" Value="Hand"/>
-                            </Style>
-
-                            <Style Selector="Button.inputTab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="BorderBrush" Value="Transparent"/>
-                            </Style>
-
-                            <Style Selector="Button.inputTab:pressed /template/ ContentPresenter#PART_ContentPresenter">
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="BorderBrush" Value="Transparent"/>
-                            </Style>
-
-                            <Style Selector="Button.inputTab.active">
-                                <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
-                            </Style>
-
-                            <Style Selector="Border.inputTabUnderline">
-                                <Setter Property="Height" Value="2"/>
-                                <Setter Property="Margin" Value="0,8,0,0"/>
-                                <Setter Property="Background" Value="Transparent"/>
-                            </Style>
-
-                            <Style Selector="Button.inputTab.active Border.inputTabUnderline">
-                                <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
-                            </Style>
-
                         </Grid.Styles>
 
-                        <Carousel Grid.Row="0" SelectedIndex="{Binding RemapInputTabIndex}" Background="Transparent" Margin="0,14,0,0">
+                        <Carousel Grid.Row="0" SelectedIndex="{Binding RemapInputTabIndex}" Background="Transparent" Margin="0,10">
                             <Carousel.PageTransition>
                                 <views:DirectionalFadeSlideTransition Duration="0:0:0.26" SlideDistance="44" />
                             </Carousel.PageTransition>
@@ -312,11 +147,7 @@
 
                         <Panel>
 
-                            <Border HorizontalAlignment="Center" VerticalAlignment="Center"
-                                    Background="{DynamicResource HeaderBackgroundColor}"
-                                    BorderBrush="{DynamicResource BorderHighlightColor}" BorderThickness="1"
-                                    CornerRadius="8" Padding="14" Margin="0,8"
-                                    BoxShadow="0 8 18 0 #28000000">
+                            <Viewbox Stretch="Uniform" StretchDirection="Both" MaxWidth="1080">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20" Margin="0">
 
                                 <!-- Teclado Principal -->
@@ -529,9 +360,9 @@
 
                                         <Button Classes="keyBtn" Margin="2" Width="45" Height="45" Command="{Binding ManualMapCommand}" CommandParameter="Insert" Content="Ins"/>
 
-                                        <Button Classes="keyBtn" Margin="2" Width="45" Height="45" Command="{Binding ManualMapCommand}" CommandParameter="Home" Content="Home"/>
+                                        <Button Classes="keyBtn" Margin="2" Width="45" Height="45" Command="{Binding ManualMapCommand}" CommandParameter="Home" FontSize="13" Content="Home"/>
 
-                                        <Button Classes="keyBtn" Margin="2" Width="45" Height="45" Command="{Binding ManualMapCommand}" CommandParameter="PageUp" Content="PgUp"/>
+                                        <Button Classes="keyBtn" Margin="2" Width="45" Height="45" Command="{Binding ManualMapCommand}" CommandParameter="PageUp" FontSize="13" Content="PgUp"/>
 
                                     </StackPanel>
 
@@ -587,7 +418,7 @@
                                 </StackPanel>
 
                             </StackPanel>
-                            </Border>
+                            </Viewbox>
 
                         </Panel>
 
@@ -604,82 +435,27 @@
                         <Panel>
                             <Panel.Styles>
                                 <Style Selector="Button.actionBtn">
-                                    <Setter Property="Background" Value="{DynamicResource HeaderBackgroundColor}" />
-                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderHighlightColor}" />
-                                    <Setter Property="BorderThickness" Value="1" />
-                                    <Setter Property="CornerRadius" Value="8" />
-                                    <Setter Property="Padding" Value="16" />
-                                    <Setter Property="HorizontalAlignment" Value="Center" />
-                                    <Setter Property="HorizontalContentAlignment" Value="Left" />
-                                    <Setter Property="Width" Value="400" />
-                                    <Setter Property="RenderTransform" Value="scale(1)" />
-                                    <Setter Property="Cursor" Value="Hand" />
-                                    <Setter Property="Transitions">
-                                        <Transitions>
-                                            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.1" Easing="CubicEaseOut" />
-                                        </Transitions>
-                                    </Setter>
-                                </Style>
-
-                                <Style Selector="Button.actionBtn /template/ ContentPresenter#PART_ContentPresenter">
-                                    <Setter Property="Transitions">
-                                        <Transitions>
-                                            <BrushTransition Property="Background" Duration="0:0:0.15" />
-                                            <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
-                                        </Transitions>
-                                    </Setter>
-                                </Style>
-
-                                <Style Selector="Button.actionBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                                    <Setter Property="Background" Value="{DynamicResource AccentHoverColor}" />
-                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
-                                </Style>
-
-                                <Style Selector="Button.actionBtn:pressed">
-                                    <Setter Property="RenderTransform" Value="scale(0.98)" />
-                                </Style>
-
-                                <Style Selector="Border.actionCardStatic">
-                                    <Setter Property="Background" Value="{DynamicResource HeaderBackgroundColor}" />
-                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderHighlightColor}" />
-                                    <Setter Property="BorderThickness" Value="1" />
-                                    <Setter Property="CornerRadius" Value="8" />
-                                    <Setter Property="Padding" Value="16" />
-                                    <Setter Property="Width" Value="400" />
-                                </Style>
-
-                                <Style Selector="Button.primaryActionBtn">
-                                    <Setter Property="RenderTransform" Value="scale(1)" />
-                                    <Setter Property="Cursor" Value="Hand" />
-                                    <Setter Property="Transitions">
-                                        <Transitions>
-                                            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.1" Easing="CubicEaseOut" />
-                                            <BrushTransition Property="Background" Duration="0:0:0.15" />
-                                        </Transitions>
-                                    </Setter>
-                                </Style>
-                                <Style Selector="Button.primaryActionBtn:pointerover">
-                                    <Setter Property="RenderTransform" Value="scale(1.05)" />
-                                </Style>
-                                <Style Selector="Button.primaryActionBtn:pressed">
-                                    <Setter Property="RenderTransform" Value="scale(0.95)" />
+                                    <Setter Property="Width" Value="460"/>
+                                    <Setter Property="Height" Value="64"/>
+                                    <Setter Property="Padding" Value="16,0"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
                                 </Style>
                             </Panel.Styles>
 
-                            <StackPanel Spacing="16" Margin="24" HorizontalAlignment="Center">
-                                <Button Classes="actionBtn" Command="{Binding MapActionCommand}" CommandParameter="Shift">
+                            <StackPanel Spacing="14" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Button Classes="btn actionBtn" Command="{Binding MapActionCommand}" CommandParameter="Shift">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <materialIcons:MaterialIcon Kind="AppleKeyboardShift" Width="24" Height="24" Foreground="{DynamicResource TextHeaderColor}"/>
-                                        <TextBlock Text="{DynamicResource AssignShiftModifier}" VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextHeaderColor}"/>
+                                        <materialIcons:MaterialIcon Kind="AppleKeyboardShift" Width="24" Height="24" Foreground="{DynamicResource AccentColor}"/>
+                                        <TextBlock Text="{DynamicResource AssignShiftModifier}" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextHeaderColor}"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Classes="actionBtn" Command="{Binding MapActionCommand}" CommandParameter="EcoMode">
+                                <Button Classes="btn actionBtn" Command="{Binding MapActionCommand}" CommandParameter="EcoMode">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <materialIcons:MaterialIcon Kind="Leaf" Width="24" Height="24" Foreground="{DynamicResource TextHeaderColor}"/>
-                                        <TextBlock Text="{DynamicResource ToggleEcoMode}" VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextHeaderColor}"/>
+                                        <materialIcons:MaterialIcon Kind="Leaf" Width="24" Height="24" Foreground="{DynamicResource AccentColor}"/>
+                                        <TextBlock Text="{DynamicResource ToggleEcoMode}" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextHeaderColor}"/>
                                     </StackPanel>
                                 </Button>
-                                <Border Classes="actionCardStatic">
+                                <Border Classes="inset" Width="460" Padding="16">
                                     <StackPanel Spacing="16">
                                         <!-- Header -->
                                         <StackPanel Orientation="Horizontal" Spacing="14">
@@ -687,7 +463,7 @@
                                                 <materialIcons:MaterialIcon Kind="AccountSwitch" Width="24" Height="24" Foreground="{DynamicResource AccentColor}"/>
                                             </Border>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{DynamicResource LoadProfile}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextHeaderColor}"/>
+                                                <TextBlock Text="{DynamicResource LoadProfile}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextHeaderColor}"/>
                                             </StackPanel>
                                         </StackPanel>
 
@@ -712,94 +488,67 @@
                         <!-- Macro tab -->
 
                         <Panel>
-                            <Grid ColumnDefinitions="290,*" Margin="12,12,12,6">
-                                <Border Grid.Column="0"
-                                        Background="{DynamicResource HeaderBackgroundColor}"
-                                        BorderBrush="{DynamicResource BorderHighlightColor}"
-                                        BorderThickness="1"
-                                        CornerRadius="8"
-                                        Padding="12">
-                                    <StackPanel Spacing="14">
-
-                                        <!-- MACRO LIBRARY -->
-                                        <Border Background="{DynamicResource HeaderBackgroundColor}" CornerRadius="8" Padding="12" BorderBrush="{DynamicResource BorderHighlightColor}" BorderThickness="1" Margin="0,0,0,4">
-                                            <StackPanel Spacing="10">
-                                                <TextBlock Text="{DynamicResource MacroLibrary}" Foreground="{DynamicResource TextHeaderColor}" FontSize="14" FontWeight="Bold"/>
-
-                                                <Button Classes="footerAction" Padding="0,10" Command="{Binding OpenLoadMacroDialogCommand}" IsEnabled="{Binding HasSavedMacros}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
-                                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                        <materialIcons:MaterialIcon Kind="FolderOpenOutline" Width="18" Height="18" />
-                                                        <TextBlock Text="{DynamicResource LoadSavedMacro}" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
-                                                    </StackPanel>
-                                                </Button>
-
-                                                <Button Classes="footerAction" Padding="0,10" Command="{Binding OpenSaveMacroDialogCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
-                                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                        <materialIcons:MaterialIcon Kind="ContentSaveOutline" Width="18" Height="18" />
-                                                        <TextBlock Text="{DynamicResource SaveAs}" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
-                                                    </StackPanel>
-                                                </Button>
-                                            </StackPanel>
-                                        </Border>
-
-                                        <Border BorderBrush="{DynamicResource BorderHighlightColor}" BorderThickness="0,1,0,0" Margin="0,4"/>
-                                        <Button Classes="footerAction" Padding="0,16" Command="{Binding ToggleMacroRecordingCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
-                                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                <Ellipse Width="12" Height="12" Fill="#FF3333" IsVisible="{Binding IsMacroRecording}">
+                            <Grid ColumnDefinitions="290,*" Margin="0,8">
+                                <Border Grid.Column="0" Classes="inset">
+                                    <StackPanel Spacing="12">
+                                        <Button Classes="btn primary" Height="48" Command="{Binding ToggleMacroRecordingCommand}" HorizontalAlignment="Stretch">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Ellipse Width="12" Height="12" Fill="#D41F2E" IsVisible="{Binding IsMacroRecording}">
                                                     <Ellipse.Styles>
                                                         <Style Selector="Ellipse">
                                                             <Style.Animations>
                                                                 <Animation Duration="0:0:1" IterationCount="Infinite">
-                                                                    <KeyFrame Cue="0%">
-                                                                        <Setter Property="Opacity" Value="1.0"/>
-                                                                    </KeyFrame>
-                                                                    <KeyFrame Cue="50%">
-                                                                        <Setter Property="Opacity" Value="0.2"/>
-                                                                    </KeyFrame>
-                                                                    <KeyFrame Cue="100%">
-                                                                        <Setter Property="Opacity" Value="1.0"/>
-                                                                    </KeyFrame>
+                                                                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1.0"/></KeyFrame>
+                                                                    <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.2"/></KeyFrame>
+                                                                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1.0"/></KeyFrame>
                                                                 </Animation>
                                                             </Style.Animations>
                                                         </Style>
                                                     </Ellipse.Styles>
                                                 </Ellipse>
-                                                <materialIcons:MaterialIcon Kind="RecordCircleOutline" Width="22" Height="22" Foreground="{DynamicResource TextHeaderColor}" IsVisible="{Binding !IsMacroRecording}"/>
-                                                <TextBlock Text="{DynamicResource MacroStopRecording}" IsVisible="{Binding IsMacroRecording}" VerticalAlignment="Center" FontSize="15" FontWeight="Bold"/>
-                                                <TextBlock Text="{DynamicResource MacroStartRecording}" IsVisible="{Binding !IsMacroRecording}" VerticalAlignment="Center" FontSize="15" FontWeight="Bold"/>
+                                                <materialIcons:MaterialIcon Kind="RecordCircleOutline" Width="20" Height="20" IsVisible="{Binding !IsMacroRecording}"/>
+                                                <TextBlock Text="{DynamicResource MacroStopRecording}" IsVisible="{Binding IsMacroRecording}" VerticalAlignment="Center" FontSize="14"/>
+                                                <TextBlock Text="{DynamicResource MacroStartRecording}" IsVisible="{Binding !IsMacroRecording}" VerticalAlignment="Center" FontSize="14"/>
                                             </StackPanel>
                                         </Button>
-
-                                        <Button Classes="footerAction danger" Padding="0,12" Command="{Binding ClearMacroCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
-                                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                <materialIcons:MaterialIcon Kind="DeleteOutline" Width="20" Height="20" />
-                                                <TextBlock Text="{DynamicResource MacroClear}" VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
-                                            </StackPanel>
-                                        </Button>
-
-                                        <Border BorderBrush="{DynamicResource BorderHighlightColor}" BorderThickness="0,1,0,0" Margin="0,4"/>
-
-                                        <CheckBox IsChecked="{Binding MacroRepeatWhileHeld}" Foreground="{DynamicResource TextHeaderColor}" FontSize="13" FontWeight="SemiBold">
+                                        <CheckBox IsChecked="{Binding MacroRepeatWhileHeld}" Foreground="{DynamicResource TextHeaderColor}" FontSize="13">
                                             <TextBlock Text="{DynamicResource MacroRepeatWhileHeld}" TextWrapping="Wrap"/>
                                         </CheckBox>
-
-                                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                            <CheckBox IsChecked="{Binding MacroRecordFixedDelay}" Foreground="{DynamicResource TextHeaderColor}" FontSize="13" FontWeight="SemiBold">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <CheckBox IsChecked="{Binding MacroRecordFixedDelay}" Foreground="{DynamicResource TextHeaderColor}" FontSize="13">
                                                 <TextBlock Text="{DynamicResource MacroRecordFixedDelay}" TextWrapping="Wrap"/>
                                             </CheckBox>
-                                            <TextBox Text="{Binding MacroFixedDelayMs}" IsEnabled="{Binding MacroRecordFixedDelay}" Width="50" Height="26" MinHeight="26" Padding="6,2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontSize="13"/>
-                                            <TextBlock Text="ms" Foreground="{DynamicResource TextSecondaryColor}" FontSize="13" VerticalAlignment="Center"/>
+                                            <TextBox Text="{Binding MacroFixedDelayMs}" IsEnabled="{Binding MacroRecordFixedDelay}" Width="54" Height="30" MinHeight="30" Padding="6,2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontSize="13"/>
+                                            <TextBlock Classes="hint" Text="ms" VerticalAlignment="Center"/>
                                         </StackPanel>
+                                        <Button Classes="btn danger" Command="{Binding ClearMacroCommand}" HorizontalAlignment="Stretch">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <materialIcons:MaterialIcon Kind="DeleteOutline" Width="18" Height="18"/>
+                                                <TextBlock Text="{DynamicResource MacroClear}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Border Classes="divider" Margin="0,6"/>
+                                        <TextBlock Classes="cardTitle" Text="{DynamicResource MacroLibrary}"/>
+                                        <Button Classes="btn" Command="{Binding OpenLoadMacroDialogCommand}" IsEnabled="{Binding HasSavedMacros}" HorizontalAlignment="Stretch">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <materialIcons:MaterialIcon Kind="FolderOpenOutline" Width="18" Height="18"/>
+                                                <TextBlock Text="{DynamicResource LoadSavedMacro}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Classes="btn" Command="{Binding OpenSaveMacroDialogCommand}" HorizontalAlignment="Stretch">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <materialIcons:MaterialIcon Kind="ContentSaveOutline" Width="18" Height="18"/>
+                                                <TextBlock Text="{DynamicResource SaveAs}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
                                     </StackPanel>
                                 </Border>
-
-                                <Border Grid.Column="1"
-                                        Margin="12,0,0,0"
-                                        Background="{DynamicResource HeaderBackgroundColor}"
-                                        BorderBrush="{DynamicResource BorderHighlightColor}"
-                                        BorderThickness="1"
-                                        CornerRadius="8"
-                                        Padding="10">
+                                <Border Grid.Column="1" Classes="inset" Margin="14,0,0,0">
+                                    <Panel>
+                                    <StackPanel Spacing="6" MaxWidth="340" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !MacroFlowItems.Count}">
+                                        <TextBlock Classes="cardTitle" Text="{DynamicResource MacroEmptyTitle}" HorizontalAlignment="Center"/>
+                                        <TextBlock Classes="hint" Text="{DynamicResource MacroEmptyHint}" TextAlignment="Center"/>
+                                    </StackPanel>
                                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                                             <ItemsControl ItemsSource="{Binding MacroFlowItems}">
                                                 <ItemsControl.ItemsPanel>
@@ -825,7 +574,7 @@
                                                             <Border IsVisible="{Binding IsAction}"
                                                                     Width="70"
                                                                     Height="64"
-                                                                    Background="#363A42"
+                                                                    Background="{DynamicResource HeaderBackgroundColor}"
                                                                     BorderBrush="{DynamicResource BorderHighlightColor}"
                                                                     BorderThickness="1"
                                                                     CornerRadius="8"
@@ -881,7 +630,7 @@
                                                             <Border IsVisible="{Binding IsDelay}"
                                                                     Width="62"
                                                                     Height="54"
-                                                                    Background="#363A42"
+                                                                    Background="{DynamicResource HeaderBackgroundColor}"
                                                                     BorderBrush="{DynamicResource BorderHighlightColor}"
                                                                     BorderThickness="1"
                                                                     CornerRadius="8"
@@ -908,6 +657,7 @@
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
                                     </ScrollViewer>
+                                    </Panel>
                                 </Border>
                             </Grid>
                         </Panel>
@@ -917,77 +667,36 @@
                         </Carousel>
                     </Grid>
 
-                    <Border Grid.Row="2" Grid.ColumnSpan="2" BorderBrush="{DynamicResource BorderHighlightColor}" BorderThickness="0,1,0,0" Padding="0,14,0,0">
-                        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                            <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="14">
-                                <Border Classes="mappingContextChip" MinWidth="150">
-                                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                        <TextBlock Classes="mappingContextLabel" Text="{DynamicResource Mapping}" VerticalAlignment="Center"/>
-                                        <Grid Width="52" Height="40" VerticalAlignment="Center">
-                                            <Image Source="{Binding RemappingTargetIcon}" IsVisible="{Binding HasRemappingTargetIcon}" Stretch="Uniform"/>
-                                            <controls:GenericMappingIcon Text="{Binding RemappingTargetFallbackText}" Width="52" Height="40" CornerRadius="7" IsVisible="{Binding HasRemappingTargetFallback}"/>
-                                        </Grid>
+                    <!-- Options of the action, then commit -->
+                    <Border Grid.Row="2" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,1,0,0" Padding="20,14">
+                        <Grid ColumnDefinitions="*,Auto" MinHeight="38">
+                            <StackPanel Orientation="Horizontal" Spacing="24">
+                                <CheckBox IsChecked="{Binding RemapToggleHold}" IsVisible="{Binding IsToggleHoldOptionVisible}" ToolTip.Tip="{DynamicResource ToggleHoldDescription}" Foreground="{DynamicResource TextHeaderColor}" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <materialIcons:MaterialIcon Kind="Lock" Width="15" Height="15" Foreground="{DynamicResource AccentColor}"/>
+                                        <TextBlock Text="{DynamicResource ToggleHold}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                </Border>
-
-                                <Border Classes="mappingContextChip" MinWidth="190">
-                                    <StackPanel Spacing="2">
-                                        <TextBlock Classes="mappingContextLabel" Text="{DynamicResource Action}"/>
-                                        <TextBlock Classes="mappingContextValue" Text="{Binding SelectedRemapActionDisplayName}" MaxWidth="170"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Classes="mappingContextChip" IsVisible="{Binding IsToggleHoldOptionVisible}" ToolTip.Tip="{DynamicResource ToggleHoldDescription}">
-                                    <CheckBox IsChecked="{Binding RemapToggleHold}" Foreground="{DynamicResource TextHeaderColor}" VerticalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                            <materialIcons:MaterialIcon Kind="Lock" Width="14" Height="14" Foreground="{DynamicResource AccentColor}" VerticalAlignment="Center"/>
-                                            <TextBlock Text="{DynamicResource ToggleHold}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                </Border>
-
-                                <Border Classes="mappingContextChip" MinWidth="132" IsVisible="{Binding IsGestureDelayEditorVisible}">
-                                    <Grid ColumnDefinitions="*,58" VerticalAlignment="Center">
-                                        <StackPanel Grid.Column="0" Spacing="2">
-                                            <TextBlock Classes="mappingContextLabel" Text="{Binding SelectedGestureDelayLabel}"/>
-                                            <TextBlock Classes="mappingContextValue" Text="ms" FontSize="12"/>
-                                        </StackPanel>
-                                        <TextBox Grid.Column="1"
-                                                 Text="{Binding SelectedGestureDelayMs, Mode=TwoWay}"
-                                                 Width="58"
-                                                 MinHeight="28"
-                                                 Margin="8,0,0,0"
-                                                 Padding="6,2"
-                                                 HorizontalContentAlignment="Center"
-                                                 VerticalContentAlignment="Center"
-                                                 FontSize="13"/>
-                                    </Grid>
-                                </Border>
+                                </CheckBox>
+                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsGestureDelayEditorVisible}" VerticalAlignment="Center">
+                                    <TextBlock Classes="hint" Text="{Binding SelectedGestureDelayLabel}" VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding SelectedGestureDelayMs, Mode=TwoWay}" Width="62" MinHeight="32" Padding="6,2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="13"/>
+                                    <TextBlock Classes="hint" Text="ms" VerticalAlignment="Center"/>
+                                </StackPanel>
                             </StackPanel>
-
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="10">
-                                <Button Classes="footerAction" Content="{DynamicResource Reset}" Command="{Binding RestoreRemapCommand}" ToolTip.Tip="{DynamicResource RestoreOriginalMapping}"/>
-                                <Button Classes="footerAction danger" Content="{DynamicResource Unmap}" Command="{Binding UnmapRemapCommand}" ToolTip.Tip="{DynamicResource UnmapTip}"/>
-                                <Button Classes="footerAction" Content="{DynamicResource Accept}" Command="{Binding AcceptRemapCommand}"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                                <Button Classes="btn ghost" Content="{DynamicResource Reset}" Command="{Binding RestoreRemapCommand}" ToolTip.Tip="{DynamicResource RestoreOriginalMapping}"/>
+                                <Button Classes="btn danger" Content="{DynamicResource Unmap}" Command="{Binding UnmapRemapCommand}" ToolTip.Tip="{DynamicResource UnmapTip}"/>
+                                <Button Classes="btn primary" Content="{DynamicResource Accept}" Command="{Binding AcceptRemapCommand}" MinWidth="110"/>
                             </StackPanel>
                         </Grid>
                     </Border>
-
                 </Grid>
             </Border>
-
             <!-- SAVE MACRO DIALOG OVERLAY -->
-            <Grid Background="#B2000000" ZIndex="100" IsVisible="{Binding IsSaveMacroDialogOpen}">
-                <Border Background="{DynamicResource PanelBackgroundColor}"
-                        BorderBrush="{DynamicResource BorderHighlightColor}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="20"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Width="350">
+            <Grid Background="{DynamicResource OverlayBackgroundColor}" ZIndex="100" IsVisible="{Binding IsSaveMacroDialogOpen}">
+                <Border Classes="dialog" Width="400">
                     <StackPanel Spacing="16">
-                        <TextBlock Text="{DynamicResource SaveMacro}" Foreground="{DynamicResource TextHeaderColor}" FontSize="18" FontWeight="Bold"/>
+                        <TextBlock Text="{DynamicResource SaveMacro}" Classes="dialogTitle"/>
 
                         <StackPanel Spacing="8">
                             <TextBlock Text="{DynamicResource MacroName}" Foreground="{DynamicResource TextSecondaryColor}" FontSize="14"/>
@@ -995,26 +704,20 @@
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,10,0,0">
-                            <Button Classes="footerAction" Content="{DynamicResource Cancel}" Command="{Binding CancelSaveMacroCommand}" Padding="16,8"/>
-                            <Button Classes="footerAction" Content="{DynamicResource Save}" Command="{Binding ConfirmSaveMacroCommand}" Padding="16,8" Background="{DynamicResource AccentColor}"/>
+                            <Button Classes="btn" Content="{DynamicResource Cancel}" Command="{Binding CancelSaveMacroCommand}"/>
+                            <Button Classes="btn primary" Content="{DynamicResource Save}" Command="{Binding ConfirmSaveMacroCommand}"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
             </Grid>
 
             <!-- LOAD MACRO DIALOG OVERLAY -->
-            <Grid Background="#B2000000" ZIndex="100" IsVisible="{Binding IsLoadMacroDialogOpen}">
-                <Border Background="{DynamicResource PanelBackgroundColor}"
-                        BorderBrush="{DynamicResource BorderHighlightColor}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="20"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Width="400"
+            <Grid Background="{DynamicResource OverlayBackgroundColor}" ZIndex="100" IsVisible="{Binding IsLoadMacroDialogOpen}">
+                <Button Classes="scrim" Command="{Binding CancelLoadMacroCommand}"/>
+                <Border Classes="dialog" Width="460"
                         MaxHeight="500">
                     <Grid RowDefinitions="Auto,*,Auto">
-                        <TextBlock Grid.Row="0" Text="{DynamicResource LoadMacro}" Foreground="{DynamicResource TextHeaderColor}" FontSize="18" FontWeight="Bold" Margin="0,0,0,16"/>
+                        <TextBlock Grid.Row="0" Text="{DynamicResource LoadMacro}" Classes="dialogTitle" Margin="0,0,0,16"/>
 
                         <ScrollViewer Grid.Row="1" Margin="0,0,0,16" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding SavedMacros}">
@@ -1023,8 +726,8 @@
                                         <Border BorderBrush="{DynamicResource BorderHighlightColor}" BorderThickness="0,0,0,1" Padding="8,12">
                                             <Grid ColumnDefinitions="*,Auto,Auto">
                                                 <TextBlock Grid.Column="0" Text="{Binding Name}" Foreground="{DynamicResource TextPrimaryColor}" FontSize="15" VerticalAlignment="Center" />
-                                                <Button Grid.Column="1" Classes="footerAction" Content="{DynamicResource Load}" Command="{Binding $parent[UserControl].DataContext.LoadMacroCommand}" CommandParameter="{Binding}" Margin="10,0,0,0" Padding="12,6"/>
-                                                <Button Grid.Column="2" Classes="footerAction danger" Content="{DynamicResource Delete}" Command="{Binding $parent[UserControl].DataContext.DeleteSavedMacroCommand}" CommandParameter="{Binding}" Margin="8,0,0,0" Padding="12,6"/>
+                                                <Button Grid.Column="1" Classes="btn" Content="{DynamicResource Load}" Command="{Binding $parent[UserControl].DataContext.LoadMacroCommand}" CommandParameter="{Binding}" Margin="10,0,0,0"/>
+                                                <Button Grid.Column="2" Classes="btn danger" Content="{DynamicResource Delete}" Command="{Binding $parent[UserControl].DataContext.DeleteSavedMacroCommand}" CommandParameter="{Binding}" Margin="8,0,0,0"/>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
@@ -1032,7 +735,7 @@
                             </ItemsControl>
                         </ScrollViewer>
 
-                        <!-- Cancel button removed by request -->
+                        <!-- Closes by clicking outside; a Cancel button was removed by request. -->
                     </Grid>
                 </Border>
             </Grid>

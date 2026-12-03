@@ -71,6 +71,12 @@ namespace ZeroCue.DataProbe.Converters
             var target = RemapConverterTargetResolver.GetTarget(name);
             var displayValue = target == "Original" ? name : target;
             var content = BuildContent(name, displayValue);
+            if (target == "Sin Mapeo")
+            {
+                // Unmapped auxiliary buttons show their own name: dim it so it does not read as a target.
+                content.Opacity = 0.4;
+            }
+
             return ToggleHoldTarget.IsToggleTarget(displayValue)
                 ? AddToggleHoldBadge(content)
                 : content;
@@ -87,22 +93,22 @@ namespace ZeroCue.DataProbe.Converters
             panel.Children.Add(new Border
             {
                 Background = new SolidColorBrush(Color.Parse("#FFB300")),
-                CornerRadius = new Avalonia.CornerRadius(11),
-                Padding = new Avalonia.Thickness(4),
+                CornerRadius = new Avalonia.CornerRadius(18),
+                Padding = new Avalonia.Thickness(6),
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Top,
                 Child = new Material.Icons.Avalonia.MaterialIcon
                 {
                     Kind = Material.Icons.MaterialIconKind.Lock,
-                    Width = 16,
-                    Height = 16,
+                    Width = 24,
+                    Height = 24,
                     Foreground = new SolidColorBrush(Color.Parse("#10141C"))
                 }
             });
             return panel;
         }
 
-        private static Control BuildContent(string name, string displayValue)
+        internal static Control BuildContent(string name, string displayValue)
         {
             if (displayValue == "Sin Mapeo" || string.IsNullOrWhiteSpace(displayValue))
             {
@@ -120,8 +126,8 @@ namespace ZeroCue.DataProbe.Converters
                 return new Image
                 {
                     Source = bitmap,
-                    Width = 90,
-                    Height = 90,
+                    Width = 112,
+                    Height = 112,
                     Stretch = Stretch.Uniform,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
@@ -133,8 +139,8 @@ namespace ZeroCue.DataProbe.Converters
                 return new Material.Icons.Avalonia.MaterialIcon
                 {
                     Kind = Material.Icons.MaterialIconKind.RobotOutline,
-                    Width = 46,
-                    Height = 46,
+                    Width = 72,
+                    Height = 72,
                     Foreground = new SolidColorBrush(Color.Parse("#EAF2FF")),
                     HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
                     VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
@@ -148,11 +154,29 @@ namespace ZeroCue.DataProbe.Converters
             return new GenericMappingIcon
             {
                 Text = fallbackText,
-                Width = 80,
-                Height = 80,
-                CornerRadius = new Avalonia.CornerRadius(16),
-                Padding = new Avalonia.Thickness(14)
+                Width = 104,
+                Height = 104,
+                CornerRadius = new Avalonia.CornerRadius(20),
+                Padding = new Avalonia.Thickness(18)
             };
+        }
+
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
+    }
+
+    /// <summary>Icon for a raw remap target (the value shown in the remap dialog header).</summary>
+    public class RemapTargetIconConverter : IValueConverter
+    {
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        {
+            var target = ToggleHoldTarget.Unwrap(value as string ?? string.Empty);
+            var isEmpty = string.IsNullOrWhiteSpace(target) || target is "Sin Mapeo" or "None";
+            if (parameter is "empty")
+            {
+                return isEmpty;
+            }
+
+            return isEmpty ? null : RemapContentConverter.BuildContent(string.Empty, target);
         }
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();

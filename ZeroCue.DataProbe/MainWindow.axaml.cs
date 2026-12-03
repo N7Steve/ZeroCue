@@ -176,6 +176,11 @@ public partial class MainWindow : Window
             }
             // Other keys are ignored for automatic remapping
         }
+        else if (e.Key == Avalonia.Input.Key.Escape && DataContext is MainViewModel { IsShiftModifierPickerOpen: true } pickerViewModel)
+        {
+            pickerViewModel.CloseShiftModifierPickerCommand.Execute(null);
+            e.Handled = true;
+        }
     }
 
     private void MainWindow_KeyUp(object? sender, Avalonia.Input.KeyEventArgs e)

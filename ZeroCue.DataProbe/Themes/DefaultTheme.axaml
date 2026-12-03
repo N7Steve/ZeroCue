@@ -15,8 +15,8 @@
     <!-- Textos -->
     <SolidColorBrush x:Key="TextPrimaryColor">White</SolidColorBrush>
     <SolidColorBrush x:Key="TextHeaderColor">#EAF2FF</SolidColorBrush>
-    <SolidColorBrush x:Key="TextSecondaryColor">#8A94A6</SolidColorBrush>
-    <SolidColorBrush x:Key="TextMutedColor">#5A6478</SolidColorBrush>
+    <SolidColorBrush x:Key="TextSecondaryColor">#9DA8BA</SolidColorBrush>
+    <SolidColorBrush x:Key="TextMutedColor">#77839A</SolidColorBrush>
     <SolidColorBrush x:Key="TextHighlightColor">#9AA7BD</SolidColorBrush>
 
     <!-- Color de Acento -->
@@ -35,13 +35,13 @@
     <SolidColorBrush x:Key="BtnBColor">#F44336</SolidColorBrush>
     <SolidColorBrush x:Key="BtnXColor">#2196F3</SolidColorBrush>
     <SolidColorBrush x:Key="BtnYColor">#FFC107</SolidColorBrush>
-    <SolidColorBrush x:Key="ErrorColor">#D13438</SolidColorBrush>
+    <SolidColorBrush x:Key="ErrorColor">#F0565B</SolidColorBrush>
     <SolidColorBrush x:Key="PrimaryActionColor">#0078D7</SolidColorBrush>
 
     <!-- Mappings y Vectores -->
     <SolidColorBrush x:Key="ActiveMappingColor">#0E6D80</SolidColorBrush>
     <SolidColorBrush x:Key="InactiveMappingColor">#3A415A</SolidColorBrush>
-    <SolidColorBrush x:Key="ControllerBodyColor">#303545</SolidColorBrush>
+    <SolidColorBrush x:Key="ControllerBodyColor">#465069</SolidColorBrush>
 
     <!-- Transparencias de Acento -->
     <SolidColorBrush x:Key="AccentFillSemi">#4400E5FF</SolidColorBrush>
@@ -56,4 +56,13 @@
     <!-- Toggles -->
     <SolidColorBrush x:Key="ToggleContainerColor">#10141D</SolidColorBrush>
     <SolidColorBrush x:Key="ToggleCapsuleColor">#10202B</SolidColorBrush>
+
+    <!-- Fluent accent: sliders, toggles, check boxes and selections follow the theme -->
+    <Color x:Key="SystemAccentColor">#00E5FF</Color>
+    <Color x:Key="SystemAccentColorDark1">#00C3D9</Color>
+    <Color x:Key="SystemAccentColorDark2">#00A0B2</Color>
+    <Color x:Key="SystemAccentColorDark3">#007E8C</Color>
+    <Color x:Key="SystemAccentColorLight1">#1FE8FF</Color>
+    <Color x:Key="SystemAccentColorLight2">#3DEBFF</Color>
+    <Color x:Key="SystemAccentColorLight3">#5CEEFF</Color>
 </ResourceDictionary>

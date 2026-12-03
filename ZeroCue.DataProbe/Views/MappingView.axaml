@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ZeroCue.DataProbe.ViewModels"
+             xmlns:views="clr-namespace:ZeroCue.DataProbe.Views"
+             xmlns:controls="using:ZeroCue.DataProbe.Controls"
+             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             x:DataType="vm:MainViewModel"
+             x:Class="ZeroCue.DataProbe.Views.MappingView">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <!-- Header: which layer is edited and how it is shown -->
+        <Border Classes="pageHeader">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="14">
+                <TextBlock Classes="pageTitle" Text="{DynamicResource NavMapping}" Margin="0,0,6,0"/>
+
+                <Border Grid.Column="1" Classes="segmentShell">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Classes="segment" Classes.active="{Binding !IsShiftMode}" Command="{Binding SetStandardModeCommand}" Content="{DynamicResource Standard}"/>
+                        <Button Classes="segment" Classes.active="{Binding IsShiftMode}" Command="{Binding SetShiftModeCommand}" Content="{DynamicResource Shift}"/>
+                    </StackPanel>
+                </Border>
+
+                <Button Grid.Column="2" Classes="btn" Command="{Binding OpenShiftModifierPickerCommand}" ToolTip.Tip="{DynamicResource EditShiftButton}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{DynamicResource ShiftButton}" Foreground="{DynamicResource TextSecondaryColor}" VerticalAlignment="Center"/>
+                        <Panel VerticalAlignment="Center">
+                            <Image Source="{Binding SelectedShiftModifierIcon}" IsVisible="{Binding HasSelectedShiftModifierIcon}" Stretch="Uniform" Height="28"/>
+                            <controls:GenericMappingIcon Text="{Binding SelectedShiftModifierFallbackText}" Width="34" Height="26" Padding="3" CornerRadius="6" IsVisible="{Binding HasSelectedShiftModifierFallback}"/>
+                            <TextBlock Text="{DynamicResource Unmapped}" IsVisible="{Binding !HasSelectedShiftModifier}" VerticalAlignment="Center"/>
+                        </Panel>
+                        <materialIcons:MaterialIcon Kind="PencilOutline" Width="15" Height="15" Foreground="{DynamicResource AccentColor}"/>
+                    </StackPanel>
+                </Button>
+
+                <Border Grid.Column="4" Classes="segmentShell">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Classes="segment" GroupName="MappingMode" IsChecked="{Binding IsMappingModeSimple}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <materialIcons:MaterialIcon Kind="GamepadVariantOutline" Width="17" Height="17"/>
+                                <TextBlock Text="{DynamicResource Simple}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton Classes="segment" GroupName="MappingMode" IsChecked="{Binding IsMappingModeAdvanced}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <materialIcons:MaterialIcon Kind="FormatListBulleted" Width="17" Height="17"/>
+                                <TextBlock Text="{DynamicResource Advanced}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Border>
+
+                <Button Grid.Column="5" Classes="btn ghost icon" Command="{Binding ResetToDefaultCommand}" ToolTip.Tip="{DynamicResource ResetToDefault}" VerticalAlignment="Center">
+                    <materialIcons:MaterialIcon Kind="Restore" Width="20" Height="20"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Shift button picker -->
+        <Border Grid.Row="1" IsVisible="{Binding IsShiftModifierPickerOpen}" Background="{DynamicResource AccentSemiTransparentColor}" Padding="28,12">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
+                <materialIcons:MaterialIcon Kind="CursorDefaultClickOutline" Width="22" Height="22" Foreground="{DynamicResource AccentColor}"/>
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Classes="value" Text="{DynamicResource ShiftPickerTitle}"/>
+                    <TextBlock Classes="hint" Text="{DynamicResource ShiftPickerHint}"/>
+                </StackPanel>
+                <Button Grid.Column="2" Classes="btn danger" Content="{DynamicResource RemoveShiftButton}" ToolTip.Tip="{DynamicResource RemoveShiftButtonTip}" Command="{Binding ClearShiftModifierCommand}" IsVisible="{Binding HasSelectedShiftModifier}"/>
+                <Button Grid.Column="3" Classes="btn" Content="{DynamicResource Cancel}" Command="{Binding CloseShiftModifierPickerCommand}"/>
+            </Grid>
+        </Border>
+
+        <Carousel Grid.Row="2" SelectedIndex="{Binding MappingModeIndex}" ClipToBounds="True">
+            <Carousel.PageTransition>
+                <CrossFade Duration="0:0:0.18"/>
+            </Carousel.PageTransition>
+            <views:ControllerVectorView Margin="12"/>
+            <views:AdvancedMappingsView/>
+        </Carousel>
+    </Grid>
+</UserControl>

@@ -88,7 +88,6 @@ namespace ZeroCue.DataProbe.ViewModels
         public ICommand AcceptShiftModifierCommand { get; }
         public ICommand ClearShiftModifierCommand { get; }
         public ICommand SetSectionCommand { get; }
-        public ICommand SetTabCommand { get; }
         public ICommand RefreshAdvancedMappingsCommand { get; }
         public ICommand SetTriggerCurveCommand { get; }
         public ICommand SetStickCurveCommand { get; }
@@ -1002,43 +1001,48 @@ namespace ZeroCue.DataProbe.ViewModels
         public bool IsPressStartTabVisible => IsRemapping && IsGestureTabVisible(RemapGestureTypes.PressStart);
         public bool IsPressReleaseTabVisible => IsRemapping && IsGestureTabVisible(RemapGestureTypes.PressRelease);
 
-        // Navigation State
-        private int _selectedSectionIndex = 0;
-        public int SelectedSectionIndex
+        // Navigation state: one entry per page, in the order of the main window carousel.
+        private static readonly string[] NavigationSections =
         {
-            get => _selectedSectionIndex;
-            set
-            {
-                var clampedValue = Math.Clamp(value, 0, 2);
-                if (SetProperty(ref _selectedSectionIndex, clampedValue))
-                {
-                    if (clampedValue == 0) SelectedSection = "Mapping";
-                    else if (clampedValue == 1) SelectedSection = "Profiles";
-                    else if (clampedValue == 2) SelectedSection = "Settings";
-                }
-            }
-        }
+            "Mapping", "Triggers", "Sticks", "Lighting", "Profiles", "Settings"
+        };
 
-        private string _selectedSection = "Mapping";
+        private string _selectedSection = NavigationSections[0];
         public string SelectedSection
         {
             get => _selectedSection;
             set
             {
-                if (SetProperty(ref _selectedSection, value))
+                if (Array.IndexOf(NavigationSections, value) < 0 || !SetProperty(ref _selectedSection, value))
                 {
-                    if (value == "Mapping") SelectedSectionIndex = 0;
-                    else if (value == "Profiles") SelectedSectionIndex = 1;
-                    else if (value == "Settings") SelectedSectionIndex = 2;
-
-                    OnPropertyChanged(nameof(IsMappingSectionSelected));
-                    OnPropertyChanged(nameof(IsProfilesSectionSelected));
-                    OnPropertyChanged(nameof(IsSettingsSectionSelected));
+                    return;
                 }
+
+                if (!IsMappingSectionSelected)
+                {
+                    IsShiftModifierPickerOpen = false;
+                }
+
+                OnPropertyChanged(nameof(SelectedSectionIndex));
+                OnPropertyChanged(nameof(IsMappingSectionSelected));
+                OnPropertyChanged(nameof(IsTriggersSectionSelected));
+                OnPropertyChanged(nameof(IsSticksSectionSelected));
+                OnPropertyChanged(nameof(IsLightingSectionSelected));
+                OnPropertyChanged(nameof(IsProfilesSectionSelected));
+                OnPropertyChanged(nameof(IsSettingsSectionSelected));
             }
         }
 
+        public int SelectedSectionIndex
+        {
+            get => Array.IndexOf(NavigationSections, SelectedSection);
+            set => SelectedSection = NavigationSections[Math.Clamp(value, 0, NavigationSections.Length - 1)];
+        }
+
         public bool IsMappingSectionSelected => SelectedSection == "Mapping";
+        public bool IsTriggersSectionSelected => SelectedSection == "Triggers";
+        public bool IsSticksSectionSelected => SelectedSection == "Sticks";
+        public bool IsLightingSectionSelected => SelectedSection == "Lighting";
         public bool IsProfilesSectionSelected => SelectedSection == "Profiles";
         public bool IsSettingsSectionSelected => SelectedSection == "Settings";
 
@@ -1069,27 +1073,6 @@ namespace ZeroCue.DataProbe.ViewModels
                 }
             }
         }
-
-        private string _selectedTab = "Mapping";
-        public string SelectedTab
-        {
-            get => _selectedTab;
-            set
-            {
-                if (SetProperty(ref _selectedTab, value))
-                {
-                    OnPropertyChanged(nameof(IsMappingTabSelected));
-                    OnPropertyChanged(nameof(IsTriggersTabSelected));
-                    OnPropertyChanged(nameof(IsSticksTabSelected));
-                    OnPropertyChanged(nameof(IsDetailsTabSelected));
-                }
-            }
-        }
-
-        public bool IsMappingTabSelected => SelectedTab == "Mapping";
-        public bool IsTriggersTabSelected => SelectedTab == "Triggers";
-        public bool IsSticksTabSelected => SelectedTab == "Sticks";
-        public bool IsDetailsTabSelected => SelectedTab == "Details";
 
         private bool _isMappingModeSimple = true;
         public bool IsMappingModeSimple
@@ -1824,7 +1807,6 @@ namespace ZeroCue.DataProbe.ViewModels
             RemoveLinkedAppCommand = new RelayCommand<LinkedAppItemViewModel>(RemoveLinkedApp);
             ClearManagedLinkedAppsCommand = new RelayCommand(ClearManagedLinkedApps);
             SetSectionCommand = new RelayCommand<string>(s => { if (s != null) SelectedSection = s; });
-            SetTabCommand = new RelayCommand<string>(s => { if (s != null) { SelectedTab = s; if (s == "Details") RefreshAdvancedMappings(); } });
             RefreshAdvancedMappingsCommand = new RelayCommand(RefreshAdvancedMappings);
             SetTriggerCurveCommand = new RelayCommand<string>(s => { if (!string.IsNullOrWhiteSpace(s)) SelectedTriggerCurve = s; });
             SetStickCurveCommand = new RelayCommand<string>(s => { if (!string.IsNullOrWhiteSpace(s)) SelectedStickCurve = s; });
@@ -2840,7 +2822,7 @@ namespace ZeroCue.DataProbe.ViewModels
             _profileBeforeLinkedForegroundApp = null;
             _activeLinkedForegroundProfile = null;
             SelectedProfile = vm.Name;
-            SelectedSectionIndex = 0; // Go to mapping section
+            SelectedSection = "Mapping";
         }
 
         private void ActivateLinkedProfileForForegroundApp()

@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ZeroCue.DataProbe.ViewModels"
+             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             x:DataType="vm:MainViewModel"
+             x:Class="ZeroCue.DataProbe.Views.LightingView">
+    <UserControl.Styles>
+        <Style Selector="Grid.channel > TextBlock.value">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <Border Classes="pageHeader">
+            <TextBlock Classes="pageTitle" Text="{DynamicResource NavLighting}"/>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <Grid ColumnDefinitions="3*,20,2*" Margin="28" MaxWidth="1680" VerticalAlignment="Top">
+                <!-- RGB -->
+                <Border Grid.Column="0" Classes="card">
+                    <StackPanel Spacing="16">
+                        <TextBlock Classes="cardTitle" Text="{DynamicResource RgbLighting}"/>
+                        <Border Height="88" CornerRadius="10" Background="{Binding CurrentColorHex}" BorderBrush="{DynamicResource BorderHighlightColor}" BorderThickness="1"/>
+                        <StackPanel Spacing="4">
+                            <Grid Classes="channel" ColumnDefinitions="110,*,56">
+                                <TextBlock Classes="body" Text="{DynamicResource RgbRed}"/>
+                                <Slider Grid.Column="1" Value="{Binding RgbRed}" Minimum="0" Maximum="255" Foreground="{DynamicResource RgbRedColor}"/>
+                                <TextBlock Grid.Column="2" Classes="value" Text="{Binding RgbRed}"/>
+                            </Grid>
+                            <Grid Classes="channel" ColumnDefinitions="110,*,56">
+                                <TextBlock Classes="body" Text="{DynamicResource RgbGreen}"/>
+                                <Slider Grid.Column="1" Value="{Binding RgbGreen}" Minimum="0" Maximum="255" Foreground="{DynamicResource RgbGreenColor}"/>
+                                <TextBlock Grid.Column="2" Classes="value" Text="{Binding RgbGreen}"/>
+                            </Grid>
+                            <Grid Classes="channel" ColumnDefinitions="110,*,56">
+                                <TextBlock Classes="body" Text="{DynamicResource RgbBlue}"/>
+                                <Slider Grid.Column="1" Value="{Binding RgbBlue}" Minimum="0" Maximum="255" Foreground="{DynamicResource RgbBlueColor}"/>
+                                <TextBlock Grid.Column="2" Classes="value" Text="{Binding RgbBlue}"/>
+                            </Grid>
+                            <Border Classes="divider" Margin="0,8"/>
+                            <Grid Classes="channel" ColumnDefinitions="110,*,56">
+                                <TextBlock Classes="body" Text="{DynamicResource RgbBrightness}"/>
+                                <Slider Grid.Column="1" Value="{Binding RgbBrightness}" Minimum="0" Maximum="1000" Foreground="{DynamicResource AccentColor}"/>
+                                <TextBlock Grid.Column="2" Classes="value" Text="{Binding RgbBrightness}"/>
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Vibration and power -->
+                <StackPanel Grid.Column="2" Spacing="20">
+                    <Border Classes="card">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="cardTitle" Text="{DynamicResource Vibration}"/>
+                                <TextBlock Grid.Column="1" Classes="value" Text="{Binding RumbleIntensityText}"/>
+                            </Grid>
+                            <Slider Value="{Binding RumbleIntensity, Mode=TwoWay}" Minimum="0" Maximum="100" Foreground="{DynamicResource AccentColor}"/>
+                            <Button Classes="btn" Command="{Binding TestRumbleCommand}" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <materialIcons:MaterialIcon Kind="Vibrate" Width="17" Height="17"/>
+                                    <TextBlock Text="{DynamicResource TestRumble}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="cardTitle" Text="{DynamicResource EcoModeOn}"/>
+                                <TextBlock Classes="hint" Text="{DynamicResource EcoModeDescription}"/>
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" Classes="bare" IsChecked="{Binding IsEcoModeEnabled}"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

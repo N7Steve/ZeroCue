@@ -56,4 +56,13 @@
     <!-- Toggles -->
     <SolidColorBrush x:Key="ToggleContainerColor">#14170D</SolidColorBrush>
     <SolidColorBrush x:Key="ToggleCapsuleColor">#2A3514</SolidColorBrush>
+
+    <!-- Fluent accent: sliders, toggles, check boxes and selections follow the theme -->
+    <Color x:Key="SystemAccentColor">#D7FF3F</Color>
+    <Color x:Key="SystemAccentColorDark1">#B7D936</Color>
+    <Color x:Key="SystemAccentColorDark2">#96B22C</Color>
+    <Color x:Key="SystemAccentColorDark3">#768C23</Color>
+    <Color x:Key="SystemAccentColorLight1">#DCFF56</Color>
+    <Color x:Key="SystemAccentColorLight2">#E1FF6D</Color>
+    <Color x:Key="SystemAccentColorLight3">#E5FF84</Color>
 </ResourceDictionary>

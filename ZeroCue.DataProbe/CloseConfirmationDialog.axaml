@@ -55,37 +55,18 @@
                         Content="{DynamicResource Cancel}"
                         Click="Cancel_Clicked"
                         IsCancel="True"
-                        Background="Transparent"
-                        Foreground="{DynamicResource TextSecondaryColor}"
-                        BorderBrush="{DynamicResource BorderColor}"
-                        BorderThickness="1"
-                        Padding="18,10"
-                        CornerRadius="6"
-                        FontSize="14"
-                        FontWeight="SemiBold" />
+                        Classes="btn ghost" />
 
                 <Button Grid.Column="2"
                         Content="{DynamicResource ExitApplication}"
                         Click="Exit_Clicked"
-                        Background="Transparent"
-                        Foreground="#FF7676"
-                        BorderBrush="#764044"
-                        BorderThickness="1"
-                        Padding="20,10"
-                        CornerRadius="6"
-                        FontSize="14"
-                        FontWeight="SemiBold" />
+                        Classes="btn danger" />
 
                 <Button Grid.Column="3"
                         Content="{DynamicResource MinimizeToTray}"
                         Click="Minimize_Clicked"
                         IsDefault="True"
-                        Background="{DynamicResource AccentColor}"
-                        Foreground="{DynamicResource AppBackgroundColor}"
-                        Padding="22,10"
-                        CornerRadius="6"
-                        FontSize="14"
-                        FontWeight="Bold" />
+                        Classes="btn primary" />
             </Grid>
         </Grid>
     </Border>

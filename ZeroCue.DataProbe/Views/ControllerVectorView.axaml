@@ -220,9 +220,9 @@
             <Setter Property="Background" Value="{DynamicResource InactiveMappingColor}"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="4"/>
-            <Setter Property="CornerRadius" Value="20"/>
-            <Setter Property="Width" Value="100"/>
-            <Setter Property="Height" Value="100"/>
+            <Setter Property="CornerRadius" Value="32"/>
+            <Setter Property="Width" Value="150"/>
+            <Setter Property="Height" Value="150"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
@@ -243,34 +243,6 @@
             <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
         </Style>
 
-        <Style Selector="Button.modeSegment">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#8A94A6"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="VerticalAlignment" Value="Stretch"/>
-            <Setter Property="FontSize" Value="44"/>
-            <Setter Property="CornerRadius" Value="30"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                </ControlTemplate>
-            </Setter>
-        </Style>
-        <Style Selector="Button.modeSegment:pointerover">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextHeaderColor}"/>
-        </Style>
-        <Style Selector="Button.modeSegment.active">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
-        </Style>
-
         <Style Selector=":is(UserControl).controllerSilhouette Button.labelBtn">
             <Setter Property="IsVisible" Value="False"/>
         </Style>
@@ -283,17 +255,14 @@
         <Style Selector=":is(UserControl).controllerSilhouette Ellipse.mapDot">
             <Setter Property="IsVisible" Value="False"/>
         </Style>
-        <Style Selector=":is(UserControl).controllerSilhouette Border.modeToggle">
-            <Setter Property="IsVisible" Value="False"/>
-        </Style>
 
 </UserControl.Styles>
 
     <Grid RowDefinitions="*, Auto">
         <Viewbox Grid.Row="0" Stretch="Uniform" Margin="0">
             <!-- Wrap the Canvas in a Panel to crop empty space -->
-            <Panel x:Name="ControllerCropPanel" Width="3700" Height="2500" ClipToBounds="False">
-                <Canvas x:Name="ControllerOuterCanvas" Width="5400" Height="2508" Margin="-750, 40, 0, 0" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Panel x:Name="ControllerCropPanel" Width="3620" Height="2140" ClipToBounds="False">
+                <Canvas x:Name="ControllerOuterCanvas" Width="5400" Height="2508" Margin="-785,-125,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
                 <!-- Controller SVG base shifted by 1350px to the right -->
                 <Canvas Canvas.Left="1350" Width="2508" Height="2508" Background="Transparent">
 
@@ -503,7 +472,7 @@
         <!-- LT -->
         <Polyline Classes="mapLine" Points="1956,375 1850,269 1370,269"  />
         <Ellipse Classes="mapDot" Canvas.Left="1951" Canvas.Top="370" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="LT" Classes.active="{Binding LeftTriggerActive}" Canvas.Right="4070" Canvas.Top="219"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="LT" Classes.active="{Binding LeftTriggerActive}" Canvas.Right="4070" Canvas.Top="194"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='LT'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='LT'}"
                 ToolTip.Placement="Bottom" >
@@ -512,263 +481,237 @@
         <!-- LB -->
         <Polyline Classes="mapLine" Points="1947,469 1370,469"  />
         <Ellipse Classes="mapDot" Canvas.Left="1942" Canvas.Top="464" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="LB" Classes.active="{Binding ButtonLB}" Canvas.Right="4070" Canvas.Top="419"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="LB" Classes.active="{Binding ButtonLB}" Canvas.Right="4070" Canvas.Top="394"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='LB'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='LB'}"
                 ToolTip.Placement="Bottom" >
         </Button>
 
         <!-- D-Pad Group -->
-        <Polyline Classes="mapLine" Points="1881,914 1370,914"  />
+        <Polyline Classes="mapLine" Points="1881,914 1500,914 1454,960 1370,960"  />
         <Ellipse Classes="mapDot" Canvas.Left="1876" Canvas.Top="909" />
 
         <!-- Up -->
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Up" Classes.active="{Binding DPadUp}" Canvas.Right="4210" Canvas.Top="724"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Up" Classes.active="{Binding DPadUp}" Canvas.Right="4230" Canvas.Top="725"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Up'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Up'}"
                 ToolTip.Placement="Left" >
         </Button>
 
         <!-- Left -->
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Left" Classes.active="{Binding DPadLeft}" Canvas.Right="4350" Canvas.Top="864"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Left" Classes.active="{Binding DPadLeft}" Canvas.Right="4390" Canvas.Top="885"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Left'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Left'}"
                 ToolTip.Placement="Left" >
         </Button>
 
         <!-- Down -->
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Down" Classes.active="{Binding DPadDown}" Canvas.Right="4210" Canvas.Top="1004"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Down" Classes.active="{Binding DPadDown}" Canvas.Right="4230" Canvas.Top="1045"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Down'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Down'}"
                 ToolTip.Placement="Left" >
         </Button>
 
         <!-- Right -->
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Right" Classes.active="{Binding DPadRight}" Canvas.Right="4070" Canvas.Top="864"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Right" Classes.active="{Binding DPadRight}" Canvas.Right="4070" Canvas.Top="885"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Right'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Right'}"
                 ToolTip.Placement="Left" >
         </Button>
 
         <!-- SAX_L -->
-        <Polyline Classes="mapLine" Points="1647,695 1573,621 1370,621"  />
+        <Polyline Classes="mapLine" Points="1647,695 1621,669 1370,669"  />
         <Ellipse Classes="mapDot" Canvas.Left="1642" Canvas.Top="690" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="SAX_L" Classes.active="{Binding PaddleRemaps[4].IsPressed}" Canvas.Right="4070" Canvas.Top="571"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="SAX_L" Classes.active="{Binding PaddleRemaps[4].IsPressed}" Canvas.Right="4070" Canvas.Top="594"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='SAX_L'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='SAX_L'}"
                 ToolTip.Placement="Left" >
         </Button>
 
         <!-- SAX_R -->
-        <Polyline Classes="mapLine" Points="3550,695 3624,621 3820,621"  />
+        <Polyline Classes="mapLine" Points="3550,695 3576,669 3824,669"  />
         <Ellipse Classes="mapDot" Canvas.Left="3545" Canvas.Top="690" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="SAX_R" Classes.active="{Binding PaddleRemaps[5].IsPressed}" Canvas.Left="3860" Canvas.Top="571"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="SAX_R" Classes.active="{Binding PaddleRemaps[5].IsPressed}" Canvas.Left="3864" Canvas.Top="594"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='SAX_R'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='SAX_R'}"
                 ToolTip.Placement="Right" >
         </Button>
 
         <!-- RT -->
-        <Polyline Classes="mapLine" Points="3241,375 3347,269 3820,269"  />
+        <Polyline Classes="mapLine" Points="3241,375 3347,269 3824,269"  />
         <Ellipse Classes="mapDot" Canvas.Left="3236" Canvas.Top="370" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="RT" Classes.active="{Binding RightTriggerActive}" Canvas.Left="3860" Canvas.Top="219"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="RT" Classes.active="{Binding RightTriggerActive}" Canvas.Left="3864" Canvas.Top="194"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='RT'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='RT'}"
                 ToolTip.Placement="Bottom" >
         </Button>
 
         <!-- RB -->
-        <Polyline Classes="mapLine" Points="3250,469 3820,469"  />
+        <Polyline Classes="mapLine" Points="3250,469 3824,469"  />
         <Ellipse Classes="mapDot" Canvas.Left="3245" Canvas.Top="464" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="RB" Classes.active="{Binding ButtonRB}" Canvas.Left="3860" Canvas.Top="419"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="RB" Classes.active="{Binding ButtonRB}" Canvas.Left="3864" Canvas.Top="394"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='RB'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='RB'}"
                 ToolTip.Placement="Bottom" >
         </Button>
 
         <!-- ABXY Group -->
-        <Polyline Classes="mapLine" Points="3310,914 3820,914"  />
+        <Polyline Classes="mapLine" Points="3310,914 3694,914 3740,960 3824,960"  />
         <Ellipse Classes="mapDot" Canvas.Left="3305" Canvas.Top="909" />
 
         <!-- Y -->
-        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Y" Classes.active="{Binding ButtonY}" Canvas.Left="4000" Canvas.Top="724"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Y" Classes.active="{Binding ButtonY}" Canvas.Left="4024" Canvas.Top="725"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Y'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Y'}"
                 ToolTip.Placement="Right" >
         </Button>
 
         <!-- B -->
-        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="B" Classes.active="{Binding ButtonB}" Canvas.Left="4140" Canvas.Top="864"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="B" Classes.active="{Binding ButtonB}" Canvas.Left="4184" Canvas.Top="885"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='B'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='B'}"
                 ToolTip.Placement="Right" >
         </Button>
 
         <!-- A -->
-        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="A" Classes.active="{Binding ButtonA}" Canvas.Left="4000" Canvas.Top="1004"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="A" Classes.active="{Binding ButtonA}" Canvas.Left="4024" Canvas.Top="1045"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='A'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='A'}"
                 ToolTip.Placement="Right" >
         </Button>
 
         <!-- X -->
-        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="X" Classes.active="{Binding ButtonX}" Canvas.Left="3860" Canvas.Top="864"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="X" Classes.active="{Binding ButtonX}" Canvas.Left="3864" Canvas.Top="885"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='X'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='X'}"
                 ToolTip.Placement="Right" >
         </Button>
 
         <!-- G1 -->
-        <Polyline Classes="mapLine" Points="2148,1631 2148,2000" />
+        <Polyline Classes="mapLine" Points="2148,1631 2148,1965" />
         <Ellipse Classes="mapDot" Canvas.Left="2143" Canvas.Top="1626" />
-        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G1" Classes.active="{Binding GKeyRemaps[0].IsPressed}" Canvas.Left="2088" Canvas.Top="2020"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G1" Classes.active="{Binding GKeyRemaps[0].IsPressed}" Canvas.Left="2073" Canvas.Top="1985"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='G1'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='G1'}"
                 ToolTip.Placement="Bottom" >
         </Button>
 
         <!-- G2 -->
-        <Polyline Classes="mapLine" Points="2378,1632 2376,2000" />
+        <Polyline Classes="mapLine" Points="2378,1632 2376,1965" />
         <Ellipse Classes="mapDot" Canvas.Left="2373" Canvas.Top="1627" />
-        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G2" Classes.active="{Binding GKeyRemaps[1].IsPressed}" Canvas.Left="2316" Canvas.Top="2020"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G2" Classes.active="{Binding GKeyRemaps[1].IsPressed}" Canvas.Left="2301" Canvas.Top="1985"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='G2'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='G2'}"
                 ToolTip.Placement="Bottom" >
         </Button>
 
         <!-- G3 -->
-        <Polyline Classes="mapLine" Points="2603,1631 2600,2000" />
+        <Polyline Classes="mapLine" Points="2603,1631 2600,1965" />
         <Ellipse Classes="mapDot" Canvas.Left="2598" Canvas.Top="1626" />
-        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G3" Classes.active="{Binding GKeyRemaps[2].IsPressed}" Canvas.Left="2540" Canvas.Top="2020"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G3" Classes.active="{Binding GKeyRemaps[2].IsPressed}" Canvas.Left="2525" Canvas.Top="1985"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='G3'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='G3'}"
                 ToolTip.Placement="Bottom" >
         </Button>
 
         <!-- G4 -->
-        <Polyline Classes="mapLine" Points="2823,1632 2824,2000" />
+        <Polyline Classes="mapLine" Points="2823,1632 2824,1965" />
         <Ellipse Classes="mapDot" Canvas.Left="2818" Canvas.Top="1627" />
-        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G4" Classes.active="{Binding GKeyRemaps[3].IsPressed}" Canvas.Left="2764" Canvas.Top="2020"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G4" Classes.active="{Binding GKeyRemaps[3].IsPressed}" Canvas.Left="2749" Canvas.Top="1985"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='G4'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='G4'}"
                 ToolTip.Placement="Bottom" >
         </Button>
 
         <!-- G5 -->
-        <Polyline Classes="mapLine" Points="3050,1631 3049,2000" />
+        <Polyline Classes="mapLine" Points="3050,1631 3049,1965" />
         <Ellipse Classes="mapDot" Canvas.Left="3045" Canvas.Top="1626" />
-        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G5" Classes.active="{Binding GKeyRemaps[4].IsPressed}" Canvas.Left="2989" Canvas.Top="2020"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G5" Classes.active="{Binding GKeyRemaps[4].IsPressed}" Canvas.Left="2974" Canvas.Top="1985"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='G5'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='G5'}"
                 ToolTip.Placement="Bottom" >
         </Button>
 
         <!-- View -->
-        <Polyline Classes="mapLine" Points="2145,723 2314,723" />
+        <Polyline Classes="mapLine" Points="2145,723 2300,723" />
         <Ellipse Classes="mapDot" Canvas.Left="2140" Canvas.Top="718" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Back" Classes.active="{Binding ButtonBack}" Canvas.Left="2354" Canvas.Top="673" HorizontalAlignment="Center"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Back" Classes.active="{Binding ButtonBack}" Canvas.Left="2329" Canvas.Top="648" HorizontalAlignment="Center"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Back'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Back'}"
                 ToolTip.Placement="Bottom" >
         </Button>
 
         <!-- Menu -->
-        <Polyline Classes="mapLine" Points="3058,723 2894,723" />
+        <Polyline Classes="mapLine" Points="3058,723 2908,723" />
         <Ellipse Classes="mapDot" Canvas.Left="3053" Canvas.Top="718" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Start" Classes.active="{Binding ButtonStart}" Canvas.Left="2754" Canvas.Top="673" HorizontalAlignment="Center"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Start" Classes.active="{Binding ButtonStart}" Canvas.Left="2729" Canvas.Top="648" HorizontalAlignment="Center"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Start'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Start'}"
                 ToolTip.Placement="Bottom" >
         </Button>
 
         <!-- LeftThumb -->
-        <Polyline Classes="mapLine" Points="2205,1267 1230,1267"  />
+        <Polyline Classes="mapLine" Points="2205,1267 1500,1267 1477,1290 1370,1290"  />
         <Ellipse Classes="mapDot" Canvas.Left="2200" Canvas.Top="1262" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="LeftThumb" Classes.active="{Binding ButtonL3}" Canvas.Right="4210" Canvas.Top="1217"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="LeftThumb" Classes.active="{Binding ButtonL3}" Canvas.Right="4070" Canvas.Top="1215"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='LeftThumb'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='LeftThumb'}"
                 ToolTip.Placement="Left" >
         </Button>
 
         <!-- RightThumb -->
-        <Polyline Classes="mapLine" Points="2984,1267 3960,1267"  />
+        <Polyline Classes="mapLine" Points="2984,1267 3694,1267 3717,1290 3824,1290"  />
         <Ellipse Classes="mapDot" Canvas.Left="2979" Canvas.Top="1262" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="RightThumb" Classes.active="{Binding ButtonR3}" Canvas.Left="4000" Canvas.Top="1217"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="RightThumb" Classes.active="{Binding ButtonR3}" Canvas.Left="3864" Canvas.Top="1215"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='RightThumb'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='RightThumb'}"
                 ToolTip.Placement="Right" >
         </Button>
 
         <!-- Guide -->
-        <Polyline Classes="mapLine" Points="2596,1266 2604,780" />
+        <Polyline Classes="mapLine" Points="2604,1266 2604,818" />
         <Ellipse Classes="mapDot" Canvas.Left="2591" Canvas.Top="1261" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Guide" Classes.active="{Binding ButtonGuide}" Canvas.Left="2554" Canvas.Top="673" HorizontalAlignment="Center"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Guide" Classes.active="{Binding ButtonGuide}" Canvas.Left="2529" Canvas.Top="648" HorizontalAlignment="Center"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Guide'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Guide'}"
                 ToolTip.Placement="Bottom" >
         </Button>
 
         <!-- Paddle_L4 -->
-        <Polyline Classes="mapLine" Points="1853,1460 1230,1460"  />
+        <Polyline Classes="mapLine" Points="1853,1460 1500,1460 1475,1485 1370,1485"  />
         <Ellipse Classes="mapDot" Canvas.Left="1848" Canvas.Top="1455" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_L4" Classes.active="{Binding PaddleRemaps[2].IsPressed}" Canvas.Right="4210" Canvas.Top="1410"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_L4" Classes.active="{Binding PaddleRemaps[2].IsPressed}" Canvas.Right="4070" Canvas.Top="1410"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Paddle_L4'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Paddle_L4'}"
                 ToolTip.Placement="Left" >
         </Button>
 
         <!-- Paddle_R4 -->
-        <Polyline Classes="mapLine" Points="3339,1457 3960,1457"  />
+        <Polyline Classes="mapLine" Points="3339,1457 3694,1457 3722,1485 3824,1485"  />
         <Ellipse Classes="mapDot" Canvas.Left="3334" Canvas.Top="1452" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_R4" Classes.active="{Binding PaddleRemaps[0].IsPressed}" Canvas.Left="4000" Canvas.Top="1407"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_R4" Classes.active="{Binding PaddleRemaps[0].IsPressed}" Canvas.Left="3864" Canvas.Top="1410"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Paddle_R4'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Paddle_R4'}"
                 ToolTip.Placement="Right" >
         </Button>
 
         <!-- Paddle_L5 -->
-        <Polyline Classes="mapLine" Points="1785,1753 1230,1753"  />
+        <Polyline Classes="mapLine" Points="1785,1753 1370,1753"  />
         <Ellipse Classes="mapDot" Canvas.Left="1780" Canvas.Top="1748" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_L5" Classes.active="{Binding PaddleRemaps[3].IsPressed}" Canvas.Right="4210" Canvas.Top="1703"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_L5" Classes.active="{Binding PaddleRemaps[3].IsPressed}" Canvas.Right="4070" Canvas.Top="1678"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Paddle_L5'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Paddle_L5'}"
                 ToolTip.Placement="Left" >
         </Button>
 
         <!-- Paddle_R5 -->
-        <Polyline Classes="mapLine" Points="3420,1755 3960,1755"  />
+        <Polyline Classes="mapLine" Points="3420,1755 3824,1755"  />
         <Ellipse Classes="mapDot" Canvas.Left="3415" Canvas.Top="1750" />
-        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_R5" Classes.active="{Binding PaddleRemaps[1].IsPressed}" Canvas.Left="4000" Canvas.Top="1705"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_R5" Classes.active="{Binding PaddleRemaps[1].IsPressed}" Canvas.Left="3864" Canvas.Top="1678"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Paddle_R5'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Paddle_R5'}"
                 ToolTip.Placement="Right" >
         </Button>
-        <!-- Standard / Shift Mode Toggle -->
-        <Border Classes="modeToggle" Canvas.Left="2310" Canvas.Top="2320" Width="560" Height="90" Background="{DynamicResource ToggleContainerColor}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="2" CornerRadius="45" Padding="4">
-            <Panel>
-                <!-- Animated Capsule -->
-                <Border Width="272" HorizontalAlignment="Left" Background="{DynamicResource ToggleCapsuleColor}" CornerRadius="40" Classes.shift="{Binding IsShiftMode}">
-                    <Border.Transitions>
-                        <Transitions>
-                            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.25" Easing="CircularEaseOut" />
-                        </Transitions>
-                    </Border.Transitions>
-                    <Border.Styles>
-                        <Style Selector="Border">
-                            <Setter Property="RenderTransform" Value="translateX(0px)" />
-                        </Style>
-                        <Style Selector="Border.shift">
-                            <Setter Property="RenderTransform" Value="translateX(276px)" />
-                        </Style>
-                    </Border.Styles>
-                </Border>
-                <!-- Buttons -->
-                <Grid ColumnDefinitions="*,*">
-                    <Button Grid.Column="0" Classes="modeSegment" Classes.active="{Binding !IsShiftMode}" Content="{DynamicResource Standard}" Command="{Binding SetStandardModeCommand}" />
-                    <Button Grid.Column="1" Classes="modeSegment" Classes.active="{Binding IsShiftMode}" Content="{DynamicResource Shift}" Command="{Binding SetShiftModeCommand}" />
-                </Grid>
-            </Panel>
-        </Border>
 
             </Canvas>
             </Panel>

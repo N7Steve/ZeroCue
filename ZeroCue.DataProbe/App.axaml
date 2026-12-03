@@ -8,12 +8,20 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://ZeroCue.DataProbe/Themes/DefaultTheme.axaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!-- Marks drawn on top of the accent colour must stay readable on bright accents. -->
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#0B0E14" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#0B0E14" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#0B0E14" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#0B0E14" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#0B0E14" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#0B0E14" />
         </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
         <FluentTheme />
         <materialIcons:MaterialIconStyles />
+        <StyleInclude Source="avares://ZeroCue.DataProbe/Styles/SharedStyles.axaml" />
     </Application.Styles>
 
     <TrayIcon.Icons>

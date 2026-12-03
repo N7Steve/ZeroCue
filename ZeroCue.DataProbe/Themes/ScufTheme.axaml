@@ -21,7 +21,7 @@
 
     <!-- Color de Acento -->
     <SolidColorBrush x:Key="AccentColor">#FF6A00</SolidColorBrush>
-    <SolidColorBrush x:Key="AccentHoverColor">#CC5500</SolidColorBrush>
+    <SolidColorBrush x:Key="AccentHoverColor">#33190A</SolidColorBrush>
     <SolidColorBrush x:Key="AccentSemiTransparentColor">#33FF6A00</SolidColorBrush>
     <SolidColorBrush x:Key="AccentTransparentColor">#66FF6A00</SolidColorBrush>
 
@@ -35,13 +35,13 @@
     <SolidColorBrush x:Key="BtnBColor">#F44336</SolidColorBrush>
     <SolidColorBrush x:Key="BtnXColor">#2196F3</SolidColorBrush>
     <SolidColorBrush x:Key="BtnYColor">#FFC107</SolidColorBrush>
-    <SolidColorBrush x:Key="ErrorColor">#D13438</SolidColorBrush>
+    <SolidColorBrush x:Key="ErrorColor">#F0565B</SolidColorBrush>
     <SolidColorBrush x:Key="PrimaryActionColor">#FF6A00</SolidColorBrush>
 
     <!-- Mappings y Vectores -->
     <SolidColorBrush x:Key="ActiveMappingColor">#662B00</SolidColorBrush>
     <SolidColorBrush x:Key="InactiveMappingColor">#636363</SolidColorBrush>
-    <SolidColorBrush x:Key="ControllerBodyColor">#343434</SolidColorBrush>
+    <SolidColorBrush x:Key="ControllerBodyColor">#484848</SolidColorBrush>
 
     <!-- Transparencias de Acento -->
     <SolidColorBrush x:Key="AccentFillSemi">#44FF6A00</SolidColorBrush>
@@ -56,4 +56,13 @@
     <!-- Toggles -->
     <SolidColorBrush x:Key="ToggleContainerColor">#090909</SolidColorBrush>
     <SolidColorBrush x:Key="ToggleCapsuleColor">#1A0C00</SolidColorBrush>
+
+    <!-- Fluent accent: sliders, toggles, check boxes and selections follow the theme -->
+    <Color x:Key="SystemAccentColor">#FF6A00</Color>
+    <Color x:Key="SystemAccentColorDark1">#D95A00</Color>
+    <Color x:Key="SystemAccentColorDark2">#B24A00</Color>
+    <Color x:Key="SystemAccentColorDark3">#8C3A00</Color>
+    <Color x:Key="SystemAccentColorLight1">#FF7C1F</Color>
+    <Color x:Key="SystemAccentColorLight2">#FF8E3D</Color>
+    <Color x:Key="SystemAccentColorLight3">#FFA05C</Color>
 </ResourceDictionary>

@@ -57,8 +57,7 @@ namespace ZeroCue.DataProbe.Views
                 "labelBtn",
                 "circleLabelBtn",
                 "mapLine",
-                "mapDot",
-                "modeToggle"
+                "mapDot"
             };
 
             foreach (var control in this.GetVisualDescendants().OfType<Control>())
@@ -70,8 +69,8 @@ namespace ZeroCue.DataProbe.Views
             }
 
             ControllerCropPanel.Width = 2508;
-            ControllerCropPanel.Height = 2508;
-            ControllerOuterCanvas.Margin = new Avalonia.Thickness(-1350, 46, 0, 0);
+            ControllerCropPanel.Height = 2060;
+            ControllerOuterCanvas.Margin = new Avalonia.Thickness(-1350, -200, 0, 0);
 
             foreach (var button in this.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("pathRemapBtn")))
             {

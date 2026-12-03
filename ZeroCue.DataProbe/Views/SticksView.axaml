@@ -1,176 +1,122 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ZeroCue.DataProbe.ViewModels"
+             xmlns:controls="using:ZeroCue.DataProbe.Controls"
              x:DataType="vm:MainViewModel"
              x:Class="ZeroCue.DataProbe.Views.SticksView">
-    <UserControl.Styles>
-        <!-- Small handle with a larger hit area: the graph is scaled up by its Viewbox. -->
-        <Style Selector="Thumb.curveDot">
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Panel Width="12" Height="12" Background="Transparent">
-                        <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentColor}" Stroke="{DynamicResource AppBackgroundColor}" StrokeThickness="0.8"/>
-                    </Panel>
-                </ControlTemplate>
-            </Setter>
-        </Style>
-        <Style Selector="Line.axis">
-            <Setter Property="Stroke" Value="{DynamicResource BorderHighlightColor}"/>
-            <Setter Property="StrokeThickness" Value="0.7"/>
-        </Style>
-        <Style Selector="Line.grid">
-            <Setter Property="Stroke" Value="{DynamicResource BorderColor}"/>
-            <Setter Property="StrokeThickness" Value="0.5"/>
-        </Style>
-        <Style Selector="Polyline.curve">
-            <Setter Property="Stroke" Value="{DynamicResource AccentColor}"/>
-            <Setter Property="StrokeThickness" Value="1.1"/>
-            <Setter Property="StrokeLineCap" Value="Round"/>
-            <Setter Property="StrokeJoin" Value="Round"/>
-        </Style>
-    </UserControl.Styles>
-
     <Grid RowDefinitions="Auto,*">
         <Border Classes="pageHeader">
-            <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Classes="pageTitle" Text="{DynamicResource SticksTitle}"/>
-                <Border Grid.Column="1" Classes="segmentShell">
-                    <StackPanel Orientation="Horizontal">
-                        <RadioButton Classes="segment" GroupName="StickCurve" Content="{DynamicResource LinearCurve}" Command="{Binding SetStickCurveCommand}" CommandParameter="Lineal" IsChecked="{Binding IsStickCurveLineal, Mode=OneWay}"/>
-                        <RadioButton Classes="segment" GroupName="StickCurve" Content="{DynamicResource PreciseCurve}" Command="{Binding SetStickCurveCommand}" CommandParameter="Precisa" IsChecked="{Binding IsStickCurvePrecisa, Mode=OneWay}"/>
-                        <RadioButton Classes="segment" GroupName="StickCurve" Content="{DynamicResource DynamicCurve}" Command="{Binding SetStickCurveCommand}" CommandParameter="Dinamica" IsChecked="{Binding IsStickCurveDinamica, Mode=OneWay}"/>
-                        <RadioButton Classes="segment" GroupName="StickCurve" Content="{DynamicResource AggressiveCurve}" Command="{Binding SetStickCurveCommand}" CommandParameter="Agresiva" IsChecked="{Binding IsStickCurveAgresiva, Mode=OneWay}"/>
-                        <RadioButton Classes="segment" GroupName="StickCurve" Content="{DynamicResource CustomCurve}" Command="{Binding SetStickCurveCommand}" CommandParameter="Custom" IsChecked="{Binding IsStickCurveCustom, Mode=OneWay}"/>
-                    </StackPanel>
-                </Border>
-            </Grid>
+            <TextBlock Classes="pageTitle" Text="{DynamicResource SticksTitle}"/>
         </Border>
-
         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="28" MaxWidth="1680" Spacing="20">
-                <Grid ColumnDefinitions="*,20,*,20,1.2*">
-                    <Border Classes="card">
-                        <StackPanel Spacing="14">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <UniformGrid Rows="1" Margin="-6,0">
+                    <RadioButton Classes="choiceCard" Margin="6,0" GroupName="StickCurve" Command="{Binding SetStickCurveCommand}" CommandParameter="Lineal" IsChecked="{Binding IsStickCurveLineal, Mode=OneWay}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <controls:CurveEditor Tag="Lineal" IsThumbnail="True" Width="46" Height="36" IsHitTestVisible="False"/>
+                            <TextBlock Grid.Column="1" Text="{DynamicResource LinearCurve}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </RadioButton>
+                    <RadioButton Classes="choiceCard" Margin="6,0" GroupName="StickCurve" Command="{Binding SetStickCurveCommand}" CommandParameter="Precisa" IsChecked="{Binding IsStickCurvePrecisa, Mode=OneWay}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <controls:CurveEditor Tag="Precisa" IsThumbnail="True" Width="46" Height="36" IsHitTestVisible="False"/>
+                            <TextBlock Grid.Column="1" Text="{DynamicResource PreciseCurve}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </RadioButton>
+                    <RadioButton Classes="choiceCard" Margin="6,0" GroupName="StickCurve" Command="{Binding SetStickCurveCommand}" CommandParameter="Dinamica" IsChecked="{Binding IsStickCurveDinamica, Mode=OneWay}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <controls:CurveEditor Tag="Dinamica" IsThumbnail="True" Width="46" Height="36" IsHitTestVisible="False"/>
+                            <TextBlock Grid.Column="1" Text="{DynamicResource DynamicCurve}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </RadioButton>
+                    <RadioButton Classes="choiceCard" Margin="6,0" GroupName="StickCurve" Command="{Binding SetStickCurveCommand}" CommandParameter="Agresiva" IsChecked="{Binding IsStickCurveAgresiva, Mode=OneWay}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <controls:CurveEditor Tag="Agresiva" IsThumbnail="True" Width="46" Height="36" IsHitTestVisible="False"/>
+                            <TextBlock Grid.Column="1" Text="{DynamicResource AggressiveCurve}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </RadioButton>
+                    <RadioButton Classes="choiceCard" Margin="6,0" GroupName="StickCurve" Command="{Binding SetStickCurveCommand}" CommandParameter="Custom" IsChecked="{Binding IsStickCurveCustom, Mode=OneWay}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <controls:CurveEditor Tag="Custom" IsThumbnail="True" Width="46" Height="36" IsHitTestVisible="False"/>
+                            <TextBlock Grid.Column="1" Text="{DynamicResource CustomCurve}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </RadioButton>
+                </UniformGrid>
+                <Grid ColumnDefinitions="*,20,*,20,1.25*">
+                    <Border Classes="card" Grid.Column="0">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Ellipse Width="10" Height="10" Fill="{DynamicResource RgbGreenColor}" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="1" Classes="cardTitle" Text="{DynamicResource LeftStick}"/>
-                            </Grid>
-                            <Viewbox Stretch="Uniform" MaxHeight="420">
-                                <Canvas Width="240" Height="240">
-                                <Ellipse Width="224" Height="224" Canvas.Left="8" Canvas.Top="8" Fill="{DynamicResource AltPanelBackgroundColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1.4" />
-                                <Ellipse Width="{Binding StickMaxDeadzoneRingSize}" Height="{Binding StickMaxDeadzoneRingSize}" Canvas.Left="{Binding StickMaxDeadzoneRingOffset}" Canvas.Top="{Binding StickMaxDeadzoneRingOffset}" Stroke="{DynamicResource AccentColor}" StrokeThickness="1.5" Opacity="0.72" />
-                                <Ellipse Width="{Binding StickMinDeadzoneRingSize}" Height="{Binding StickMinDeadzoneRingSize}" Canvas.Left="{Binding StickMinDeadzoneRingOffset}" Canvas.Top="{Binding StickMinDeadzoneRingOffset}" Stroke="{DynamicResource ErrorColor}" StrokeThickness="1.5" Opacity="0.9" />
-                                <Line StartPoint="120,12" EndPoint="120,228" Stroke="{DynamicResource BorderHighlightColor}" StrokeThickness="0.8" Opacity="0.42" />
-                                <Line StartPoint="12,120" EndPoint="228,120" Stroke="{DynamicResource BorderHighlightColor}" StrokeThickness="0.8" Opacity="0.42" />
-                                <Ellipse Width="4" Height="4" Canvas.Left="118" Canvas.Top="118" Fill="{DynamicResource TextMutedColor}" />
-
-                                <Ellipse Width="10" Height="10" Canvas.Left="{Binding LeftStickInputDotX}" Canvas.Top="{Binding LeftStickInputDotY}" Fill="{DynamicResource AccentColor}" Stroke="{DynamicResource AppBackgroundColor}" StrokeThickness="1" Opacity="0.68" />
-                                <Ellipse Width="8" Height="8" Canvas.Left="{Binding LeftStickOutputDotX}" Canvas.Top="{Binding LeftStickOutputDotY}" Fill="{DynamicResource RgbGreenColor}" Stroke="White" StrokeThickness="1" Opacity="0.7" />
-                                </Canvas>
-                            </Viewbox>
-                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
-                                <TextBlock Classes="hint" Text="{DynamicResource OriginalInput}"/>
-                                <TextBlock Grid.Column="1" Classes="value" Text="{Binding LeftStickInputMagnitudePercent, StringFormat={}{0:0}%}"/>
-                                <TextBlock Grid.Row="1" Classes="hint" Text="{DynamicResource AppliedOutput}"/>
-                                <TextBlock Grid.Row="1" Grid.Column="1" Classes="value output" Text="{Binding LeftStickOutputMagnitudePercent, StringFormat={}{0:0}%}"/>
+                                <TextBlock Classes="cardTitle" Text="{DynamicResource LeftStick}"/>
+                            </StackPanel>
+                            <controls:StickPlot MaxHeight="380" HorizontalAlignment="Center"
+                                                InputX="{Binding LeftStickX}" InputY="{Binding LeftStickY}"
+                                                OutputX="{Binding LeftStickOutputX}" OutputY="{Binding LeftStickOutputY}"
+                                                DeadzoneMin="{Binding StickDeadzoneMinPercent}" DeadzoneMax="{Binding StickDeadzoneMaxPercent}"/>
+                            <Grid ColumnDefinitions="*,*">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Classes="bigValue" Foreground="{DynamicResource AccentColor}" HorizontalAlignment="Center" Text="{Binding LeftStickInputMagnitudePercent, StringFormat={}{0:0}%}"/>
+                                    <TextBlock Classes="hint" Text="{DynamicResource OriginalInput}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                    <TextBlock Classes="bigValue" Foreground="{DynamicResource RgbGreenColor}" HorizontalAlignment="Center" Text="{Binding LeftStickOutputMagnitudePercent, StringFormat={}{0:0}%}"/>
+                                    <TextBlock Classes="hint" Text="{DynamicResource AppliedOutput}"/>
+                                </StackPanel>
                             </Grid>
                         </StackPanel>
                     </Border>
-                    <Border Grid.Column="2" Classes="card">
-                        <StackPanel Spacing="14">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Border Classes="card" Grid.Column="2">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Ellipse Width="10" Height="10" Fill="{DynamicResource TextHeaderColor}" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="1" Classes="cardTitle" Text="{DynamicResource RightStick}"/>
-                            </Grid>
-                            <Viewbox Stretch="Uniform" MaxHeight="420">
-                                <Canvas Width="240" Height="240">
-                                <Ellipse Width="224" Height="224" Canvas.Left="8" Canvas.Top="8" Fill="{DynamicResource AltPanelBackgroundColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1.4" />
-                                <Ellipse Width="{Binding StickMaxDeadzoneRingSize}" Height="{Binding StickMaxDeadzoneRingSize}" Canvas.Left="{Binding StickMaxDeadzoneRingOffset}" Canvas.Top="{Binding StickMaxDeadzoneRingOffset}" Stroke="{DynamicResource AccentColor}" StrokeThickness="1.5" Opacity="0.72" />
-                                <Ellipse Width="{Binding StickMinDeadzoneRingSize}" Height="{Binding StickMinDeadzoneRingSize}" Canvas.Left="{Binding StickMinDeadzoneRingOffset}" Canvas.Top="{Binding StickMinDeadzoneRingOffset}" Stroke="{DynamicResource ErrorColor}" StrokeThickness="1.5" Opacity="0.9" />
-                                <Line StartPoint="120,12" EndPoint="120,228" Stroke="{DynamicResource BorderHighlightColor}" StrokeThickness="0.8" Opacity="0.42" />
-                                <Line StartPoint="12,120" EndPoint="228,120" Stroke="{DynamicResource BorderHighlightColor}" StrokeThickness="0.8" Opacity="0.42" />
-                                <Ellipse Width="4" Height="4" Canvas.Left="118" Canvas.Top="118" Fill="{DynamicResource TextMutedColor}" />
-
-                                <Ellipse Width="10" Height="10" Canvas.Left="{Binding RightStickInputDotX}" Canvas.Top="{Binding RightStickInputDotY}" Fill="{DynamicResource AccentColor}" Stroke="{DynamicResource AppBackgroundColor}" StrokeThickness="1" Opacity="0.68" />
-                                <Ellipse Width="8" Height="8" Canvas.Left="{Binding RightStickOutputDotX}" Canvas.Top="{Binding RightStickOutputDotY}" Fill="{DynamicResource RgbGreenColor}" Stroke="White" StrokeThickness="1" Opacity="0.7" />
-                                </Canvas>
-                            </Viewbox>
-                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
-                                <TextBlock Classes="hint" Text="{DynamicResource OriginalInput}"/>
-                                <TextBlock Grid.Column="1" Classes="value" Text="{Binding RightStickInputMagnitudePercent, StringFormat={}{0:0}%}"/>
-                                <TextBlock Grid.Row="1" Classes="hint" Text="{DynamicResource AppliedOutput}"/>
-                                <TextBlock Grid.Row="1" Grid.Column="1" Classes="value output" Text="{Binding RightStickOutputMagnitudePercent, StringFormat={}{0:0}%}"/>
+                                <TextBlock Classes="cardTitle" Text="{DynamicResource RightStick}"/>
+                            </StackPanel>
+                            <controls:StickPlot MaxHeight="380" HorizontalAlignment="Center"
+                                                InputX="{Binding RightStickX}" InputY="{Binding RightStickY}"
+                                                OutputX="{Binding RightStickOutputX}" OutputY="{Binding RightStickOutputY}"
+                                                DeadzoneMin="{Binding StickDeadzoneMinPercent}" DeadzoneMax="{Binding StickDeadzoneMaxPercent}"/>
+                            <Grid ColumnDefinitions="*,*">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Classes="bigValue" Foreground="{DynamicResource AccentColor}" HorizontalAlignment="Center" Text="{Binding RightStickInputMagnitudePercent, StringFormat={}{0:0}%}"/>
+                                    <TextBlock Classes="hint" Text="{DynamicResource OriginalInput}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                    <TextBlock Classes="bigValue" Foreground="{DynamicResource RgbGreenColor}" HorizontalAlignment="Center" Text="{Binding RightStickOutputMagnitudePercent, StringFormat={}{0:0}%}"/>
+                                    <TextBlock Classes="hint" Text="{DynamicResource AppliedOutput}"/>
+                                </StackPanel>
                             </Grid>
                         </StackPanel>
                     </Border>
-                    <Border Grid.Column="4" Classes="card">
-                        <StackPanel Spacing="16">
+                    <Border Classes="card" Grid.Column="4">
+                        <Grid RowDefinitions="Auto,*" RowSpacing="12">
                             <StackPanel Spacing="4">
                                 <TextBlock Classes="cardTitle" Text="{DynamicResource Response}"/>
                                 <TextBlock Classes="hint" Text="{Binding StickCurveDescription}"/>
                             </StackPanel>
-                            <Border Classes="inset" Padding="8">
-                                <Viewbox Stretch="Uniform" MaxHeight="320">
-                                    <Canvas Width="220" Height="96" Margin="8" ClipToBounds="False">
-                                        <Line Classes="axis" StartPoint="0,96" EndPoint="220,96"/>
-                                        <Line Classes="axis" StartPoint="0,0" EndPoint="0,96"/>
-                                        <Line Classes="grid" StartPoint="0,24" EndPoint="220,24"/>
-                                        <Line Classes="grid" StartPoint="55,0" EndPoint="55,96"/>
-                                        <Line Classes="grid" StartPoint="0,48" EndPoint="220,48"/>
-                                        <Line Classes="grid" StartPoint="110,0" EndPoint="110,96"/>
-                                        <Line Classes="grid" StartPoint="0,72" EndPoint="220,72"/>
-                                        <Line Classes="grid" StartPoint="165,0" EndPoint="165,96"/>
-                                        <Polyline Classes="curve" Points="{Binding StickCurvePoints}"/>
-                                        <Thumb Name="StickCurveThumb0" Classes="curveDot" IsVisible="{Binding IsStickCurveCustom}" Canvas.Left="-6" Canvas.Top="90" DragDelta="OnStickCurveThumbDragDelta"/>
-                                        <Thumb Name="StickCurveThumb1" Classes="curveDot" IsVisible="{Binding IsStickCurveCustom}" Canvas.Left="49" Canvas.Top="66" DragDelta="OnStickCurveThumbDragDelta"/>
-                                        <Thumb Name="StickCurveThumb2" Classes="curveDot" IsVisible="{Binding IsStickCurveCustom}" Canvas.Left="104" Canvas.Top="42" DragDelta="OnStickCurveThumbDragDelta"/>
-                                        <Thumb Name="StickCurveThumb3" Classes="curveDot" IsVisible="{Binding IsStickCurveCustom}" Canvas.Left="159" Canvas.Top="18" DragDelta="OnStickCurveThumbDragDelta"/>
-                                        <Thumb Name="StickCurveThumb4" Classes="curveDot" IsVisible="{Binding IsStickCurveCustom}" Canvas.Left="214" Canvas.Top="-6" DragDelta="OnStickCurveThumbDragDelta"/>
-                                        <Panel Width="8" Height="8" Canvas.Left="{Binding LeftStickCurveMarkerX}" Canvas.Top="{Binding LeftStickCurveMarkerY}" IsHitTestVisible="False"><Ellipse Width="6" Height="6" Fill="{DynamicResource RgbGreenColor}" Stroke="{DynamicResource AppBackgroundColor}" StrokeThickness="0.8"/></Panel>
-                                        <Panel Width="8" Height="8" Canvas.Left="{Binding RightStickCurveMarkerX}" Canvas.Top="{Binding RightStickCurveMarkerY}" IsHitTestVisible="False"><Ellipse Width="6" Height="6" Fill="{DynamicResource TextHeaderColor}" Stroke="{DynamicResource AppBackgroundColor}" StrokeThickness="0.8"/></Panel>
-                                    </Canvas>
-                                </Viewbox>
-                            </Border>
-                            <Border Classes="divider"/>
-                            <StackPanel Spacing="2">
-                                <TextBlock Classes="cardTitle" Text="{DynamicResource Deadzones}" Margin="0,0,0,8"/>
-                                <StackPanel>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="body" Text="{DynamicResource DeadzoneMin}"/>
-                                        <TextBlock Grid.Column="1" Classes="value" Text="{Binding StickDeadzoneMinPercent, StringFormat={}{0:0}%}"/>
-                                    </Grid>
-                                    <Slider Minimum="0" Maximum="40" Value="{Binding StickDeadzoneMinPercent, Mode=TwoWay}" Foreground="{DynamicResource ErrorColor}"/>
-                                </StackPanel>
-                                <StackPanel>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="body" Text="{DynamicResource DeadzoneMax}"/>
-                                        <TextBlock Grid.Column="1" Classes="value" Text="{Binding StickDeadzoneMaxPercent, StringFormat={}{0:0}%}"/>
-                                    </Grid>
-                                    <Slider Minimum="60" Maximum="100" Value="{Binding StickDeadzoneMaxPercent, Mode=TwoWay}" Foreground="{DynamicResource AccentColor}"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </StackPanel>
+                            <controls:CurveEditor Name="Editor" Grid.Row="1" MinHeight="240"
+                                                  IsEditable="{Binding IsStickCurveCustom}"
+                                                  MarkerA="{Binding LeftStickCurveInputPercent}"
+                                                  MarkerB="{Binding RightStickCurveInputPercent}"/>
+                        </Grid>
                     </Border>
                 </Grid>
-                <WrapPanel HorizontalAlignment="Left">
-                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,18,6">
-                        <Ellipse Width="10" Height="10" Fill="{DynamicResource AccentColor}" VerticalAlignment="Center"/>
-                        <TextBlock Classes="hint" Text="{DynamicResource OriginalInput}" VerticalAlignment="Center"/>
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="cardTitle" Text="{DynamicResource Deadzones}"/>
+                        <controls:RangeSlider Lower="{Binding StickDeadzoneMinPercent, Mode=TwoWay}" Upper="{Binding StickDeadzoneMaxPercent, Mode=TwoWay}" LowerLimit="40" UpperLimit="60"/>
+                        <Grid ColumnDefinitions="*,*,*">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Classes="value" Foreground="{DynamicResource ErrorColor}" Text="{Binding StickDeadzoneMinPercent, StringFormat={}{0:0}%}"/>
+                                <TextBlock Classes="hint" Text="{DynamicResource DeadzoneMin}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Classes="hint" Text="{DynamicResource ActiveRange}" HorizontalAlignment="Center"/>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                <TextBlock Classes="hint" Text="{DynamicResource DeadzoneMax}" VerticalAlignment="Center"/>
+                                <TextBlock Classes="value" Foreground="{DynamicResource AccentColor}" Text="{Binding StickDeadzoneMaxPercent, StringFormat={}{0:0}%}"/>
+                            </StackPanel>
+                        </Grid>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,18,6">
-                        <Ellipse Width="10" Height="10" Fill="{DynamicResource RgbGreenColor}" VerticalAlignment="Center"/>
-                        <TextBlock Classes="hint" Text="{DynamicResource AppliedOutput}" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,18,6">
-                        <Ellipse Width="10" Height="10" Stroke="{DynamicResource ErrorColor}" StrokeThickness="1.5" VerticalAlignment="Center"/>
-                        <TextBlock Classes="hint" Text="{DynamicResource DeadzoneMin}" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,18,6">
-                        <Ellipse Width="10" Height="10" Stroke="{DynamicResource AccentColor}" StrokeThickness="1.5" VerticalAlignment="Center"/>
-                        <TextBlock Classes="hint" Text="{DynamicResource DeadzoneMax}" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </WrapPanel>
+                </Border>
             </StackPanel>
         </ScrollViewer>
     </Grid>

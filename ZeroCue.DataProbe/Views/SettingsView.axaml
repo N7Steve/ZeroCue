@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ZeroCue.DataProbe.ViewModels"
+             xmlns:views="using:ZeroCue.DataProbe.Views"
              xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              x:DataType="vm:MainViewModel"
              x:Class="ZeroCue.DataProbe.Views.SettingsView">
@@ -14,18 +15,33 @@
                     <Border Classes="card">
                         <StackPanel Spacing="18">
                             <TextBlock Classes="cardTitle" Text="{DynamicResource AppSettings}"/>
-                            <Grid ColumnDefinitions="*,210" ColumnSpacing="20">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
                                 <StackPanel Spacing="2" VerticalAlignment="Center">
                                     <TextBlock Classes="body" Text="{DynamicResource Language}"/>
                                 </StackPanel>
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding LanguageOptions}" SelectedIndex="{Binding SelectedLanguageIndex}" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                <Border Grid.Column="1" Classes="segmentShell"><ListBox Classes="segments" ItemsSource="{Binding LanguageOptions}" SelectedIndex="{Binding SelectedLanguageIndex}"/></Border>
                             </Grid>
-                            <Grid ColumnDefinitions="*,210" ColumnSpacing="20">
-                                <StackPanel Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Classes="body" Text="{DynamicResource Theme}"/>
-                                </StackPanel>
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding ThemeOptions}" SelectedIndex="{Binding SelectedThemeIndex}" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
-                            </Grid>
+                            <StackPanel Spacing="12">
+                                <TextBlock Classes="body" Text="{DynamicResource Theme}"/>
+                                <ListBox Name="ThemeList" Classes="cards" SelectedIndex="{Binding SelectedThemeIndex}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="views:ThemePreview">
+                                            <StackPanel Width="112" Spacing="6">
+                                                <Border Height="54" CornerRadius="8" Background="{Binding Background}" ClipToBounds="True">
+                                                    <Grid ColumnDefinitions="30,*">
+                                                        <Border Background="{Binding Panel}"/>
+                                                        <StackPanel Grid.Column="1" Spacing="6" Margin="10,0" VerticalAlignment="Center">
+                                                            <Border Height="7" CornerRadius="3" Background="{Binding Accent}"/>
+                                                            <Border Height="7" Width="36" CornerRadius="3" HorizontalAlignment="Left" Background="{Binding Panel}"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextHeaderColor}" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                     <Border Classes="card">
@@ -36,7 +52,7 @@
                                     <TextBlock Classes="body" Text="{DynamicResource StartWithWindows}"/>
                                     <TextBlock Classes="hint" Text="{DynamicResource StartWithWindowsDescription}"/>
                                 </StackPanel>
-                                <ToggleSwitch Grid.Column="1" Classes="bare" IsChecked="{Binding StartWithWindows}"/>
+                                <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding StartWithWindows}"/>
                             </Grid>
                             <Border Classes="divider"/>
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
@@ -44,7 +60,7 @@
                                     <TextBlock Classes="body" Text="{DynamicResource StartMinimized}"/>
                                     <TextBlock Classes="hint" Text="{DynamicResource StartMinimizedDescription}"/>
                                 </StackPanel>
-                                <ToggleSwitch Grid.Column="1" Classes="bare" IsChecked="{Binding StartMinimized}"/>
+                                <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding StartMinimized}"/>
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -56,7 +72,7 @@
                                     <TextBlock Classes="body" Text="{DynamicResource AskBeforeClosing}"/>
                                     <TextBlock Classes="hint" Text="{DynamicResource AskBeforeClosingDescription}"/>
                                 </StackPanel>
-                                <ToggleSwitch Grid.Column="1" Classes="bare" IsChecked="{Binding AskBeforeClosing}"/>
+                                <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding AskBeforeClosing}"/>
                             </Grid>
                             <Border Classes="divider"/>
                             <Grid ColumnDefinitions="*,210" ColumnSpacing="20">

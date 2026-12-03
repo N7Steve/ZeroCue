@@ -740,15 +740,17 @@ namespace ZeroCue.DataProbe.Services
             return Math.Clamp((x * 0.45) + (cubic * 0.55), 0.0, 1.0);
         }
 
-        public double ApplyTriggerCurveNormalized(double x)
+        public double ApplyTriggerCurveNormalized(double x) => EvaluateTriggerCurve(TriggerCurve, x);
+
+        public double EvaluateTriggerCurve(string curve, double x)
         {
             x = Math.Clamp(x, 0.0, 1.0);
-            if (TriggerCurve == "Custom")
+            if (curve == "Custom")
             {
                 return EvaluateCustomCurve(x);
             }
 
-            return TriggerCurve switch
+            return curve switch
             {
                 "Exponencial" => Math.Pow(x, 1.75),
                 "Dinamica" => ApplyDynamicCurveNormalized(x),
@@ -757,10 +759,12 @@ namespace ZeroCue.DataProbe.Services
             };
         }
 
-        public double ApplyStickCurveNormalized(double x)
+        public double ApplyStickCurveNormalized(double x) => EvaluateStickCurve(StickCurve, x);
+
+        public double EvaluateStickCurve(string curve, double x)
         {
             x = Math.Clamp(x, 0.0, 1.0);
-            return StickCurve switch
+            return curve switch
             {
                 "Precisa" => Math.Pow(x, 1.65),
                 "Dinamica" => ApplyDynamicCurveNormalized(x),

@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using System;
@@ -124,6 +125,7 @@ namespace ZeroCue.DataProbe.Views
             if (_subscribedViewModel != null)
             {
                 _subscribedViewModel.PropertyChanged -= HandleViewModelPropertyChanged;
+                _subscribedViewModel.Inspector.PropertyChanged -= HandleInspectorPropertyChanged;
                 _subscribedViewModel = null;
             }
 
@@ -131,6 +133,8 @@ namespace ZeroCue.DataProbe.Views
             {
                 _subscribedViewModel = viewModel;
                 _subscribedViewModel.PropertyChanged += HandleViewModelPropertyChanged;
+                _subscribedViewModel.Inspector.PropertyChanged += HandleInspectorPropertyChanged;
+                UpdateSelectedButton();
                 InitializeConnectionVisualStates();
             }
         }
@@ -150,6 +154,25 @@ namespace ZeroCue.DataProbe.Views
             if (e.PropertyName == nameof(MainViewModel.HoveredDetailsInput))
             {
                 UpdateLinkedHoverButtons();
+            }
+        }
+
+        private void HandleInspectorPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(MappingInspectorViewModel.SelectedSource))
+            {
+                UpdateSelectedButton();
+            }
+        }
+
+        private void UpdateSelectedButton()
+        {
+            var selected = _subscribedViewModel?.Inspector.SelectedSource ?? string.Empty;
+            foreach (var button in this.GetLogicalDescendants().OfType<Button>())
+            {
+                button.Classes.Set(
+                    "selected",
+                    selected.Length > 0 && MappingInspectorViewModel.NormalizeSource(button.CommandParameter as string) == selected);
             }
         }
 

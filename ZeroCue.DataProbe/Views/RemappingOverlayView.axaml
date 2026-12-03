@@ -25,74 +25,91 @@
                 </Button.Template>
             </Button>
 
-            <Border Classes="dialog" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Padding="0" MaxWidth="1160" MaxHeight="820" ClipToBounds="True">
-                <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="*">
-                    <!-- What is being mapped, and where the new action comes from -->
-                    <Border Grid.Row="0" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,0,1" Padding="20,14">
-                        <Grid ColumnDefinitions="*,Auto,*">
-                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left">
-                                <Panel Width="44" Height="40" VerticalAlignment="Center">
-                                    <Image Source="{Binding RemappingTargetIcon}" IsVisible="{Binding HasRemappingTargetIcon}" Stretch="Uniform"/>
-                                    <controls:GenericMappingIcon Text="{Binding RemappingTargetFallbackText}" Width="44" Height="40" CornerRadius="8" IsVisible="{Binding HasRemappingTargetFallback}"/>
-                                </Panel>
-                                <materialIcons:MaterialIcon Kind="ArrowRight" Width="17" Height="17" Foreground="{DynamicResource TextMutedColor}"/>
-                                <Panel Width="44" Height="40" VerticalAlignment="Center">
-                                    <Viewbox Stretch="Uniform">
-                                        <ContentControl Content="{Binding DetectedTarget, Converter={StaticResource RemapTargetIconConverter}}"/>
-                                    </Viewbox>
-                                    <materialIcons:MaterialIcon Kind="LinkOff" Width="20" Height="20" Foreground="{DynamicResource TextMutedColor}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                IsVisible="{Binding DetectedTarget, Converter={StaticResource RemapTargetIconConverter}, ConverterParameter=empty}"/>
-                                </Panel>
-                                <StackPanel Spacing="1" VerticalAlignment="Center" MaxWidth="170">
-                                    <TextBlock Classes="value" Text="{Binding SelectedRemapActionDisplayName}" TextTrimming="CharacterEllipsis"/>
-                                    <Panel>
-                                        <TextBlock Classes="overline" Text="{DynamicResource StandardLayerName}" IsVisible="{Binding !IsShiftMode}"/>
-                                        <TextBlock Classes="overline" Text="{DynamicResource ShiftLayerName}" Foreground="{DynamicResource AccentColor}" IsVisible="{Binding IsShiftMode}"/>
-                                    </Panel>
+            <Border Classes="dialog" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Padding="0" MaxWidth="1280" MaxHeight="820" ClipToBounds="True">
+                <Grid ColumnDefinitions="232,*">
+                    <!-- What is being mapped, where the new action comes from, and its options -->
+                    <Border Background="{DynamicResource SidebarBackgroundColor}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <StackPanel Margin="18,22,18,20" Spacing="14">
+                                <Grid ColumnDefinitions="*,Auto,*">
+                                    <Border Height="78" CornerRadius="12" Background="{DynamicResource AltPanelBackgroundColor}">
+                                        <Panel Width="54" Height="54">
+                                            <Image Source="{Binding RemappingTargetIcon}" IsVisible="{Binding HasRemappingTargetIcon}" Stretch="Uniform"/>
+                                            <controls:GenericMappingIcon Text="{Binding RemappingTargetFallbackText}" Width="52" Height="50" CornerRadius="10" IsVisible="{Binding HasRemappingTargetFallback}"/>
+                                        </Panel>
+                                    </Border>
+                                    <materialIcons:MaterialIcon Grid.Column="1" Kind="ArrowRight" Width="18" Height="18" Margin="6,0" Foreground="{DynamicResource TextMutedColor}"/>
+                                    <Border Grid.Column="2" Height="78" CornerRadius="12" Background="{DynamicResource AltPanelBackgroundColor}" BorderBrush="{DynamicResource AccentColor}" BorderThickness="2">
+                                        <Panel Width="54" Height="54">
+                                            <Viewbox Stretch="Uniform">
+                                                <ContentControl Content="{Binding DetectedTarget, Converter={StaticResource RemapTargetIconConverter}}"/>
+                                            </Viewbox>
+                                            <materialIcons:MaterialIcon Kind="LinkOff" Width="24" Height="24" Foreground="{DynamicResource TextMutedColor}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                        IsVisible="{Binding DetectedTarget, Converter={StaticResource RemapTargetIconConverter}, ConverterParameter=empty}"/>
+                                        </Panel>
+                                    </Border>
+                                </Grid>
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="cardTitle" Text="{Binding RemappingTargetDisplayName}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Classes="hint" Text="{Binding SelectedRemapActionDisplayName}"/>
+                                    <TextBlock Classes="overline" Text="{DynamicResource ShiftLayerName}" Foreground="{DynamicResource AccentColor}" IsVisible="{Binding IsShiftMode}"/>
                                 </StackPanel>
                             </StackPanel>
 
-                            <Border Grid.Column="1" Classes="segmentShell">
-                                <StackPanel Orientation="Horizontal">
-                                <Button Classes="segment" Classes.active="{Binding IsRemapInputTabXbox}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="0">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <materialIcons:MaterialIcon Kind="MicrosoftXboxController" Width="17" Height="17"/>
+                            <StackPanel Grid.Row="1" Margin="12,0" Spacing="4">
+                                <Button Classes="railItem" Classes.active="{Binding IsRemapInputTabXbox}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="0">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <materialIcons:MaterialIcon Kind="MicrosoftXboxController" Width="19" Height="19"/>
                                         <TextBlock Text="{DynamicResource XboxController}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Classes="segment" Classes.active="{Binding IsRemapInputTabKeyboard}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="1">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <materialIcons:MaterialIcon Kind="KeyboardOutline" Width="17" Height="17"/>
+                                <Button Classes="railItem" Classes.active="{Binding IsRemapInputTabKeyboard}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="1">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <materialIcons:MaterialIcon Kind="KeyboardOutline" Width="19" Height="19"/>
                                         <TextBlock Text="{DynamicResource Keyboard}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Classes="segment" Classes.active="{Binding IsRemapInputTabMouse}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="2">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <materialIcons:MaterialIcon Kind="Mouse" Width="17" Height="17"/>
+                                <Button Classes="railItem" Classes.active="{Binding IsRemapInputTabMouse}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="2">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <materialIcons:MaterialIcon Kind="Mouse" Width="19" Height="19"/>
                                         <TextBlock Text="{DynamicResource Mouse}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Classes="segment" Classes.active="{Binding IsRemapInputTabAction}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="3" IsVisible="{Binding IsActionInputTabEnabled}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <materialIcons:MaterialIcon Kind="LightningBoltOutline" Width="17" Height="17"/>
+                                <Button Classes="railItem" Classes.active="{Binding IsRemapInputTabAction}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="3" IsVisible="{Binding IsActionInputTabEnabled}">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <materialIcons:MaterialIcon Kind="LightningBoltOutline" Width="19" Height="19"/>
                                         <TextBlock Text="{DynamicResource Actions}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Classes="segment" Classes.active="{Binding IsRemapInputTabMacro}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="4">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <materialIcons:MaterialIcon Kind="RobotOutline" Width="17" Height="17"/>
+                                <Button Classes="railItem" Classes.active="{Binding IsRemapInputTabMacro}" Command="{Binding SelectRemapInputTabCommand}" CommandParameter="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <materialIcons:MaterialIcon Kind="RobotOutline" Width="19" Height="19"/>
                                         <TextBlock Text="{DynamicResource Macro}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                </StackPanel>
-                            </Border>
+                            </StackPanel>
 
-                            <Button Grid.Column="2" Classes="btn ghost icon" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding CancelRemapCommand}" ToolTip.Tip="{DynamicResource Close}">
-                                <materialIcons:MaterialIcon Kind="Close" Width="19" Height="19"/>
-                            </Button>
+                            <StackPanel Grid.Row="2" Margin="18,0,18,20" Spacing="14">
+                                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsToggleHoldOptionVisible}" ToolTip.Tip="{DynamicResource ToggleHoldDescription}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <materialIcons:MaterialIcon Kind="Lock" Width="16" Height="16" Foreground="{DynamicResource AccentColor}"/>
+                                        <TextBlock Classes="body" Text="{DynamicResource ToggleHold}"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding RemapToggleHold}"/>
+                                </Grid>
+                                <StackPanel Spacing="6" IsVisible="{Binding IsGestureDelayEditorVisible}">
+                                    <TextBlock Classes="hint" Text="{Binding SelectedGestureDelayLabel}"/>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <TextBox Text="{Binding SelectedGestureDelayMs, Mode=TwoWay}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Classes="hint" Text="ms" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
                         </Grid>
                     </Border>
-                    <Grid Grid.Row="1" RowDefinitions="*" Background="Transparent" Margin="20,0" VerticalAlignment="Stretch">
+
+                    <Grid Grid.Column="1" RowDefinitions="*,Auto">
+                    <Grid Grid.Row="0" RowDefinitions="*" Background="Transparent" Margin="20,10" VerticalAlignment="Stretch">
 
                         <Grid.Styles>
                             <Style Selector="Button.keyBtn">
@@ -473,10 +490,9 @@
                                         <StackPanel Spacing="14">
                                             <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding ActionSelectedProfile}" HorizontalAlignment="Stretch" PlaceholderText="{DynamicResource SelectDestinationProfile}" MinHeight="38" IsEnabled="{Binding IsLoadProfileActionEnabled}"/>
 
-                                            <Grid ColumnDefinitions="*" Margin="0,4,0,0">
-                                                <CheckBox Grid.Column="0" IsChecked="{Binding ActionProfileWhileHeld}" IsEnabled="{Binding IsProfileWhileHeldCheckboxEnabled}" Foreground="{DynamicResource TextHeaderColor}" VerticalAlignment="Center">
-                                                    <TextBlock Text="{DynamicResource ProfileWhileHeld}" FontSize="13" TextWrapping="Wrap"/>
-                                                </CheckBox>
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                <TextBlock Classes="body" Text="{DynamicResource ProfileWhileHeld}"/>
+                                                <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding ActionProfileWhileHeld}" IsEnabled="{Binding IsProfileWhileHeldCheckboxEnabled}"/>
                                             </Grid>
                                             <TextBlock Text="{Binding ProfileActionConstraintText}" IsVisible="{Binding HasProfileActionConstraint}" Foreground="{DynamicResource TextSecondaryColor}" FontSize="12" TextWrapping="Wrap"/>
                                         </StackPanel>
@@ -511,16 +527,18 @@
                                                 <TextBlock Text="{DynamicResource MacroStartRecording}" IsVisible="{Binding !IsMacroRecording}" VerticalAlignment="Center" FontSize="14"/>
                                             </StackPanel>
                                         </Button>
-                                        <CheckBox IsChecked="{Binding MacroRepeatWhileHeld}" Foreground="{DynamicResource TextHeaderColor}" FontSize="13">
-                                            <TextBlock Text="{DynamicResource MacroRepeatWhileHeld}" TextWrapping="Wrap"/>
-                                        </CheckBox>
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <CheckBox IsChecked="{Binding MacroRecordFixedDelay}" Foreground="{DynamicResource TextHeaderColor}" FontSize="13">
-                                                <TextBlock Text="{DynamicResource MacroRecordFixedDelay}" TextWrapping="Wrap"/>
-                                            </CheckBox>
-                                            <TextBox Text="{Binding MacroFixedDelayMs}" IsEnabled="{Binding MacroRecordFixedDelay}" Width="54" Height="30" MinHeight="30" Padding="6,2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontSize="13"/>
-                                            <TextBlock Classes="hint" Text="ms" VerticalAlignment="Center"/>
-                                        </StackPanel>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <TextBlock Classes="body" Text="{DynamicResource MacroRepeatWhileHeld}" TextWrapping="Wrap"/>
+                                            <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding MacroRepeatWhileHeld}"/>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <TextBlock Classes="body" Text="{DynamicResource MacroRecordFixedDelay}" TextWrapping="Wrap"/>
+                                            <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding MacroRecordFixedDelay}"/>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding MacroRecordFixedDelay}">
+                                            <TextBox Text="{Binding MacroFixedDelayMs}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Classes="hint" Text="ms" VerticalAlignment="Center"/>
+                                        </Grid>
                                         <Button Classes="btn danger" Command="{Binding ClearMacroCommand}" HorizontalAlignment="Stretch">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <materialIcons:MaterialIcon Kind="DeleteOutline" Width="18" Height="18"/>
@@ -667,29 +685,15 @@
                         </Carousel>
                     </Grid>
 
-                    <!-- Options of the action, then commit -->
-                    <Border Grid.Row="2" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,1,0,0" Padding="20,14">
-                        <Grid ColumnDefinitions="*,Auto" MinHeight="38">
-                            <StackPanel Orientation="Horizontal" Spacing="24">
-                                <CheckBox IsChecked="{Binding RemapToggleHold}" IsVisible="{Binding IsToggleHoldOptionVisible}" ToolTip.Tip="{DynamicResource ToggleHoldDescription}" Foreground="{DynamicResource TextHeaderColor}" VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <materialIcons:MaterialIcon Kind="Lock" Width="15" Height="15" Foreground="{DynamicResource AccentColor}"/>
-                                        <TextBlock Text="{DynamicResource ToggleHold}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </CheckBox>
-                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsGestureDelayEditorVisible}" VerticalAlignment="Center">
-                                    <TextBlock Classes="hint" Text="{Binding SelectedGestureDelayLabel}" VerticalAlignment="Center"/>
-                                    <TextBox Text="{Binding SelectedGestureDelayMs, Mode=TwoWay}" Width="62" MinHeight="32" Padding="6,2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="13"/>
-                                    <TextBlock Classes="hint" Text="ms" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
-                                <Button Classes="btn ghost" Content="{DynamicResource Reset}" Command="{Binding RestoreRemapCommand}" ToolTip.Tip="{DynamicResource RestoreOriginalMapping}"/>
-                                <Button Classes="btn danger" Content="{DynamicResource Unmap}" Command="{Binding UnmapRemapCommand}" ToolTip.Tip="{DynamicResource UnmapTip}"/>
-                                <Button Classes="btn primary" Content="{DynamicResource Accept}" Command="{Binding AcceptRemapCommand}" MinWidth="110"/>
-                            </StackPanel>
+                    <Border Grid.Row="1" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,1,0,0" Padding="20,14">
+                        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="10">
+                            <Button Classes="btn danger" Content="{DynamicResource Unmap}" Command="{Binding UnmapRemapCommand}" ToolTip.Tip="{DynamicResource UnmapTip}"/>
+                            <Button Grid.Column="1" Classes="btn ghost" Content="{DynamicResource Reset}" Command="{Binding RestoreRemapCommand}" ToolTip.Tip="{DynamicResource RestoreOriginalMapping}"/>
+                            <Button Grid.Column="3" Classes="btn" Content="{DynamicResource Close}" Command="{Binding CancelRemapCommand}" MinWidth="100"/>
+                            <Button Grid.Column="4" Classes="btn primary" Content="{DynamicResource Accept}" Command="{Binding AcceptRemapCommand}" MinWidth="110"/>
                         </Grid>
                     </Border>
+                    </Grid>
                 </Grid>
             </Border>
             <!-- SAVE MACRO DIALOG OVERLAY -->

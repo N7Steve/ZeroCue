@@ -1,5 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:ZeroCue.DataProbe.Controls"
+        xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia">
     <!--
         Shared visual language. Views use these classes instead of inline colours and sizes:
           text    pageTitle, dialogTitle, cardTitle, body, hint, value, overline
@@ -47,6 +49,12 @@
     </Style>
     <Style Selector="TextBlock.value.output">
         <Setter Property="Foreground" Value="{DynamicResource RgbGreenColor}"/>
+    </Style>
+    <Style Selector="TextBlock.bigValue">
+        <Setter Property="FontSize" Value="26"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="FontFeatures" Value="+tnum"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextHeaderColor}"/>
     </Style>
     <Style Selector="TextBlock.overline">
         <Setter Property="FontSize" Value="12"/>
@@ -222,9 +230,12 @@
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
-                    <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                </Border>
+                <Panel>
+                    <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border Name="Bar" Width="4" Height="22" CornerRadius="2" Background="{DynamicResource AccentColor}" HorizontalAlignment="Left" Margin="-12,0,0,0" IsVisible="False"/>
+                </Panel>
             </ControlTemplate>
         </Setter>
     </Style>
@@ -235,6 +246,10 @@
     <Style Selector="RadioButton.navItem:checked">
         <Setter Property="Background" Value="{DynamicResource AccentSemiTransparentColor}"/>
         <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
+    </Style>
+
+    <Style Selector="RadioButton.navItem:checked /template/ Border#Bar">
+        <Setter Property="IsVisible" Value="True"/>
     </Style>
 
     <!-- Inputs -->
@@ -248,12 +263,185 @@
     <Style Selector="TextBox">
         <Setter Property="CornerRadius" Value="8"/>
     </Style>
-    <Style Selector="ToggleSwitch.bare">
-        <Setter Property="OnContent" Value=""/>
-        <Setter Property="OffContent" Value=""/>
+    <!-- Switch: a CheckBox drawn as a pill -->
+    <Style Selector="CheckBox.switch">
         <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="Pill" Width="50" Height="28" CornerRadius="14" BorderThickness="1" BorderBrush="{DynamicResource BorderHighlightColor}" Background="{DynamicResource ToggleContainerColor}">
+                    <Border.Transitions>
+                        <Transitions><BrushTransition Property="Background" Duration="0:0:0.16"/></Transitions>
+                    </Border.Transitions>
+                    <Ellipse Name="Knob" Width="20" Height="20" Margin="3,0" HorizontalAlignment="Left" VerticalAlignment="Center" Fill="{DynamicResource TextSecondaryColor}" RenderTransform="translateX(0px)">
+                        <Ellipse.Transitions>
+                            <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut"/></Transitions>
+                        </Ellipse.Transitions>
+                    </Ellipse>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="CheckBox.switch:pointerover /template/ Border#Pill, CheckBox.switch:focus-visible /template/ Border#Pill">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
+    </Style>
+    <Style Selector="CheckBox.switch:checked /template/ Border#Pill">
+        <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
+    </Style>
+    <Style Selector="CheckBox.switch:checked /template/ Ellipse#Knob">
+        <Setter Property="Fill" Value="{DynamicResource AppBackgroundColor}"/>
+        <Setter Property="RenderTransform" Value="translateX(22px)"/>
+    </Style>
+
+    <!-- Slider: solid track filled up to a ring handle; Foreground is the fill -->
+    <Style Selector="Slider:horizontal">
+        <Setter Property="Background" Value="{DynamicResource BorderColor}"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid MinHeight="36" Background="Transparent">
+                    <Border Height="8" CornerRadius="4" Background="{TemplateBinding Background}" VerticalAlignment="Center"/>
+                    <Track Name="PART_Track" Orientation="Horizontal" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}">
+                        <Track.DecreaseButton>
+                            <RepeatButton Name="PART_DecreaseButton" Focusable="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Foreground="{TemplateBinding Foreground}">
+                                <RepeatButton.Template>
+                                    <ControlTemplate>
+                                        <Panel Background="Transparent"><Border Height="8" CornerRadius="4" Margin="0,0,-6,0" Background="{TemplateBinding Foreground}" VerticalAlignment="Center"/></Panel>
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.DecreaseButton>
+                        <Track.IncreaseButton>
+                            <RepeatButton Name="PART_IncreaseButton" Focusable="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                <RepeatButton.Template>
+                                    <ControlTemplate><Panel Background="Transparent"/></ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.IncreaseButton>
+                        <Thumb Name="thumb" Width="20" Height="20" Foreground="{TemplateBinding Foreground}">
+                            <Thumb.Template>
+                                <ControlTemplate>
+                                    <Border CornerRadius="10" BorderThickness="3" BorderBrush="{TemplateBinding Foreground}" Background="{DynamicResource AppBackgroundColor}"/>
+                                </ControlTemplate>
+                            </Thumb.Template>
+                        </Thumb>
+                    </Track>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Slider:horizontal:focus-visible /template/ Thumb#thumb, Slider:horizontal:pointerover /template/ Thumb#thumb">
+        <Setter Property="RenderTransform" Value="scale(1.15)"/>
+    </Style>
+
+    <!-- Self-drawn controls follow the theme -->
+    <Style Selector=":is(controls|ThemedControl)">
+        <Setter Property="AccentBrush" Value="{DynamicResource AccentColor}"/>
+        <Setter Property="OutputBrush" Value="{DynamicResource RgbGreenColor}"/>
+        <Setter Property="LineBrush" Value="{DynamicResource BorderColor}"/>
+        <Setter Property="SurfaceBrush" Value="{DynamicResource ToggleContainerColor}"/>
+        <Setter Property="TextBrush" Value="{DynamicResource TextHeaderColor}"/>
+        <Setter Property="WarningBrush" Value="{DynamicResource ErrorColor}"/>
+    </Style>
+
+    <!-- Choice cards: curve presets, themes -->
+    <Style Selector="RadioButton.choiceCard">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="12"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="Card" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource BorderColor}" Background="{DynamicResource PanelBackgroundColor}" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Stretch"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.choiceCard:pointerover /template/ Border#Card, RadioButton.choiceCard:focus-visible /template/ Border#Card">
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderHighlightColor}"/>
+        <Setter Property="Background" Value="{DynamicResource AltPanelBackgroundColor}"/>
+    </Style>
+    <Style Selector="RadioButton.choiceCard:checked">
+        <Setter Property="Foreground" Value="{DynamicResource TextHeaderColor}"/>
+    </Style>
+    <Style Selector="RadioButton.choiceCard:checked /template/ Border#Card">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
+        <Setter Property="Background" Value="{DynamicResource AltPanelBackgroundColor}"/>
+    </Style>
+
+    <!-- ListBox as a segmented choice, or as a grid of cards -->
+    <Style Selector="ListBox.segments, ListBox.cards">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/>
+    </Style>
+    <Style Selector="ListBox.segments">
+        <Setter Property="ItemsPanel"><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></Setter>
+    </Style>
+    <Style Selector="ListBox.cards">
+        <Setter Property="ItemsPanel"><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></Setter>
+    </Style>
+    <Style Selector="ListBox.segments ListBoxItem">
+        <Setter Property="Padding" Value="14,0"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="CornerRadius" Value="7"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="ListBox.cards ListBoxItem">
+        <Setter Property="Padding" Value="4"/>
+        <Setter Property="Margin" Value="0,0,10,10"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="ListBox.segments ListBoxItem /template/ ContentPresenter#PART_ContentPresenter, ListBox.cards ListBoxItem /template/ ContentPresenter#PART_ContentPresenter, ListBox.cards ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+    </Style>
+    <Style Selector="ListBox.segments ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentSemiTransparentColor}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
+    </Style>
+    <Style Selector="ListBox.cards ListBoxItem:selected">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
+    </Style>
+
+    <!-- Action rail of the remap dialog -->
+    <Style Selector="Button.railItem">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Height" Value="44"/>
+        <Setter Property="Padding" Value="14,0"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.railItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AltPanelBackgroundColor}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextHeaderColor}"/>
+    </Style>
+    <Style Selector="Button.railItem.active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentSemiTransparentColor}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
     </Style>
 
     <!-- Menus -->

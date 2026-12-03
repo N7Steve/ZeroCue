@@ -71,7 +71,14 @@
             <Carousel.PageTransition>
                 <CrossFade Duration="0:0:0.18"/>
             </Carousel.PageTransition>
-            <views:ControllerVectorView Margin="12"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="4*"/>
+                    <ColumnDefinition Width="*" MinWidth="264" MaxWidth="360"/>
+                </Grid.ColumnDefinitions>
+                <views:ControllerVectorView Margin="4"/>
+                <views:MappingInspectorView Grid.Column="1" DataContext="{Binding Inspector}"/>
+            </Grid>
             <views:AdvancedMappingsView/>
         </Carousel>
     </Grid>

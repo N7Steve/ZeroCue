@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ZeroCue.DataProbe.ViewModels"
+             xmlns:controls="using:ZeroCue.DataProbe.Controls"
+             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             x:DataType="vm:MappingInspectorViewModel"
+             x:Class="ZeroCue.DataProbe.Views.MappingInspectorView">
+    <UserControl.Styles>
+        <Style Selector="Button.gesture">
+            <Setter Property="Background" Value="{DynamicResource PanelBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Height" Value="66"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.gesture.empty">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Height" Value="50"/>
+        </Style>
+        <Style Selector="Button.gesture:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AltPanelBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource SidebarBackgroundColor}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1,0,0,0">
+        <Panel>
+            <StackPanel IsVisible="{Binding !HasSelection}" Spacing="12" Margin="32,0" VerticalAlignment="Center">
+                <materialIcons:MaterialIcon Kind="CursorDefaultClickOutline" Width="40" Height="40" Foreground="{DynamicResource AccentColor}" HorizontalAlignment="Center"/>
+                <TextBlock Classes="cardTitle" Text="{DynamicResource InspectorEmptyTitle}" HorizontalAlignment="Center"/>
+                <TextBlock Classes="hint" Text="{DynamicResource InspectorEmptyHint}" TextAlignment="Center"/>
+            </StackPanel>
+
+            <ScrollViewer IsVisible="{Binding HasSelection}" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="20" Spacing="18">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                        <Panel Width="52" Height="52">
+                            <Image Source="{Binding Item.SourceIcon}" IsVisible="{Binding Item.HasSourceIcon}" Stretch="Uniform"/>
+                            <controls:GenericMappingIcon Text="{Binding Item.SourceFallbackText}" Width="50" Height="50" CornerRadius="10" IsVisible="{Binding Item.HasSourceFallback}"/>
+                        </Panel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Item.DisplayName}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextHeaderColor}" TextWrapping="Wrap"/>
+                            <TextBlock Classes="overline" Text="{DynamicResource StandardLayerName}" IsVisible="{Binding !Item.IsShiftLayer}"/>
+                            <TextBlock Classes="overline" Text="{DynamicResource ShiftLayerName}" Foreground="{DynamicResource AccentColor}" IsVisible="{Binding Item.IsShiftLayer}"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="btn ghost icon" Command="{Binding ClearSelectionCommand}" ToolTip.Tip="{DynamicResource Close}" VerticalAlignment="Top">
+                            <materialIcons:MaterialIcon Kind="Close" Width="18" Height="18"/>
+                        </Button>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding Gestures}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Spacing="8"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:InspectorGesture">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                    <Button Classes="gesture" Classes.empty="{Binding IsEmpty}"
+                                            Command="{Binding $parent[UserControl].DataContext.EditGestureCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <materialIcons:MaterialIcon Kind="{Binding IconKind}" Width="20" Height="20" Foreground="{DynamicResource TextMutedColor}"/>
+                                            <TextBlock Grid.Column="1" Classes="body" Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsEmpty}">
+                                                <materialIcons:MaterialIcon Kind="Plus" Width="16" Height="16" Foreground="{DynamicResource AccentColor}"/>
+                                                <TextBlock Text="{DynamicResource InspectorAdd}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <Panel Grid.Column="2" Width="52" Height="48" IsVisible="{Binding IsAssigned}">
+                                                <Image Source="{Binding Command.TargetIcon}" Width="44" Height="44" Stretch="Uniform" IsVisible="{Binding Command.HasTargetIcon}"/>
+                                                <controls:GenericMappingIcon Text="{Binding Command.TargetFallbackText}" Width="46" Height="44" CornerRadius="8" Padding="5" IsVisible="{Binding Command.HasTargetFallback}"/>
+                                                <TextBlock Text="{Binding Command.Target}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" IsVisible="{Binding Command.HasTargetText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <Border IsVisible="{Binding Command.HasTriggerOutputPercent}" Background="{DynamicResource AccentColor}" CornerRadius="7" Padding="4,1" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                                                    <TextBlock Text="{Binding Command.TriggerOutputPercentLabel}" Foreground="{DynamicResource AppBackgroundColor}" FontSize="11" FontWeight="Bold"/>
+                                                </Border>
+                                                <Border IsVisible="{Binding Command.IsToggleHold}" Background="{DynamicResource AccentColor}" CornerRadius="9" Padding="3" HorizontalAlignment="Right" VerticalAlignment="Top" ToolTip.Tip="{DynamicResource ToggleHoldDescription}">
+                                                    <materialIcons:MaterialIcon Kind="Lock" Width="12" Height="12" Foreground="{DynamicResource AppBackgroundColor}"/>
+                                                </Border>
+                                            </Panel>
+                                        </Grid>
+                                    </Button>
+                                    <Button Grid.Column="1" Classes="btn ghost icon" IsVisible="{Binding CanRemove}" VerticalAlignment="Center"
+                                            Command="{Binding $parent[UserControl].DataContext.RemoveGestureCommand}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip.Tip="{DynamicResource DeleteAction}">
+                                        <materialIcons:MaterialIcon Kind="TrashCanOutline" Width="17" Height="17"/>
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Panel>
+    </Border>
+</UserControl>

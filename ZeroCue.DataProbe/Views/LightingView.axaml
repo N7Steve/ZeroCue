@@ -1,12 +1,27 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ZeroCue.DataProbe.ViewModels"
+             xmlns:controls="using:ZeroCue.DataProbe.Controls"
              xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              x:DataType="vm:MainViewModel"
              x:Class="ZeroCue.DataProbe.Views.LightingView">
     <UserControl.Styles>
         <Style Selector="Grid.channel > TextBlock.value">
             <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+        <Style Selector="Button.swatch">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Dot" CornerRadius="16" Background="{TemplateBinding Background}" BorderThickness="2" BorderBrush="{DynamicResource BorderHighlightColor}"/>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.swatch:pointerover /template/ Border#Dot, Button.swatch:focus-visible /template/ Border#Dot">
+            <Setter Property="BorderBrush" Value="{DynamicResource TextHeaderColor}"/>
         </Style>
     </UserControl.Styles>
 
@@ -16,35 +31,55 @@
         </Border>
 
         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-            <Grid ColumnDefinitions="3*,20,2*" Margin="28" MaxWidth="1680" VerticalAlignment="Top">
+            <Grid ColumnDefinitions="5*,20,2*" Margin="28" MaxWidth="1680" VerticalAlignment="Top">
                 <!-- RGB -->
                 <Border Grid.Column="0" Classes="card">
-                    <StackPanel Spacing="16">
+                    <StackPanel Spacing="18">
                         <TextBlock Classes="cardTitle" Text="{DynamicResource RgbLighting}"/>
-                        <Border Height="88" CornerRadius="10" Background="{Binding CurrentColorHex}" BorderBrush="{DynamicResource BorderHighlightColor}" BorderThickness="1"/>
-                        <StackPanel Spacing="4">
-                            <Grid Classes="channel" ColumnDefinitions="110,*,56">
-                                <TextBlock Classes="body" Text="{DynamicResource RgbRed}"/>
-                                <Slider Grid.Column="1" Value="{Binding RgbRed}" Minimum="0" Maximum="255" Foreground="{DynamicResource RgbRedColor}"/>
-                                <TextBlock Grid.Column="2" Classes="value" Text="{Binding RgbRed}"/>
-                            </Grid>
-                            <Grid Classes="channel" ColumnDefinitions="110,*,56">
-                                <TextBlock Classes="body" Text="{DynamicResource RgbGreen}"/>
-                                <Slider Grid.Column="1" Value="{Binding RgbGreen}" Minimum="0" Maximum="255" Foreground="{DynamicResource RgbGreenColor}"/>
-                                <TextBlock Grid.Column="2" Classes="value" Text="{Binding RgbGreen}"/>
-                            </Grid>
-                            <Grid Classes="channel" ColumnDefinitions="110,*,56">
-                                <TextBlock Classes="body" Text="{DynamicResource RgbBlue}"/>
-                                <Slider Grid.Column="1" Value="{Binding RgbBlue}" Minimum="0" Maximum="255" Foreground="{DynamicResource RgbBlueColor}"/>
-                                <TextBlock Grid.Column="2" Classes="value" Text="{Binding RgbBlue}"/>
-                            </Grid>
-                            <Border Classes="divider" Margin="0,8"/>
-                            <Grid Classes="channel" ColumnDefinitions="110,*,56">
-                                <TextBlock Classes="body" Text="{DynamicResource RgbBrightness}"/>
-                                <Slider Grid.Column="1" Value="{Binding RgbBrightness}" Minimum="0" Maximum="1000" Foreground="{DynamicResource AccentColor}"/>
-                                <TextBlock Grid.Column="2" Classes="value" Text="{Binding RgbBrightness}"/>
-                            </Grid>
-                        </StackPanel>
+                        <Grid ColumnDefinitions="2*,28,3*">
+                            <controls:ColorWheel MaxHeight="300" VerticalAlignment="Center" Color="{Binding LightColor, Mode=TwoWay}"/>
+                            <StackPanel Grid.Column="2" Spacing="14" VerticalAlignment="Center">
+                                <Grid ColumnDefinitions="*,Auto,130" ColumnSpacing="12">
+                                    <Border Height="38" CornerRadius="8" Background="{Binding CurrentColorHex}" BorderBrush="{DynamicResource BorderHighlightColor}" BorderThickness="1"/>
+                                    <TextBlock Grid.Column="1" Classes="hint" Text="{DynamicResource ColorHex}" VerticalAlignment="Center"/>
+                                    <TextBox Name="HexBox" Grid.Column="2" MaxLength="7" VerticalContentAlignment="Center" KeyDown="HexBox_KeyDown" LostFocus="HexBox_LostFocus"/>
+                                </Grid>
+                                <WrapPanel>
+                                    <Button Classes="swatch" Tag="#FF0000" Background="#FF0000" Click="Preset_Click"/>
+                                    <Button Classes="swatch" Tag="#FF6A00" Background="#FF6A00" Click="Preset_Click"/>
+                                    <Button Classes="swatch" Tag="#FFD000" Background="#FFD000" Click="Preset_Click"/>
+                                    <Button Classes="swatch" Tag="#35F184" Background="#35F184" Click="Preset_Click"/>
+                                    <Button Classes="swatch" Tag="#00E5FF" Background="#00E5FF" Click="Preset_Click"/>
+                                    <Button Classes="swatch" Tag="#1E5BFF" Background="#1E5BFF" Click="Preset_Click"/>
+                                    <Button Classes="swatch" Tag="#8A2BFF" Background="#8A2BFF" Click="Preset_Click"/>
+                                    <Button Classes="swatch" Tag="#FF2BD6" Background="#FF2BD6" Click="Preset_Click"/>
+                                    <Button Classes="swatch" Tag="#FFFFFF" Background="#FFFFFF" Click="Preset_Click"/>
+                                </WrapPanel>
+                                <StackPanel>
+                                <Grid Classes="channel" ColumnDefinitions="90,*,52">
+                                    <TextBlock Classes="body" Text="{DynamicResource RgbRed}"/>
+                                    <Slider Grid.Column="1" Value="{Binding RgbRed}" Minimum="0" Maximum="255" Foreground="{DynamicResource RgbRedColor}"/>
+                                    <TextBlock Grid.Column="2" Classes="value" Text="{Binding RgbRed}"/>
+                                </Grid>
+                                <Grid Classes="channel" ColumnDefinitions="90,*,52">
+                                    <TextBlock Classes="body" Text="{DynamicResource RgbGreen}"/>
+                                    <Slider Grid.Column="1" Value="{Binding RgbGreen}" Minimum="0" Maximum="255" Foreground="{DynamicResource RgbGreenColor}"/>
+                                    <TextBlock Grid.Column="2" Classes="value" Text="{Binding RgbGreen}"/>
+                                </Grid>
+                                <Grid Classes="channel" ColumnDefinitions="90,*,52">
+                                    <TextBlock Classes="body" Text="{DynamicResource RgbBlue}"/>
+                                    <Slider Grid.Column="1" Value="{Binding RgbBlue}" Minimum="0" Maximum="255" Foreground="{DynamicResource RgbBlueColor}"/>
+                                    <TextBlock Grid.Column="2" Classes="value" Text="{Binding RgbBlue}"/>
+                                </Grid>
+                                    <Border Classes="divider" Margin="0,8"/>
+                                <Grid Classes="channel" ColumnDefinitions="90,*,52">
+                                    <TextBlock Classes="body" Text="{DynamicResource RgbBrightness}"/>
+                                    <Slider Grid.Column="1" Value="{Binding RgbBrightness}" Minimum="0" Maximum="1000" Foreground="{DynamicResource AccentColor}"/>
+                                    <TextBlock Grid.Column="2" Classes="value" Text="{Binding RgbBrightness}"/>
+                                </Grid>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
                     </StackPanel>
                 </Border>
 
@@ -71,7 +106,7 @@
                                 <TextBlock Classes="cardTitle" Text="{DynamicResource EcoModeOn}"/>
                                 <TextBlock Classes="hint" Text="{DynamicResource EcoModeDescription}"/>
                             </StackPanel>
-                            <ToggleSwitch Grid.Column="1" Classes="bare" IsChecked="{Binding IsEcoModeEnabled}"/>
+                            <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding IsEcoModeEnabled}"/>
                         </Grid>
                     </Border>
                 </StackPanel>

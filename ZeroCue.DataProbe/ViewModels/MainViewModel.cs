@@ -59,6 +59,8 @@ namespace ZeroCue.DataProbe.ViewModels
 
         public ICommand SelectRemapInputTabCommand { get; }
         public ICommand BeginRemapCommand { get; }
+        public ICommand SelectMappingCommand { get; }
+        public MappingInspectorViewModel Inspector { get; }
         public ICommand CancelRemapCommand { get; }
         public ICommand RestoreRemapCommand { get; }
         public ICommand UnmapRemapCommand { get; }
@@ -113,6 +115,7 @@ namespace ZeroCue.DataProbe.ViewModels
                 if (SetProperty(ref _rgbRed, value))
                 {
                     OnPropertyChanged(nameof(CurrentColorHex));
+                    OnPropertyChanged(nameof(LightColor));
                     DebounceRgbUpdate();
                 }
             }
@@ -127,6 +130,7 @@ namespace ZeroCue.DataProbe.ViewModels
                 if (SetProperty(ref _rgbGreen, value))
                 {
                     OnPropertyChanged(nameof(CurrentColorHex));
+                    OnPropertyChanged(nameof(LightColor));
                     DebounceRgbUpdate();
                 }
             }
@@ -141,8 +145,21 @@ namespace ZeroCue.DataProbe.ViewModels
                 if (SetProperty(ref _rgbBlue, value))
                 {
                     OnPropertyChanged(nameof(CurrentColorHex));
+                    OnPropertyChanged(nameof(LightColor));
                     DebounceRgbUpdate();
                 }
+            }
+        }
+
+        /// <summary>The LED colour at full brightness, for the colour wheel.</summary>
+        public Avalonia.Media.Color LightColor
+        {
+            get => Avalonia.Media.Color.FromRgb(RgbRed, RgbGreen, RgbBlue);
+            set
+            {
+                RgbRed = value.R;
+                RgbGreen = value.G;
+                RgbBlue = value.B;
             }
         }
 
@@ -1063,10 +1080,7 @@ namespace ZeroCue.DataProbe.ViewModels
                         OnPropertyChanged(nameof(SelectedShiftModifier));
                         InitializePaddleRemaps();
                         InitializeGKeyRemaps();
-                        if (IsMappingModeAdvanced)
-                        {
-                            RefreshAdvancedMappings();
-                        }
+                        RefreshAdvancedMappings();
                         RefreshSelectedProfileCards();
                         RemapVersion++;
                     }
@@ -1418,7 +1432,6 @@ namespace ZeroCue.DataProbe.ViewModels
                 OnPropertyChanged(nameof(StickCustomCurveY));
                 OnPropertyChanged(nameof(StickCurvePoints));
                 NotifyStickSettingsChanged();
-                _service.SaveProfile(SelectedProfile);
             }
         }
 
@@ -1461,6 +1474,8 @@ namespace ZeroCue.DataProbe.ViewModels
             return StickCurveGraphHeight - (curveOutput * StickCurveGraphHeight) - StickCurveMarkerRadius;
         }
 
+        public double LeftStickCurveInputPercent => StickCurveGraphInput(LeftStickX, LeftStickY) * 100.0;
+        public double RightStickCurveInputPercent => StickCurveGraphInput(RightStickX, RightStickY) * 100.0;
         public double LeftStickCurveMarkerX => StickCurveMarkerLeft(LeftStickX, LeftStickY);
         public double LeftStickCurveMarkerY => StickCurveMarkerTop(LeftStickX, LeftStickY);
         public double RightStickCurveMarkerX => StickCurveMarkerLeft(RightStickX, RightStickY);
@@ -1614,6 +1629,12 @@ namespace ZeroCue.DataProbe.ViewModels
             }
         }
 
+        public double EvaluateTriggerCurve(string curve, double x) => _service.EvaluateTriggerCurve(curve, x);
+        public double EvaluateStickCurve(string curve, double x) => _service.EvaluateStickCurve(curve, x);
+
+        /// <summary>Stores the custom curves when a drag ends, instead of on every pointer move.</summary>
+        public void CommitCurveEdit() => _service.SaveProfile(SelectedProfile);
+
         public void UpdateCustomCurvePoint(int index, double x, double y)
         {
             if (index >= 0 && index < 5)
@@ -1629,7 +1650,7 @@ namespace ZeroCue.DataProbe.ViewModels
 
                 OnPropertyChanged(nameof(CustomCurveX));
                 OnPropertyChanged(nameof(CustomCurveY));
-                OnPropertyChanged(nameof(CustomCurvePoints));
+                NotifyTriggerCurveChanged();
             }
         }
 
@@ -1657,6 +1678,7 @@ namespace ZeroCue.DataProbe.ViewModels
             "Exponencial" => LocalizationService.Get("TriggerCurveExponentialDescription"),
             "Dinamica" => LocalizationService.Get("TriggerCurveDynamicDescription"),
             "Agresiva" => LocalizationService.Get("TriggerCurveAggressiveDescription"),
+            "Custom" => LocalizationService.Get("TriggerCurveCustomDescription"),
             _ => LocalizationService.Get("TriggerCurveLinearDescription")
         };
 
@@ -1762,6 +1784,8 @@ namespace ZeroCue.DataProbe.ViewModels
 
             SelectRemapInputTabCommand = new RelayCommand<string>(SelectRemapInputTab);
             BeginRemapCommand = new RelayCommand<string>(BeginRemap);
+            Inspector = new MappingInspectorViewModel(this);
+            SelectMappingCommand = new RelayCommand<string>(SelectMapping);
             CancelRemapCommand = new RelayCommand(CancelRemap);
             RestoreRemapCommand = new RelayCommand(RestoreRemap);
             UnmapRemapCommand = new RelayCommand(UnmapRemap);
@@ -3257,6 +3281,8 @@ namespace ZeroCue.DataProbe.ViewModels
             OnPropertyChanged(nameof(LeftStickOutputDotY));
             OnPropertyChanged(nameof(RightStickOutputDotX));
             OnPropertyChanged(nameof(RightStickOutputDotY));
+            OnPropertyChanged(nameof(LeftStickCurveInputPercent));
+            OnPropertyChanged(nameof(RightStickCurveInputPercent));
             OnPropertyChanged(nameof(LeftStickCurveMarkerX));
             OnPropertyChanged(nameof(LeftStickCurveMarkerY));
             OnPropertyChanged(nameof(RightStickCurveMarkerX));
@@ -3528,6 +3554,17 @@ namespace ZeroCue.DataProbe.ViewModels
         private void SaveRemap()
         {
             _service.SaveProfile(SelectedProfile);
+        }
+
+        private void SelectMapping(string buttonName)
+        {
+            if (IsShiftModifierPickerOpen)
+            {
+                BeginRemap(buttonName);
+                return;
+            }
+
+            Inspector.Click(buttonName);
         }
 
         private void BeginRemap(string buttonName)

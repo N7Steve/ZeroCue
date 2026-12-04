@@ -36,7 +36,7 @@
             </Grid>
         </Border>
 
-        <Border Grid.Row="1" IsVisible="{Binding HasProfileActionError}" BorderBrush="{DynamicResource ErrorColor}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="28,20,28,0">
+        <Border Grid.Row="1" IsVisible="{Binding HasProfileActionError}" BorderBrush="{DynamicResource ErrorColor}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="20,16,20,0">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                 <materialIcons:MaterialIcon Kind="AlertCircleOutline" Width="18" Height="18" Foreground="{DynamicResource ErrorColor}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" Text="{Binding ProfileActionError}" Foreground="{DynamicResource ErrorColor}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"/>
@@ -44,7 +44,7 @@
         </Border>
 
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding ProfileCards}" Margin="28,28,8,8">
+            <ItemsControl ItemsSource="{Binding ProfileCards}" Margin="20,16,8,8">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel/>
@@ -59,7 +59,7 @@
                                         <materialIcons:MaterialIcon Kind="GamepadVariant" Width="23" Height="23" Foreground="{DynamicResource AccentColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <Grid Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" MaxWidth="190" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextHeaderColor}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/>
+                                        <TextBlock Text="{Binding Name}" MaxWidth="190" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextHeaderColor}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/>
                                         <materialIcons:MaterialIcon Grid.Column="1" Kind="Star" Width="17" Height="17" HorizontalAlignment="Left" Foreground="{DynamicResource AccentColor}" IsVisible="{Binding IsDefault}" ToolTip.Tip="{DynamicResource DefaultProfile}"/>
                                     </Grid>
                                     <Button Grid.Column="2" Classes="btn ghost icon" ToolTip.Tip="{DynamicResource ProfileOptions}">

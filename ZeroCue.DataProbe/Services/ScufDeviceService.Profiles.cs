@@ -141,8 +141,10 @@ namespace ZeroCue.DataProbe.Services
                         ProfileMigrations.Upgrade(profile);
                         LeftTriggerCurve.Load(profile.TriggerCurve, profile.CustomCurveX, profile.CustomCurveY);
                         RightTriggerCurve.Load(profile.RightTriggerCurve, profile.RightTriggerCustomCurveX, profile.RightTriggerCustomCurveY);
-                        StickDeadzoneMinPercent = profile.StickDeadzoneMinPercent;
-                        StickDeadzoneMaxPercent = profile.StickDeadzoneMaxPercent;
+                        LeftTriggerCurve.SetDeadzone(profile.TriggerDeadzoneMinPercent, profile.TriggerDeadzoneMaxPercent);
+                        RightTriggerCurve.SetDeadzone(profile.RightTriggerDeadzoneMinPercent ?? 0.0, profile.RightTriggerDeadzoneMaxPercent ?? 100.0);
+                        LeftStickCurve.SetDeadzone(profile.StickDeadzoneMinPercent, profile.StickDeadzoneMaxPercent);
+                        RightStickCurve.SetDeadzone(profile.RightStickDeadzoneMinPercent ?? 8.0, profile.RightStickDeadzoneMaxPercent ?? 100.0);
                         LeftStickCurve.Load(profile.StickCurve, profile.StickCustomCurveX, profile.StickCustomCurveY);
                         RightStickCurve.Load(profile.RightStickCurve, profile.RightStickCustomCurveX, profile.RightStickCustomCurveY);
 
@@ -424,8 +426,14 @@ namespace ZeroCue.DataProbe.Services
                     RightTriggerCurve = RightTriggerCurve.Preset,
                     RightTriggerCustomCurveX = (double[])RightTriggerCurve.CustomX.Clone(),
                     RightTriggerCustomCurveY = (double[])RightTriggerCurve.CustomY.Clone(),
-                    StickDeadzoneMinPercent = StickDeadzoneMinPercent,
-                    StickDeadzoneMaxPercent = StickDeadzoneMaxPercent,
+                    TriggerDeadzoneMinPercent = LeftTriggerCurve.DeadzoneMin,
+                    TriggerDeadzoneMaxPercent = LeftTriggerCurve.DeadzoneMax,
+                    RightTriggerDeadzoneMinPercent = RightTriggerCurve.DeadzoneMin,
+                    RightTriggerDeadzoneMaxPercent = RightTriggerCurve.DeadzoneMax,
+                    StickDeadzoneMinPercent = LeftStickCurve.DeadzoneMin,
+                    StickDeadzoneMaxPercent = LeftStickCurve.DeadzoneMax,
+                    RightStickDeadzoneMinPercent = RightStickCurve.DeadzoneMin,
+                    RightStickDeadzoneMaxPercent = RightStickCurve.DeadzoneMax,
                     StickCurve = LeftStickCurve.Preset,
                     StickCustomCurveX = (double[])LeftStickCurve.CustomX.Clone(),
                     StickCustomCurveY = (double[])LeftStickCurve.CustomY.Clone(),
@@ -465,8 +473,6 @@ namespace ZeroCue.DataProbe.Services
             ShiftModifierButton = string.Empty;
             LeftTriggerCurve.Reset();
             RightTriggerCurve.Reset();
-            StickDeadzoneMinPercent = 8.0;
-            StickDeadzoneMaxPercent = 100.0;
             LeftStickCurve.Reset();
             RightStickCurve.Reset();
 

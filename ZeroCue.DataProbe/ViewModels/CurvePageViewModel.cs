@@ -9,20 +9,26 @@ using ZeroCue.DataProbe.Services;
 namespace ZeroCue.DataProbe.ViewModels
 {
     /// <summary>
-    /// The Triggers or the Sticks page: a curve per side, which side is being edited, the presets
-    /// and the live readings of both sides.
+    /// The Triggers or the Sticks page: deadzones and a curve per side, which side is being
+    /// edited, the presets and the live readings of both sides.
     /// </summary>
     public sealed class CurvePageViewModel : ViewModelBase
     {
+        private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(400);
         private readonly Action _save;
-        private readonly Func<double, double>? _stickCurveInput;
+        private readonly DispatcherTimer _saveTimer;
         private ControlSide _selectedSide = ControlSide.Left;
 
-        private CurvePageViewModel(CurveKind kind, CurveSettings left, CurveSettings right, IEnumerable<string> presets, Action save, Func<double, double>? stickCurveInput)
+        private CurvePageViewModel(CurveKind kind, CurveSettings left, CurveSettings right, IEnumerable<string> presets, Action save)
         {
             Kind = kind;
             _save = save;
-            _stickCurveInput = stickCurveInput;
+            _saveTimer = new DispatcherTimer { Interval = SaveDelay };
+            _saveTimer.Tick += (_, _) =>
+            {
+                _saveTimer.Stop();
+                _save();
+            };
             Left = new CurveSideViewModel(this, ControlSide.Left, left);
             Right = new CurveSideViewModel(this, ControlSide.Right, right);
             Presets = presets.Select(name => new CurvePresetOption(this, name)).ToList();
@@ -38,12 +44,11 @@ namespace ZeroCue.DataProbe.ViewModels
 
         public static CurvePageViewModel ForTriggers(ScufDeviceService service, Action save) =>
             new(CurveKind.Trigger, service.LeftTriggerCurve, service.RightTriggerCurve,
-                new[] { "Lineal", "Exponencial", "Dinamica", "Agresiva", CurveSettings.Custom }, save, null);
+                new[] { "Lineal", "Exponencial", "Dinamica", "Agresiva", CurveSettings.Custom }, save);
 
-        /// <param name="stickCurveInput">Maps a stick magnitude (0..1) to the curve input after the deadzones.</param>
-        public static CurvePageViewModel ForSticks(ScufDeviceService service, Action save, Func<double, double> stickCurveInput) =>
+        public static CurvePageViewModel ForSticks(ScufDeviceService service, Action save) =>
             new(CurveKind.Stick, service.LeftStickCurve, service.RightStickCurve,
-                new[] { "Lineal", "Precisa", "Dinamica", "Agresiva", CurveSettings.Custom }, save, stickCurveInput);
+                new[] { "Lineal", "Precisa", "Dinamica", "Agresiva", CurveSettings.Custom }, save);
 
         public CurveKind Kind { get; }
         public CurveSideViewModel Left { get; }
@@ -72,6 +77,8 @@ namespace ZeroCue.DataProbe.ViewModels
         public bool IsLeftSelected => _selectedSide == ControlSide.Left;
         public bool IsRightSelected => _selectedSide == ControlSide.Right;
         public bool SidesMatch => Left.Curve.Preset == Right.Curve.Preset
+            && Left.Curve.DeadzoneMin == Right.Curve.DeadzoneMin
+            && Left.Curve.DeadzoneMax == Right.Curve.DeadzoneMax
             && (Left.Curve.Preset != CurveSettings.Custom
                 || (Left.Curve.CustomX.SequenceEqual(Right.Curve.CustomX) && Left.Curve.CustomY.SequenceEqual(Right.Curve.CustomY)));
 
@@ -88,6 +95,13 @@ namespace ZeroCue.DataProbe.ViewModels
             _save();
         }
 
+        /// <summary>Stores the profile once a slider has been still for a moment.</summary>
+        internal void RequestSave()
+        {
+            _saveTimer.Stop();
+            _saveTimer.Start();
+        }
+
         private void CopyToOtherSide()
         {
             Other.Curve.CopyFrom(Selected.Curve);
@@ -102,10 +116,10 @@ namespace ZeroCue.DataProbe.ViewModels
         }
 
         /// <summary>Live stick readings once per frame; the output comes from the device service.</summary>
-        public void UpdateSticks((short X, short Y) leftInput, (short X, short Y) leftOutput, (short X, short Y) rightInput, (short X, short Y) rightOutput, double deadzoneMin, double deadzoneMax)
+        public void UpdateSticks((short X, short Y) leftInput, (short X, short Y) leftOutput, (short X, short Y) rightInput, (short X, short Y) rightOutput)
         {
-            Left.UpdateStick(leftInput, leftOutput, _stickCurveInput!, deadzoneMin, deadzoneMax);
-            Right.UpdateStick(rightInput, rightOutput, _stickCurveInput!, deadzoneMin, deadzoneMax);
+            Left.UpdateStick(leftInput, leftOutput);
+            Right.UpdateStick(rightInput, rightOutput);
         }
 
         public void RefreshLocalizedText()
@@ -131,6 +145,7 @@ namespace ZeroCue.DataProbe.ViewModels
 
             var side = sender == Left.Curve ? Left : Right;
             side.RefreshText();
+            side.RefreshDeadzone();
             side.RefreshOutput();
             foreach (var preset in Presets)
             {
@@ -182,8 +197,7 @@ namespace ZeroCue.DataProbe.ViewModels
         private double _inputY;
         private double _outputX;
         private double _outputY;
-        private double _deadzoneMin;
-        private double _deadzoneMax = 100;
+        private double _physicalInput;
 
         public CurveSideViewModel(CurvePageViewModel page, ControlSide side, CurveSettings curve)
         {
@@ -231,10 +245,10 @@ namespace ZeroCue.DataProbe.ViewModels
             _ => "StickCurveLinearDescription"
         });
 
-        /// <summary>Curve input, 0..100 (trigger travel, or stick magnitude after the deadzones).</summary>
+        /// <summary>Curve input after the deadzones, 0..100.</summary>
         public double InputPercent { get => _inputPercent; private set => SetProperty(ref _inputPercent, value); }
 
-        /// <summary>Stick magnitude before the deadzones, 0..100.</summary>
+        /// <summary>Physical travel (trigger) or magnitude (stick) before the deadzones, 0..100.</summary>
         public double RawInputPercent { get => _rawInputPercent; private set => SetProperty(ref _rawInputPercent, value); }
         public double OutputPercent { get => _outputPercent; private set => SetProperty(ref _outputPercent, value); }
         public string RawText { get => _rawText; private set => SetProperty(ref _rawText, value); }
@@ -246,34 +260,51 @@ namespace ZeroCue.DataProbe.ViewModels
         public double OutputX { get => _outputX; private set => SetProperty(ref _outputX, value); }
         public double OutputY { get => _outputY; private set => SetProperty(ref _outputY, value); }
 
-        // Stick deadzones in percent; both sticks share them.
-        public double DeadzoneMin { get => _deadzoneMin; private set => SetProperty(ref _deadzoneMin, value); }
-        public double DeadzoneMax { get => _deadzoneMax; private set => SetProperty(ref _deadzoneMax, value); }
+        /// <summary>Inner deadzone in percent of travel; the slider writes it and the profile is stored shortly after.</summary>
+        public double DeadzoneMin
+        {
+            get => Curve.DeadzoneMin;
+            set
+            {
+                Curve.SetDeadzone(value, Curve.DeadzoneMax);
+                _page.RequestSave();
+            }
+        }
+
+        /// <summary>Outer deadzone: the travel from which the output is full.</summary>
+        public double DeadzoneMax
+        {
+            get => Curve.DeadzoneMax;
+            set
+            {
+                Curve.SetDeadzone(Curve.DeadzoneMin, value);
+                _page.RequestSave();
+            }
+        }
 
         internal void UpdateTrigger(ushort raw)
         {
             var target = raw / 1023.0 * 100.0;
-            InputPercent += TriggerSmoothing * (target - InputPercent);
-            if (Math.Abs(target - InputPercent) < 0.05)
+            _physicalInput += TriggerSmoothing * (target - _physicalInput);
+            if (Math.Abs(target - _physicalInput) < 0.05)
             {
-                InputPercent = target;
+                _physicalInput = target;
             }
 
+            RawInputPercent = _physicalInput;
             RawText = $"{raw} / 1023";
             RefreshOutput();
         }
 
-        internal void UpdateStick((short X, short Y) input, (short X, short Y) output, Func<double, double> curveInput, double deadzoneMin, double deadzoneMax)
+        internal void UpdateStick((short X, short Y) input, (short X, short Y) output)
         {
-            DeadzoneMin = deadzoneMin;
-            DeadzoneMax = deadzoneMax;
             InputX = input.X;
             InputY = input.Y;
             OutputX = output.X;
             OutputY = output.Y;
             var magnitude = Magnitude(input);
             RawInputPercent = magnitude * 100.0;
-            InputPercent = curveInput(magnitude) * 100.0;
+            InputPercent = Curve.CurveInput(magnitude) * 100.0;
             OutputPercent = Magnitude(output) * 100.0;
         }
 
@@ -284,7 +315,8 @@ namespace ZeroCue.DataProbe.ViewModels
                 return;
             }
 
-            OutputPercent = Curve.Evaluate(InputPercent / 100.0) * 100.0;
+            InputPercent = Curve.CurveInput(_physicalInput / 100.0) * 100.0;
+            OutputPercent = Curve.Apply(_physicalInput / 100.0) * 100.0;
             OutputDetailText = $"{Math.Round(OutputPercent / 100.0 * 255.0):0} / 255";
         }
 
@@ -297,6 +329,12 @@ namespace ZeroCue.DataProbe.ViewModels
         }
 
         internal void RefreshSelection() => OnPropertyChanged(nameof(IsSelected));
+
+        internal void RefreshDeadzone()
+        {
+            OnPropertyChanged(nameof(DeadzoneMin));
+            OnPropertyChanged(nameof(DeadzoneMax));
+        }
 
         private static double Magnitude((short X, short Y) axes)
         {

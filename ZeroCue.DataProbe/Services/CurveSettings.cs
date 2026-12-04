@@ -16,8 +16,8 @@ namespace ZeroCue.DataProbe.Services
     }
 
     /// <summary>
-    /// Response curve of one trigger or one stick: a preset name plus the five points of the
-    /// custom curve. Each side owns its own arrays, so editing one never changes the other.
+    /// Response of one trigger or one stick: its deadzones, a preset name and the five points of
+    /// the custom curve. Each side owns its own arrays, so editing one never changes the other.
     /// </summary>
     public sealed class CurveSettings : INotifyPropertyChanged
     {
@@ -28,11 +28,18 @@ namespace ZeroCue.DataProbe.Services
         private string _preset = Linear;
         private double[] _customX = DefaultPoints();
         private double[] _customY = DefaultPoints();
+        private double _deadzoneMin;
+        private double _deadzoneMax;
 
         public CurveSettings(CurveKind kind)
         {
             Kind = kind;
+            (_deadzoneMin, _deadzoneMax) = DefaultDeadzone(kind);
         }
+
+        /// <summary>Sticks rest off-centre, so they start with a small inner deadzone.</summary>
+        public static (double Min, double Max) DefaultDeadzone(CurveKind kind) =>
+            kind == CurveKind.Stick ? (8.0, 100.0) : (0.0, 100.0);
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -54,6 +61,12 @@ namespace ZeroCue.DataProbe.Services
             }
         }
 
+        /// <summary>Input (percent of travel) below which the output stays at zero.</summary>
+        public double DeadzoneMin => _deadzoneMin;
+
+        /// <summary>Input (percent of travel) from which the output is full.</summary>
+        public double DeadzoneMax => _deadzoneMax;
+
         public double[] CustomX => _customX;
         public double[] CustomY => _customY;
 
@@ -69,9 +82,58 @@ namespace ZeroCue.DataProbe.Services
             Raise(nameof(CustomX));
         }
 
-        public void CopyFrom(CurveSettings other) => Load(other.Preset, other.CustomX, other.CustomY);
+        public void CopyFrom(CurveSettings other)
+        {
+            Load(other.Preset, other.CustomX, other.CustomY);
+            SetDeadzone(other.DeadzoneMin, other.DeadzoneMax);
+        }
 
-        public void Reset() => Load(Linear, null, null);
+        public void Reset()
+        {
+            Load(Linear, null, null);
+            var (min, max) = DefaultDeadzone(Kind);
+            SetDeadzone(min, max);
+        }
+
+        /// <summary>Sets both limits, keeping at least one percent of travel between them.</summary>
+        public void SetDeadzone(double min, double max)
+        {
+            min = double.IsFinite(min) ? Math.Clamp(min, 0.0, 95.0) : 0.0;
+            max = double.IsFinite(max) ? Math.Clamp(max, 5.0, 100.0) : 100.0;
+            if (max - min < 1.0)
+            {
+                max = Math.Min(100.0, min + 1.0);
+                min = Math.Min(min, max - 1.0);
+            }
+
+            if (min == _deadzoneMin && max == _deadzoneMax)
+            {
+                return;
+            }
+
+            _deadzoneMin = min;
+            _deadzoneMax = max;
+            Raise(nameof(DeadzoneMin));
+        }
+
+        /// <summary>Maps a physical input (0..1) through the deadzones to the curve input (0..1).</summary>
+        public double CurveInput(double input)
+        {
+            double min = _deadzoneMin / 100.0;
+            double max = _deadzoneMax / 100.0;
+            if (input <= min) return 0.0;
+            if (input >= max) return 1.0;
+            return Math.Clamp((input - min) / (max - min), 0.0, 1.0);
+        }
+
+        /// <summary>Output (0..1) for a physical input (0..1): deadzones, then the curve.</summary>
+        public double Apply(double input)
+        {
+            input = Math.Clamp(input, 0.0, 1.0);
+
+            // Without an inner deadzone the curve is used as is, including its value at rest.
+            return _deadzoneMin > 0.0 && input <= _deadzoneMin / 100.0 ? 0.0 : Evaluate(CurveInput(input));
+        }
 
         /// <summary>Moves a custom point, keeping the X coordinates in ascending order.</summary>
         public void MovePoint(int index, double x, double y)

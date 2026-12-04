@@ -29,6 +29,13 @@ namespace ZeroCue.DataProbe.Services
                 profile.RightStickCustomCurveY = (double[]?)profile.StickCustomCurveY?.Clone();
             }
 
+            // Format 2 had one deadzone pair for both sticks and none for the triggers (the
+            // left trigger fields then keep their defaults: no deadzone).
+            profile.RightStickDeadzoneMinPercent ??= profile.StickDeadzoneMinPercent;
+            profile.RightStickDeadzoneMaxPercent ??= profile.StickDeadzoneMaxPercent;
+            profile.RightTriggerDeadzoneMinPercent ??= profile.TriggerDeadzoneMinPercent;
+            profile.RightTriggerDeadzoneMaxPercent ??= profile.TriggerDeadzoneMaxPercent;
+
             profile.FormatVersion = ScufProfile.CurrentFormatVersion;
         }
     }

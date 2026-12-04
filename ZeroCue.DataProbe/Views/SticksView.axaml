@@ -5,11 +5,12 @@
              xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              x:DataType="vm:MainViewModel"
              x:Class="ZeroCue.DataProbe.Views.SticksView">
+    <!-- Narrow pages move the presets from the side column to a row above the chart. -->
     <UserControl.Styles>
         <Style Selector="ItemsControl.presetGrid">
             <Setter Property="IsVisible" Value="False"/>
         </Style>
-        <ContainerQuery Name="curvePage" Query="max-width:860">
+        <ContainerQuery Name="curvePage" Query="max-width:820">
             <Style Selector="ItemsControl.presetList">
                 <Setter Property="IsVisible" Value="False"/>
             </Style>
@@ -20,7 +21,7 @@
                 <Setter Property="IsVisible" Value="False"/>
             </Style>
         </ContainerQuery>
-        <ContainerQuery Name="curvePage" Query="max-width:700">
+        <ContainerQuery Name="curvePage" Query="max-width:620">
             <Style Selector="UniformGrid.sideCards">
                 <Setter Property="Columns" Value="1"/>
             </Style>
@@ -29,31 +30,30 @@
 
     <UserControl.DataTemplates>
         <DataTemplate DataType="vm:CurvePresetOption">
-            <RadioButton Classes="choiceCard preset" Margin="5,0,5,0" IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding SelectCommand}">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                    <Border Classes="inset" Padding="4" CornerRadius="6">
-                        <controls:CurveEditor Curve="{Binding Curve}" Preset="{Binding Name}" IsThumbnail="True" Width="40" Height="30" IsHitTestVisible="False"/>
+            <RadioButton Classes="choiceCard preset" Margin="4,0" IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding SelectCommand}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Border Classes="inset" Padding="3" CornerRadius="5">
+                        <controls:CurveEditor Curve="{Binding Curve}" Preset="{Binding Name}" IsThumbnail="True" Width="30" Height="22" IsHitTestVisible="False"/>
                     </Border>
                     <TextBlock Grid.Column="1" Text="{Binding DisplayName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </Grid>
             </RadioButton>
         </DataTemplate>
         <DataTemplate DataType="vm:CurveSideViewModel">
-            <RadioButton Classes="choiceCard side" IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding SelectCommand}" Padding="16">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="18">
-                    <controls:StickPlot Width="148" Height="148"
+            <RadioButton Classes="choiceCard side" IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding SelectCommand}" Padding="12">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <controls:StickPlot Width="92" Height="92"
                                         InputX="{Binding InputX}" InputY="{Binding InputY}"
                                         OutputX="{Binding OutputX}" OutputY="{Binding OutputY}"
-                                        DeadzoneMin="{Binding DeadzoneMin}"
-                                        DeadzoneMax="{Binding DeadzoneMax}"/>
-                    <StackPanel Grid.Column="1" Spacing="14" VerticalAlignment="Center">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        DeadzoneMin="{Binding DeadzoneMin}" DeadzoneMax="{Binding DeadzoneMax}"/>
+                    <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <TextBlock Classes="cardTitle" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
                             <Border Grid.Column="1" Classes="tag">
                                 <TextBlock Text="{Binding PresetDisplayName}"/>
                             </Border>
                         </Grid>
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                             <StackPanel>
                                 <TextBlock Classes="bigValue" Foreground="{DynamicResource AccentColor}" Text="{Binding RawInputPercent, StringFormat={}{0:0}%}"/>
                                 <TextBlock Classes="hint" Text="{DynamicResource OriginalInput}" TextTrimming="CharacterEllipsis"/>
@@ -71,19 +71,20 @@
 
     <Grid RowDefinitions="Auto,*" Container.Name="curvePage" Container.Sizing="Width">
         <Border Classes="pageHeader">
-            <StackPanel VerticalAlignment="Center" Spacing="2">
+            <StackPanel VerticalAlignment="Center" Spacing="1">
                 <TextBlock Classes="pageTitle" Text="{DynamicResource SticksTitle}"/>
                 <TextBlock Classes="hint" Text="{DynamicResource CurvePageHint}"/>
             </StackPanel>
         </Border>
         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Classes="pageBody" Spacing="16">
-                <UniformGrid Classes="sideCards" Columns="2" Margin="-8,0">
-                    <ContentControl Content="{Binding Sticks.Left}" Margin="8,0,8,0"/>
-                    <ContentControl Content="{Binding Sticks.Right}" Margin="8,0,8,0"/>
+            <StackPanel Classes="pageBody" Spacing="12">
+                <!-- Each side: live reading and its settings. Picking one edits it below. -->
+                <UniformGrid Classes="sideCards" Columns="2" Margin="-6,0">
+                    <ContentControl Content="{Binding Sticks.Left}" Margin="6,0"/>
+                    <ContentControl Content="{Binding Sticks.Right}" Margin="6,0"/>
                 </UniformGrid>
 
-                <ItemsControl Classes="presetGrid" ItemsSource="{Binding Sticks.Presets}" Margin="-5,0">
+                <ItemsControl Classes="presetGrid" ItemsSource="{Binding Sticks.Presets}" Margin="-4,0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate><UniformGrid Columns="5"/></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
@@ -91,10 +92,10 @@
 
                 <Grid ColumnDefinitions="*,Auto">
                     <Border Classes="card">
-                        <Grid RowDefinitions="Auto,*" RowSpacing="12">
+                        <StackPanel Spacing="10">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                <StackPanel Spacing="4">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                <StackPanel Spacing="2">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
                                         <TextBlock Classes="cardTitle" Text="{Binding Sticks.Selected.Name}"/>
                                         <TextBlock Classes="cardTitle" Foreground="{DynamicResource TextMutedColor}" Text="·"/>
                                         <TextBlock Classes="cardTitle" Foreground="{DynamicResource AccentColor}" Text="{Binding Sticks.Selected.PresetDisplayName}"/>
@@ -102,47 +103,49 @@
                                     <TextBlock Classes="hint" Text="{Binding Sticks.Selected.Description}"/>
                                 </StackPanel>
                                 <Button Grid.Column="1" Classes="btn" VerticalAlignment="Top" Command="{Binding Sticks.CopyToOtherSideCommand}" IsEnabled="{Binding !Sticks.SidesMatch}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <materialIcons:MaterialIcon Kind="ContentCopy" Width="15" Height="15"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <materialIcons:MaterialIcon Kind="ContentCopy" Width="13" Height="13"/>
                                         <TextBlock Text="{Binding Sticks.CopyToOtherSideText}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                             </Grid>
-                            <controls:CurveEditor Grid.Row="1" MinHeight="240" Height="320"
+                            <controls:CurveEditor MinHeight="180" Height="280"
                                                   Curve="{Binding Sticks.Selected.Curve}"
                                                   Marker="{Binding Sticks.Selected.InputPercent}"
                                                   EditCompletedCommand="{Binding Sticks.CommitEditCommand}"/>
-                        </Grid>
+
+                            <!-- Deadzones of the side being edited -->
+                            <Border Classes="divider" Margin="0,2"/>
+                            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="2">
+                                <StackPanel VerticalAlignment="Center" Width="132">
+                                    <TextBlock Classes="body" FontWeight="SemiBold" Text="{DynamicResource Deadzones}"/>
+                                    <TextBlock Classes="hint" Text="{Binding Sticks.Selected.Name}" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <controls:RangeSlider Grid.Column="1" VerticalAlignment="Center"
+                                                      Lower="{Binding Sticks.Selected.DeadzoneMin, Mode=TwoWay}"
+                                                      Upper="{Binding Sticks.Selected.DeadzoneMax, Mode=TwoWay}"
+                                                      LowerLimit="40" UpperLimit="60"/>
+                                <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto,*">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Classes="value" Foreground="{DynamicResource ErrorColor}" Text="{Binding Sticks.Selected.DeadzoneMin, StringFormat={}{0:0}%}"/>
+                                        <TextBlock Classes="hint" Text="{DynamicResource DeadzoneMin}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Classes="hint" Text="{DynamicResource ActiveRange}" HorizontalAlignment="Center"/>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                                        <TextBlock Classes="hint" Text="{DynamicResource DeadzoneMax}" VerticalAlignment="Center"/>
+                                        <TextBlock Classes="value" Foreground="{DynamicResource AccentColor}" Text="{Binding Sticks.Selected.DeadzoneMax, StringFormat={}{0:0}%}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </StackPanel>
                     </Border>
 
-                    <ItemsControl Grid.Column="1" Classes="presetList" ItemsSource="{Binding Sticks.Presets}" Width="212" Margin="16,0,0,0" VerticalAlignment="Top">
+                    <ItemsControl Grid.Column="1" Classes="presetList" ItemsSource="{Binding Sticks.Presets}" Width="176" Margin="8,0,-4,0" VerticalAlignment="Top">
                         <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><StackPanel Spacing="10"/></ItemsPanelTemplate>
+                            <ItemsPanelTemplate><StackPanel Spacing="8"/></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
                 </Grid>
-
-                <!-- Deadzones apply to both sticks -->
-                <Border Classes="card">
-                    <StackPanel Spacing="10">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Classes="cardTitle" Text="{DynamicResource Deadzones}"/>
-                            <TextBlock Grid.Column="1" Classes="hint" Text="{DynamicResource BothSticks}" VerticalAlignment="Center"/>
-                        </Grid>
-                        <controls:RangeSlider Lower="{Binding StickDeadzoneMinPercent, Mode=TwoWay}" Upper="{Binding StickDeadzoneMaxPercent, Mode=TwoWay}" LowerLimit="40" UpperLimit="60"/>
-                        <Grid ColumnDefinitions="*,Auto,*">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Classes="value" Foreground="{DynamicResource ErrorColor}" Text="{Binding StickDeadzoneMinPercent, StringFormat={}{0:0}%}"/>
-                                <TextBlock Classes="hint" Text="{DynamicResource DeadzoneMin}" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <TextBlock Grid.Column="1" Classes="hint" Text="{DynamicResource ActiveRange}" HorizontalAlignment="Center"/>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                                <TextBlock Classes="hint" Text="{DynamicResource DeadzoneMax}" VerticalAlignment="Center"/>
-                                <TextBlock Classes="value" Foreground="{DynamicResource AccentColor}" Text="{Binding StickDeadzoneMaxPercent, StringFormat={}{0:0}%}"/>
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
-                </Border>
             </StackPanel>
         </ScrollViewer>
     </Grid>

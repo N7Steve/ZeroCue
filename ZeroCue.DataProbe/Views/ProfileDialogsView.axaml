@@ -25,7 +25,7 @@
                         </Border>
                         <StackPanel Grid.Column="1" Spacing="5" Margin="14,0,0,0">
                             <TextBlock Text="{Binding LinkedAppsManagerTitle}" Classes="dialogTitle" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding LinkedAppsManagerDescription}" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock Text="{Binding LinkedAppsManagerDescription}" FontSize="13" Foreground="{DynamicResource TextSecondaryColor}"/>
                         </StackPanel>
                         <Button Grid.Column="2" Classes="btn ghost icon" Command="{Binding CloseLinkedAppsManagerCommand}" ToolTip.Tip="{DynamicResource Close}">
                             <materialIcons:MaterialIcon Kind="Close" Width="17" Height="17" Foreground="{DynamicResource TextSecondaryColor}"/>
@@ -36,7 +36,7 @@
                         <Border Classes="linkedAppRow" IsVisible="{Binding !HasManagedLinkedApps}" VerticalAlignment="Top">
                             <Grid ColumnDefinitions="Auto,*">
                                 <materialIcons:MaterialIcon Kind="LinkOff" Width="20" Height="20" Foreground="{DynamicResource TextSecondaryColor}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                <TextBlock Grid.Column="1" Text="{DynamicResource ProfileNoLinkedAppHint}" Foreground="{DynamicResource TextSecondaryColor}" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource ProfileNoLinkedAppHint}" Foreground="{DynamicResource TextSecondaryColor}" FontSize="13" VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
 
@@ -50,7 +50,7 @@
                                                     <materialIcons:MaterialIcon Kind="ApplicationOutline" Width="20" Height="20" Foreground="{DynamicResource AccentColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
                                                 <StackPanel Grid.Column="1" Spacing="3" Margin="12,0,12,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimaryColor}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimaryColor}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                                     <TextBlock Text="{Binding DirectoryPath}" Foreground="{DynamicResource TextSecondaryColor}" FontSize="12" TextTrimming="CharacterEllipsis"/>
                                                 </StackPanel>
                                                 <Button Grid.Column="2"
@@ -94,7 +94,7 @@
                         <materialIcons:MaterialIcon Kind="AlertCircleOutline" Width="30" Height="30" Foreground="{DynamicResource AccentColor}" VerticalAlignment="Top"/>
                         <StackPanel Spacing="7">
                             <TextBlock Text="{Binding ProfileDeleteTitle}" Classes="dialogTitle"/>
-                            <TextBlock Text="{Binding ProfileDeleteDescription}" FontSize="15" Foreground="{DynamicResource TextSecondaryColor}" TextWrapping="Wrap" MaxWidth="410"/>
+                            <TextBlock Text="{Binding ProfileDeleteDescription}" FontSize="13" Foreground="{DynamicResource TextSecondaryColor}" TextWrapping="Wrap" MaxWidth="410"/>
                             <TextBlock Text="{Binding ProfileActionError}" IsVisible="{Binding HasProfileActionError}" Foreground="{DynamicResource ErrorColor}" FontSize="12" TextWrapping="Wrap"/>
                         </StackPanel>
                     </StackPanel>
@@ -116,7 +116,7 @@
                         <materialIcons:MaterialIcon Kind="LinkVariant" Width="30" Height="30" Foreground="{DynamicResource AccentColor}" VerticalAlignment="Top"/>
                         <StackPanel Spacing="7">
                             <TextBlock Text="{Binding ProfileLinkTitle}" Classes="dialogTitle"/>
-                            <TextBlock Text="{Binding ProfileLinkDescription}" FontSize="15" Foreground="{DynamicResource TextSecondaryColor}" TextWrapping="Wrap" MaxWidth="420"/>
+                            <TextBlock Text="{Binding ProfileLinkDescription}" FontSize="13" Foreground="{DynamicResource TextSecondaryColor}" TextWrapping="Wrap" MaxWidth="420"/>
                             <TextBlock Text="{Binding PendingLinkedAppPath}" Foreground="{DynamicResource TextMutedColor}" FontSize="12" TextWrapping="Wrap" MaxWidth="420"/>
                         </StackPanel>
                     </StackPanel>
@@ -138,7 +138,7 @@
                         <materialIcons:MaterialIcon Kind="AlertCircleOutline" Width="30" Height="30" Foreground="{DynamicResource AccentColor}" VerticalAlignment="Top"/>
                         <StackPanel Spacing="7">
                             <TextBlock Text="{Binding ProfileUnlinkTitle}" Classes="dialogTitle"/>
-                            <TextBlock Text="{Binding ProfileUnlinkDescription}" FontSize="15" Foreground="{DynamicResource TextSecondaryColor}" TextWrapping="Wrap" MaxWidth="410"/>
+                            <TextBlock Text="{Binding ProfileUnlinkDescription}" FontSize="13" Foreground="{DynamicResource TextSecondaryColor}" TextWrapping="Wrap" MaxWidth="410"/>
                         </StackPanel>
                     </StackPanel>
 

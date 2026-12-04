@@ -181,6 +181,9 @@ namespace ZeroCue.DataProbe.Services
                 || !IsFiniteRange(profile.StickDeadzoneMinPercent, 0, 95)
                 || !IsFiniteRange(profile.StickDeadzoneMaxPercent, 5, 100)
                 || profile.StickDeadzoneMinPercent >= profile.StickDeadzoneMaxPercent
+                || !IsValidDeadzone(profile.RightStickDeadzoneMinPercent, profile.RightStickDeadzoneMaxPercent)
+                || !IsValidDeadzone(profile.TriggerDeadzoneMinPercent, profile.TriggerDeadzoneMaxPercent)
+                || !IsValidDeadzone(profile.RightTriggerDeadzoneMinPercent, profile.RightTriggerDeadzoneMaxPercent)
                 || !IsValidCurve(profile.CustomCurveX, requireMonotonic: true)
                 || !IsValidCurve(profile.CustomCurveY, requireMonotonic: false)
                 || !IsValidCurve(profile.StickCustomCurveX, requireMonotonic: true)
@@ -293,6 +296,14 @@ namespace ZeroCue.DataProbe.Services
             }
 
             return !requireMonotonic || values.Zip(values.Skip(1), (left, right) => left <= right).All(value => value);
+        }
+
+        private static bool IsValidDeadzone(double? min, double? max)
+        {
+            return min is { } lower && max is { } upper
+                && IsFiniteRange(lower, 0, 95)
+                && IsFiniteRange(upper, 5, 100)
+                && lower < upper;
         }
 
         private static bool IsFiniteRange(double value, double minimum, double maximum)

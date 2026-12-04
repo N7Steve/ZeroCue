@@ -13,8 +13,8 @@
             <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="12"/>
-            <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
             <Setter Property="Transitions">
                 <Transitions>
                     <BrushTransition Property="BorderBrush" Duration="0:0:0.15"/>
@@ -29,7 +29,7 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="Padding" Value="10,0"/>
-            <Setter Property="Height" Value="54"/>
+            <Setter Property="Height" Value="42"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -62,7 +62,7 @@
     <Grid ColumnDefinitions="3*,2*" Container.Name="advancedPage" Container.Sizing="Width">
         <!-- Every button of the layer, grouped -->
         <ScrollViewer Classes="mappingList" HorizontalScrollBarVisibility="Disabled">
-            <Panel Margin="24,20,20,20">
+            <Panel Margin="20,14,16,16">
                 <StackPanel IsVisible="{Binding !HasVisibleAdvancedMappings}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" Margin="0,120">
                     <TextBlock Classes="cardTitle" Text="{DynamicResource NoActiveMappings}" HorizontalAlignment="Center"/>
                     <TextBlock Classes="hint" Text="{DynamicResource NoActiveMappingsHint}" HorizontalAlignment="Center"/>
@@ -70,8 +70,8 @@
                 <ItemsControl ItemsSource="{Binding VisibleAdvancedMappingGroups}" IsVisible="{Binding HasVisibleAdvancedMappings}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="models:AdvancedMappingGroup">
-                            <StackPanel Margin="0,0,0,16">
-                                <TextBlock Classes="cardTitle" Text="{Binding GroupName}" Margin="2,0,0,10"/>
+                            <StackPanel Margin="0,0,0,12">
+                                <TextBlock Classes="overline" Text="{Binding GroupName}" Margin="2,0,0,8"/>
                                 <ItemsControl ItemsSource="{Binding Items}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="models:AdvancedMappingItem">
@@ -79,10 +79,10 @@
                                                     Classes.highlighted="{Binding IsHighlighted}"
                                                     PointerEntered="MappingCard_PointerEntered"
                                                     PointerExited="MappingCard_PointerExited">
-                                                <Grid ColumnDefinitions="48,*,38" ColumnSpacing="14">
-                                                    <Border Classes="glyphChip" Width="48" Height="48" Margin="0,3,0,0" VerticalAlignment="Top" ToolTip.Tip="{Binding DisplayName}"><Panel>
-                                                        <Image Source="{Binding SourceIcon}" Width="42" Height="42" Stretch="Uniform" IsVisible="{Binding HasSourceIcon}"/>
-                                                        <controls:GenericMappingIcon Text="{Binding SourceFallbackText}" Width="42" Height="42" CornerRadius="8" IsVisible="{Binding HasSourceFallback}"/>
+                                                <Grid ColumnDefinitions="36,*,32" ColumnSpacing="10">
+                                                    <Border Classes="glyphChip" Width="36" Height="36" Margin="0,3,0,0" VerticalAlignment="Top" ToolTip.Tip="{Binding DisplayName}"><Panel>
+                                                        <Image Source="{Binding SourceIcon}" Width="30" Height="30" Stretch="Uniform" IsVisible="{Binding HasSourceIcon}"/>
+                                                        <controls:GenericMappingIcon Text="{Binding SourceFallbackText}" Width="30" Height="30" CornerRadius="6" IsVisible="{Binding HasSourceFallback}"/>
                                                     </Panel></Border>
 
                                                     <ItemsControl Grid.Column="1" ItemsSource="{Binding Commands}">
@@ -93,13 +93,13 @@
                                                                             Classes.highlighted="{Binding IsHighlighted}"
                                                                             Command="{Binding $parent[UserControl].DataContext.OpenDetailsRemapCommand}"
                                                                             CommandParameter="{Binding}">
-                                                                        <Grid ColumnDefinitions="Auto,54,Auto,*" ColumnSpacing="12">
-                                                                            <materialIcons:MaterialIcon Grid.Column="2" Kind="{Binding IconKind}" Margin="10,0,0,0" Width="18" Height="18" Foreground="{Binding AccentBrush}"/>
-                                                                            <TextBlock Grid.Column="3" Text="{Binding Label}" FontSize="13" Foreground="{DynamicResource TextSecondaryColor}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                                            <materialIcons:MaterialIcon Kind="ArrowRight" Width="16" Height="16" Foreground="{DynamicResource TextMutedColor}"/>
-                                                                            <Border Grid.Column="1" Classes="glyphChip" Width="54" Height="46" VerticalAlignment="Center"><Panel>
-                                                                                <Image Source="{Binding TargetIcon}" Width="42" Height="42" Stretch="Uniform" IsVisible="{Binding HasTargetIcon}"/>
-                                                                                <controls:GenericMappingIcon Text="{Binding TargetFallbackText}" Width="44" Height="42" CornerRadius="8" Padding="5" IsVisible="{Binding HasTargetFallback}"/>
+                                                                        <Grid ColumnDefinitions="Auto,40,Auto,*" ColumnSpacing="10">
+                                                                            <materialIcons:MaterialIcon Grid.Column="2" Kind="{Binding IconKind}" Margin="6,0,0,0" Width="15" Height="15" Foreground="{Binding AccentBrush}"/>
+                                                                            <TextBlock Grid.Column="3" Text="{Binding Label}" FontSize="12" Foreground="{DynamicResource TextSecondaryColor}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                                            <materialIcons:MaterialIcon Kind="ArrowRight" Width="14" Height="14" Foreground="{DynamicResource TextMutedColor}"/>
+                                                                            <Border Grid.Column="1" Classes="glyphChip" Width="40" Height="34" VerticalAlignment="Center"><Panel>
+                                                                                <Image Source="{Binding TargetIcon}" Width="28" Height="28" Stretch="Uniform" IsVisible="{Binding HasTargetIcon}"/>
+                                                                                <controls:GenericMappingIcon Text="{Binding TargetFallbackText}" Width="32" Height="28" CornerRadius="6" Padding="3" IsVisible="{Binding HasTargetFallback}"/>
                                                                                 <TextBlock Text="{Binding Target}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryColor}" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasTargetText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                                 <materialIcons:MaterialIcon Kind="LinkOff" Width="22" Height="22" Foreground="{DynamicResource TextMutedColor}" IsVisible="{Binding !HasTargetContent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                                 <Border IsVisible="{Binding HasTriggerOutputPercent}" Background="{DynamicResource AccentColor}" CornerRadius="7" Padding="4,1" HorizontalAlignment="Right" VerticalAlignment="Bottom">
@@ -115,18 +115,18 @@
                                                                             IsVisible="{Binding CanRemove}"
                                                                             Click="RemoveCommandButton_Click"
                                                                             ToolTip.Tip="{DynamicResource DeleteAction}">
-                                                                        <materialIcons:MaterialIcon Kind="TrashCanOutline" Width="17" Height="17"/>
+                                                                        <materialIcons:MaterialIcon Kind="TrashCanOutline" Width="15" Height="15"/>
                                                                     </Button>
                                                                 </Grid>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
 
-                                                    <Button Grid.Column="2" Classes="btn ghost icon" Margin="0,8,0,0" VerticalAlignment="Top"
+                                                    <Button Grid.Column="2" Classes="btn ghost icon" Margin="0,5,0,0" VerticalAlignment="Top"
                                                             IsVisible="{Binding HasAddableCommands}"
                                                             Click="AddCommandButton_Click"
                                                             ToolTip.Tip="{DynamicResource AddAction}">
-                                                        <materialIcons:MaterialIcon Kind="Plus" Width="18" Height="18" Foreground="{DynamicResource AccentColor}"/>
+                                                        <materialIcons:MaterialIcon Kind="Plus" Width="16" Height="16" Foreground="{DynamicResource AccentColor}"/>
                                                     </Button>
                                                 </Grid>
                                             </Border>

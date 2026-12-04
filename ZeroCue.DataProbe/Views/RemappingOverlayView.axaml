@@ -14,10 +14,41 @@
             <conv:RemapTargetIconConverter x:Key="RemapTargetIconConverter"/>
         </UserControl.Resources>
 
-        <Grid IsVisible="{Binding IsRemapping}">
+        <!-- Opening: the backdrop fades in and the dialog rises and grows into place. -->
+        <UserControl.Styles>
+            <Style Selector="Grid.remapOverlay[IsVisible=True] Button.remapBackdrop">
+                <Style.Animations>
+                    <Animation Duration="0:0:0.18" FillMode="Both">
+                        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/></KeyFrame>
+                        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+                    </Animation>
+                </Style.Animations>
+            </Style>
+            <Style Selector="Border.remapDialog">
+                <Setter Property="RenderTransform">
+                    <TranslateTransform/>
+                </Setter>
+            </Style>
+            <Style Selector="Grid.remapOverlay[IsVisible=True] Border.remapDialog">
+                <Style.Animations>
+                    <Animation Duration="0:0:0.26" Easing="CubicEaseOut" FillMode="Both">
+                        <KeyFrame Cue="0%">
+                            <Setter Property="Opacity" Value="0"/>
+                            <Setter Property="TranslateTransform.Y" Value="22"/>
+                        </KeyFrame>
+                        <KeyFrame Cue="100%">
+                            <Setter Property="Opacity" Value="1"/>
+                            <Setter Property="TranslateTransform.Y" Value="0"/>
+                        </KeyFrame>
+                    </Animation>
+                </Style.Animations>
+            </Style>
+        </UserControl.Styles>
+
+        <Grid Classes="remapOverlay" IsVisible="{Binding IsRemapping}">
 
             <!-- Overlay que cierra al hacer clic fuera -->
-            <Button Command="{Binding CancelRemapCommand}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" CornerRadius="0" BorderThickness="0" Padding="0">
+            <Button Classes="remapBackdrop" Command="{Binding CancelRemapCommand}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" CornerRadius="0" BorderThickness="0" Padding="0">
                 <Button.Template>
                     <ControlTemplate>
                         <Border Background="{DynamicResource OverlayBackgroundColor}"/>
@@ -25,22 +56,22 @@
                 </Button.Template>
             </Button>
 
-            <Border Classes="dialog" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Padding="0" MaxWidth="1280" MaxHeight="820" ClipToBounds="True">
-                <Grid ColumnDefinitions="232,*">
+            <Border Classes="dialog remapDialog" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Padding="0" MaxWidth="1280" MaxHeight="820" ClipToBounds="True">
+                <Grid ColumnDefinitions="208,*">
                     <!-- What is being mapped, where the new action comes from, and its options -->
                     <Border Background="{DynamicResource SidebarBackgroundColor}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0">
                         <Grid RowDefinitions="Auto,*,Auto">
                             <StackPanel Margin="18,22,18,20" Spacing="14">
                                 <Grid ColumnDefinitions="*,Auto,*">
-                                    <Border Height="78" CornerRadius="12" Background="{DynamicResource AltPanelBackgroundColor}">
-                                        <Panel Width="54" Height="54">
+                                    <Border Height="60" CornerRadius="10" Background="{DynamicResource AltPanelBackgroundColor}">
+                                        <Panel Width="42" Height="42">
                                             <Image Source="{Binding RemappingTargetIcon}" IsVisible="{Binding HasRemappingTargetIcon}" Stretch="Uniform"/>
-                                            <controls:GenericMappingIcon Text="{Binding RemappingTargetFallbackText}" Width="52" Height="50" CornerRadius="10" IsVisible="{Binding HasRemappingTargetFallback}"/>
+                                            <controls:GenericMappingIcon Text="{Binding RemappingTargetFallbackText}" Width="40" Height="38" CornerRadius="8" IsVisible="{Binding HasRemappingTargetFallback}"/>
                                         </Panel>
                                     </Border>
                                     <materialIcons:MaterialIcon Grid.Column="1" Kind="ArrowRight" Width="18" Height="18" Margin="6,0" Foreground="{DynamicResource TextMutedColor}"/>
-                                    <Border Grid.Column="2" Height="78" CornerRadius="12" Background="{DynamicResource AltPanelBackgroundColor}" BorderBrush="{DynamicResource AccentColor}" BorderThickness="2">
-                                        <Panel Width="54" Height="54">
+                                    <Border Grid.Column="2" Height="60" CornerRadius="10" Background="{DynamicResource AltPanelBackgroundColor}" BorderBrush="{DynamicResource AccentColor}" BorderThickness="2">
+                                        <Panel Width="42" Height="42">
                                             <Viewbox Stretch="Uniform">
                                                 <ContentControl Content="{Binding DetectedTarget, Converter={StaticResource RemapTargetIconConverter}}"/>
                                             </Viewbox>
@@ -148,7 +179,7 @@
 
                         <Carousel Grid.Row="0" SelectedIndex="{Binding RemapInputTabIndex}" Background="Transparent" Margin="0,10">
                             <Carousel.PageTransition>
-                                <views:DirectionalFadeSlideTransition Duration="0:0:0.26" SlideDistance="44" />
+                                <views:DirectionalFadeSlideTransition Duration="0:0:0.22" SlideDistance="18" />
                             </Carousel.PageTransition>
 
 

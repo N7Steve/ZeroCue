@@ -43,6 +43,36 @@ namespace ZeroCue.Tests.Profiles
         }
 
         [Fact]
+        public void DeadzonesShapeTheInput()
+        {
+            var curve = new CurveSettings(CurveKind.Trigger);
+            curve.SetDeadzone(10, 60);
+
+            Assert.Equal(0.0, curve.Apply(0.08));
+            Assert.Equal(0.5, curve.Apply(0.35), 6);
+            Assert.Equal(1.0, curve.Apply(0.7));
+        }
+
+        [Fact]
+        public void DeadzoneKeepsAGapBetweenLimits()
+        {
+            var curve = new CurveSettings(CurveKind.Stick);
+            curve.SetDeadzone(50, 50);
+
+            Assert.True(curve.DeadzoneMax - curve.DeadzoneMin >= 1.0);
+        }
+
+        [Fact]
+        public void TriggerWithoutDeadzoneKeepsTheCurveAtRest()
+        {
+            // Format 2 triggers had no deadzone; a custom curve may start above zero.
+            var curve = new CurveSettings(CurveKind.Trigger);
+            curve.Load(CurveSettings.Custom, new[] { 0.0, 0.25, 0.5, 0.75, 1.0 }, new[] { 0.2, 0.3, 0.5, 0.75, 1.0 });
+
+            Assert.Equal(0.2, curve.Apply(0.0), 6);
+        }
+
+        [Fact]
         public void SidesAreIndependent()
         {
             var left = new CurveSettings(CurveKind.Trigger);
@@ -79,6 +109,22 @@ namespace ZeroCue.Tests.Profiles
         }
 
         [Fact]
+        public void FormatTwoCopiesTheStickDeadzonesAndLeavesTriggersOpen()
+        {
+            const string json = """
+                {"FormatVersion":2,"StickDeadzoneMinPercent":12,"StickDeadzoneMaxPercent":90,"RightTriggerCurve":"Lineal","RightStickCurve":"Lineal"}
+                """;
+            var profile = JsonSerializer.Deserialize<ScufProfile>(json)!;
+
+            ProfileMigrations.Upgrade(profile);
+
+            Assert.Equal(12, profile.RightStickDeadzoneMinPercent);
+            Assert.Equal(90, profile.RightStickDeadzoneMaxPercent);
+            Assert.Equal(0, profile.TriggerDeadzoneMinPercent);
+            Assert.Equal(100, profile.RightTriggerDeadzoneMaxPercent);
+        }
+
+        [Fact]
         public void FilesWithoutAVersionAreMigratedToo()
         {
             var profile = JsonSerializer.Deserialize<ScufProfile>("""{"TriggerCurve":"Agresiva"}""")!;
@@ -103,7 +149,8 @@ namespace ZeroCue.Tests.Profiles
         [InlineData(0, false)]
         [InlineData(1, true)]
         [InlineData(2, true)]
-        [InlineData(3, false)]
+        [InlineData(3, true)]
+        [InlineData(4, false)]
         public void SupportedVersions(int version, bool supported)
         {
             Assert.Equal(supported, ProfileMigrations.IsSupported(version));

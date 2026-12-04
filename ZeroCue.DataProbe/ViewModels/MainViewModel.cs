@@ -284,7 +284,9 @@ namespace ZeroCue.DataProbe.ViewModels
             "CrimsonNoirTheme",
             "PolarTheme",
             "VaporwaveTheme",
-            "VoltTheme"
+            "VoltTheme",
+            "AmethystTheme",
+            "GraphiteTheme"
         };
 
         public ObservableCollection<string> ThemeOptions { get; } = new ObservableCollection<string>
@@ -295,7 +297,9 @@ namespace ZeroCue.DataProbe.ViewModels
             "Crimson Noir",
             "Polar",
             "Vaporwave",
-            "Volt"
+            "Volt",
+            "Amethyst",
+            "Graphite"
         };
 
         public ObservableCollection<string> LanguageOptions { get; } = new ObservableCollection<string>();
@@ -1346,46 +1350,6 @@ namespace ZeroCue.DataProbe.ViewModels
         /// <summary>Response curves of the triggers, one per side.</summary>
         public CurvePageViewModel Triggers { get; }
 
-        /// <summary>Stick magnitude (0..1) as the curve sees it, after the deadzones.</summary>
-        private double StickCurveInput(double magnitude)
-        {
-            double min = Math.Clamp(StickDeadzoneMinPercent / 100.0, 0.0, 0.95);
-            double max = Math.Clamp(StickDeadzoneMaxPercent / 100.0, min + 0.01, 1.0);
-            if (magnitude <= min) return 0.0;
-            if (magnitude >= max) return 1.0;
-            return Math.Clamp((magnitude - min) / (max - min), 0.0, 1.0);
-        }
-
-        public double StickDeadzoneMinPercent
-        {
-            get => _service.StickDeadzoneMinPercent;
-            set
-            {
-                double oldValue = _service.StickDeadzoneMinPercent;
-                _service.StickDeadzoneMinPercent = value;
-                if (Math.Abs(oldValue - _service.StickDeadzoneMinPercent) > 0.001)
-                {
-                    NotifyStickSettingsChanged();
-                    _service.SaveProfile(SelectedProfile);
-                }
-            }
-        }
-
-        public double StickDeadzoneMaxPercent
-        {
-            get => _service.StickDeadzoneMaxPercent;
-            set
-            {
-                double oldValue = _service.StickDeadzoneMaxPercent;
-                _service.StickDeadzoneMaxPercent = value;
-                if (Math.Abs(oldValue - _service.StickDeadzoneMaxPercent) > 0.001)
-                {
-                    NotifyStickSettingsChanged();
-                    _service.SaveProfile(SelectedProfile);
-                }
-            }
-        }
-
         public ushort LeftTrigger => _service.LeftTrigger;
         public ushort RightTrigger => _service.RightTrigger;
         public bool LeftTriggerActive => LeftTrigger > 30;
@@ -1465,7 +1429,7 @@ namespace ZeroCue.DataProbe.ViewModels
             SetSectionCommand = new RelayCommand<string>(s => { if (s != null) SelectedSection = s; });
             RefreshAdvancedMappingsCommand = new RelayCommand(RefreshAdvancedMappings);
             Triggers = CurvePageViewModel.ForTriggers(_service, () => _service.SaveProfile(SelectedProfile));
-            Sticks = CurvePageViewModel.ForSticks(_service, () => _service.SaveProfile(SelectedProfile), StickCurveInput);
+            Sticks = CurvePageViewModel.ForSticks(_service, () => _service.SaveProfile(SelectedProfile));
             SetStandardModeCommand = new RelayCommand(() => IsShiftMode = false);
             SetShiftModeCommand = new RelayCommand(() => IsShiftMode = true);
             OpenShiftModifierPickerCommand = new RelayCommand(() =>
@@ -1835,7 +1799,7 @@ namespace ZeroCue.DataProbe.ViewModels
             }
             OnPropertyChanged(nameof(SelectedShiftModifier));
             NotifySelectedShiftModifierChanged();
-            NotifyStickSettingsChanged();
+            UpdateAnalogPages();
             RefreshSavedMacros();
         }
 
@@ -2842,19 +2806,8 @@ namespace ZeroCue.DataProbe.ViewModels
             {
                 OnPropertyChanged(nameof(AskBeforeClosing));
             }
-            else if (e.PropertyName == nameof(ScufDeviceService.StickDeadzoneMinPercent) ||
-                     e.PropertyName == nameof(ScufDeviceService.StickDeadzoneMaxPercent))
-            {
-                NotifyStickSettingsChanged();
-            }
         }
 
-        private void NotifyStickSettingsChanged()
-        {
-            OnPropertyChanged(nameof(StickDeadzoneMinPercent));
-            OnPropertyChanged(nameof(StickDeadzoneMaxPercent));
-            UpdateAnalogPages();
-        }
 
         private void UpdateAnalogPages()
         {
@@ -2863,9 +2816,7 @@ namespace ZeroCue.DataProbe.ViewModels
                 (LeftStickX, LeftStickY),
                 _service.ApplyStickOutput(ControlSide.Left, LeftStickX, LeftStickY),
                 (RightStickX, RightStickY),
-                _service.ApplyStickOutput(ControlSide.Right, RightStickX, RightStickY),
-                StickDeadzoneMinPercent,
-                StickDeadzoneMaxPercent);
+                _service.ApplyStickOutput(ControlSide.Right, RightStickX, RightStickY));
         }
 
         // Modal Properties
@@ -4149,7 +4100,7 @@ namespace ZeroCue.DataProbe.ViewModels
             OnPropertyChanged(nameof(DPadRight));
             OnPropertyChanged(nameof(LeftTriggerActive));
             OnPropertyChanged(nameof(RightTriggerActive));
-            NotifyStickSettingsChanged();
+            UpdateAnalogPages();
             NotifyRemapGestureStateChanged();
             _service.SaveProfile(SelectedProfile);
         }

@@ -10,12 +10,12 @@
             <TextBlock Classes="pageTitle" Text="{DynamicResource SettingsTitle}"/>
         </Border>
         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-            <Grid ColumnDefinitions="*,20,*" Margin="28" MaxWidth="1680" VerticalAlignment="Top">
-                <StackPanel Spacing="20">
+            <Grid ColumnDefinitions="*,12,*" Margin="20,16,20,20" MaxWidth="1560" VerticalAlignment="Top">
+                <StackPanel Spacing="12">
                     <Border Classes="card">
-                        <StackPanel Spacing="18">
+                        <StackPanel Spacing="14">
                             <TextBlock Classes="cardTitle" Text="{DynamicResource AppSettings}"/>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                 <StackPanel Spacing="2" VerticalAlignment="Center">
                                     <TextBlock Classes="body" Text="{DynamicResource Language}"/>
                                 </StackPanel>
@@ -24,11 +24,15 @@
                             <StackPanel Spacing="12">
                                 <TextBlock Classes="body" Text="{DynamicResource Theme}"/>
                                 <ListBox Name="ThemeList" Classes="cards" SelectedIndex="{Binding SelectedThemeIndex}">
+                                    <!-- Nine themes: a full 3 x 3 grid -->
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
                                     <ListBox.ItemTemplate>
                                         <DataTemplate DataType="views:ThemePreview">
-                                            <StackPanel Width="112" Spacing="6">
-                                                <Border Height="54" CornerRadius="8" Background="{Binding Background}" ClipToBounds="True">
-                                                    <Grid ColumnDefinitions="30,*">
+                                            <StackPanel Spacing="5">
+                                                <Border Height="40" CornerRadius="6" Background="{Binding Background}" ClipToBounds="True">
+                                                    <Grid ColumnDefinitions="22,*">
                                                         <Border Background="{Binding Panel}"/>
                                                         <StackPanel Grid.Column="1" Spacing="6" Margin="10,0" VerticalAlignment="Center">
                                                             <Border Height="7" CornerRadius="3" Background="{Binding Accent}"/>
@@ -36,7 +40,7 @@
                                                         </StackPanel>
                                                     </Grid>
                                                 </Border>
-                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextHeaderColor}" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                                <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextHeaderColor}" HorizontalAlignment="Center" Margin="0,0,0,2"/>
                                             </StackPanel>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
@@ -45,9 +49,9 @@
                         </StackPanel>
                     </Border>
                     <Border Classes="card">
-                        <StackPanel Spacing="18">
+                        <StackPanel Spacing="14">
                             <TextBlock Classes="cardTitle" Text="{DynamicResource StartupSettings}"/>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                 <StackPanel Spacing="2" VerticalAlignment="Center">
                                     <TextBlock Classes="body" Text="{DynamicResource StartWithWindows}"/>
                                     <TextBlock Classes="hint" Text="{DynamicResource StartWithWindowsDescription}"/>
@@ -55,7 +59,7 @@
                                 <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding StartWithWindows}"/>
                             </Grid>
                             <Border Classes="divider"/>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                 <StackPanel Spacing="2" VerticalAlignment="Center">
                                     <TextBlock Classes="body" Text="{DynamicResource StartMinimized}"/>
                                     <TextBlock Classes="hint" Text="{DynamicResource StartMinimizedDescription}"/>
@@ -65,9 +69,9 @@
                         </StackPanel>
                     </Border>
                     <Border Classes="card">
-                        <StackPanel Spacing="18">
+                        <StackPanel Spacing="14">
                             <TextBlock Classes="cardTitle" Text="{DynamicResource CloseBehaviorSettings}"/>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                 <StackPanel Spacing="2" VerticalAlignment="Center">
                                     <TextBlock Classes="body" Text="{DynamicResource AskBeforeClosing}"/>
                                     <TextBlock Classes="hint" Text="{DynamicResource AskBeforeClosingDescription}"/>
@@ -75,7 +79,7 @@
                                 <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding AskBeforeClosing}"/>
                             </Grid>
                             <Border Classes="divider"/>
-                            <Grid ColumnDefinitions="*,210" ColumnSpacing="20">
+                            <Grid ColumnDefinitions="*,210" ColumnSpacing="12">
                                 <StackPanel Spacing="2" VerticalAlignment="Center">
                                     <TextBlock Classes="body" Text="{DynamicResource CloseBehavior}"/>
                                     <TextBlock Classes="hint" Text="{DynamicResource CloseBehaviorDescription}"/>
@@ -85,9 +89,9 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-                <StackPanel Grid.Column="2" Spacing="20">
+                <StackPanel Grid.Column="2" Spacing="12">
                     <Border Classes="card">
-                        <StackPanel Spacing="18">
+                        <StackPanel Spacing="14">
                             <TextBlock Classes="cardTitle" Text="{DynamicResource WinUsbDrivers}"/>
                             <TextBlock Classes="hint" Text="{DynamicResource WinUsbUsageHelper}"/>
                             <Border Classes="inset" Padding="16">

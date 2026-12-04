@@ -31,7 +31,7 @@
         </Border>
 
         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-            <Grid ColumnDefinitions="5*,20,2*" Margin="28" MaxWidth="1680" VerticalAlignment="Top">
+            <Grid ColumnDefinitions="5*,12,2*" Margin="20,16,20,20" MaxWidth="1560" VerticalAlignment="Top">
                 <!-- RGB -->
                 <Border Grid.Column="0" Classes="card">
                     <StackPanel Spacing="18">
@@ -84,7 +84,7 @@
                 </Border>
 
                 <!-- Vibration and power -->
-                <StackPanel Grid.Column="2" Spacing="20">
+                <StackPanel Grid.Column="2" Spacing="12">
                     <Border Classes="card">
                         <StackPanel Spacing="12">
                             <Grid ColumnDefinitions="*,Auto">

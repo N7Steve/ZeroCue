@@ -163,36 +163,6 @@ namespace ZeroCue.DataProbe.Services
         public CurveSettings TriggerCurveFor(ControlSide side) => side == ControlSide.Left ? LeftTriggerCurve : RightTriggerCurve;
         public CurveSettings StickCurveFor(ControlSide side) => side == ControlSide.Left ? LeftStickCurve : RightStickCurve;
 
-        private double _stickDeadzoneMinPercent = 8.0;
-        public double StickDeadzoneMinPercent
-        {
-            get => _stickDeadzoneMinPercent;
-            set
-            {
-                double clamped = Math.Clamp(value, 0.0, 95.0);
-                if (clamped >= _stickDeadzoneMaxPercent)
-                {
-                    clamped = Math.Max(0.0, _stickDeadzoneMaxPercent - 1.0);
-                }
-                SetProperty(ref _stickDeadzoneMinPercent, clamped);
-            }
-        }
-
-        private double _stickDeadzoneMaxPercent = 100.0;
-        public double StickDeadzoneMaxPercent
-        {
-            get => _stickDeadzoneMaxPercent;
-            set
-            {
-                double clamped = Math.Clamp(value, 5.0, 100.0);
-                if (clamped <= _stickDeadzoneMinPercent)
-                {
-                    clamped = Math.Min(100.0, _stickDeadzoneMinPercent + 1.0);
-                }
-                SetProperty(ref _stickDeadzoneMaxPercent, clamped);
-            }
-        }
-
         public bool EnableWirelessHeartbeat { get; set; } = true;
 
         private string _languageCode = LocalizationService.English;
@@ -636,12 +606,12 @@ namespace ZeroCue.DataProbe.Services
 
         public byte GetTriggerOutputByte(ControlSide side, ushort rawValue)
         {
-            return (byte)Math.Clamp(Math.Round(TriggerCurveFor(side).Evaluate(rawValue / 1023.0) * 255.0), 0, 255);
+            return (byte)Math.Clamp(Math.Round(TriggerCurveFor(side).Apply(rawValue / 1023.0) * 255.0), 0, 255);
         }
 
         public double GetTriggerOutputPercent(ControlSide side, double inputPercent)
         {
-            return TriggerCurveFor(side).Evaluate(inputPercent / 100.0) * 100.0;
+            return TriggerCurveFor(side).Apply(inputPercent / 100.0) * 100.0;
         }
 
         public (short X, short Y) ApplyStickOutput(ControlSide side, short rawX, short rawY)
@@ -655,17 +625,13 @@ namespace ZeroCue.DataProbe.Services
                 return (0, 0);
             }
 
-            double min = Math.Clamp(StickDeadzoneMinPercent / 100.0, 0.0, 0.95);
-            double max = Math.Clamp(StickDeadzoneMaxPercent / 100.0, min + 0.01, 1.0);
-            if (magnitude <= min)
+            var curve = StickCurveFor(side);
+            if (magnitude <= curve.DeadzoneMin / 100.0)
             {
                 return (0, 0);
             }
 
-            double scaledMagnitude = magnitude >= max
-                ? 1.0
-                : (magnitude - min) / (max - min);
-            double curvedMagnitude = StickCurveFor(side).Evaluate(scaledMagnitude);
+            double curvedMagnitude = curve.Apply(magnitude);
             double directionX = x / magnitude;
             double directionY = y / magnitude;
 

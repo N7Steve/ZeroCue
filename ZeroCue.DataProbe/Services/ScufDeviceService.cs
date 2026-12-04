@@ -154,12 +154,15 @@ namespace ZeroCue.DataProbe.Services
         private ushort _rgbBrightness = 750; public ushort RgbBrightness { get => _rgbBrightness; set => SetProperty(ref _rgbBrightness, value); }
         private byte _rumbleIntensity = 100; public byte RumbleIntensity { get => _rumbleIntensity; set => SetProperty(ref _rumbleIntensity, Math.Clamp(value, (byte)0, (byte)100)); }
         private bool _ecoMode = false; public bool EcoMode { get => _ecoMode; set => SetProperty(ref _ecoMode, value); }
-        private string _triggerCurve = "Lineal";
-        public string TriggerCurve { get => _triggerCurve; set => SetProperty(ref _triggerCurve, value); }
-        private double[] _customCurveX = new double[] { 0.0, 0.25, 0.5, 0.75, 1.0 };
-        public double[] CustomCurveX { get => _customCurveX; set => SetProperty(ref _customCurveX, value); }
-        private double[] _customCurveY = new double[] { 0.0, 0.25, 0.5, 0.75, 1.0 };
-        public double[] CustomCurveY { get => _customCurveY; set => SetProperty(ref _customCurveY, value); }
+        // Response curves, one per trigger and per stick.
+        public CurveSettings LeftTriggerCurve { get; } = new(CurveKind.Trigger);
+        public CurveSettings RightTriggerCurve { get; } = new(CurveKind.Trigger);
+        public CurveSettings LeftStickCurve { get; } = new(CurveKind.Stick);
+        public CurveSettings RightStickCurve { get; } = new(CurveKind.Stick);
+
+        public CurveSettings TriggerCurveFor(ControlSide side) => side == ControlSide.Left ? LeftTriggerCurve : RightTriggerCurve;
+        public CurveSettings StickCurveFor(ControlSide side) => side == ControlSide.Left ? LeftStickCurve : RightStickCurve;
+
         private double _stickDeadzoneMinPercent = 8.0;
         public double StickDeadzoneMinPercent
         {
@@ -189,13 +192,6 @@ namespace ZeroCue.DataProbe.Services
                 SetProperty(ref _stickDeadzoneMaxPercent, clamped);
             }
         }
-
-        private string _stickCurve = "Lineal";
-        public string StickCurve { get => _stickCurve; set => SetProperty(ref _stickCurve, string.IsNullOrWhiteSpace(value) ? "Lineal" : value); }
-        private double[] _stickCustomCurveX = new double[] { 0.0, 0.25, 0.5, 0.75, 1.0 };
-        public double[] StickCustomCurveX { get => _stickCustomCurveX; set => SetProperty(ref _stickCustomCurveX, value); }
-        private double[] _stickCustomCurveY = new double[] { 0.0, 0.25, 0.5, 0.75, 1.0 };
-        public double[] StickCustomCurveY { get => _stickCustomCurveY; set => SetProperty(ref _stickCustomCurveY, value); }
 
         public bool EnableWirelessHeartbeat { get; set; } = true;
 
@@ -638,143 +634,17 @@ namespace ZeroCue.DataProbe.Services
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
 
-        public byte GetTriggerOutputByte(ushort rawValue)
+        public byte GetTriggerOutputByte(ControlSide side, ushort rawValue)
         {
-            return (byte)Math.Clamp(Math.Round(ApplyTriggerCurveNormalized(rawValue / 1023.0) * 255.0), 0, 255);
+            return (byte)Math.Clamp(Math.Round(TriggerCurveFor(side).Evaluate(rawValue / 1023.0) * 255.0), 0, 255);
         }
 
-        public ushort GetTriggerOutputRaw(ushort rawValue)
+        public double GetTriggerOutputPercent(ControlSide side, double inputPercent)
         {
-            return (ushort)Math.Clamp(Math.Round(ApplyTriggerCurveNormalized(rawValue / 1023.0) * 1023.0), 0, 1023);
+            return TriggerCurveFor(side).Evaluate(inputPercent / 100.0) * 100.0;
         }
 
-        public double GetTriggerOutputPercent(ushort rawValue)
-        {
-            return ApplyTriggerCurveNormalized(rawValue / 1023.0) * 100.0;
-        }
-
-        private static double EvaluateCurve(double x, double[]? curveX, double[]? curveY)
-        {
-            if (curveX == null || curveY == null || curveX.Length < 2) return x;
-
-            int n = Math.Min(curveX.Length, curveY.Length);
-            if (n < 2) return x;
-            if (x <= curveX[0]) return curveY[0];
-            if (x >= curveX[n - 1]) return curveY[n - 1];
-
-            // Monotone Cubic Spline Interpolation
-            double[] dx = new double[n - 1];
-            double[] dy = new double[n - 1];
-            double[] m = new double[n];
-
-            for (int i = 0; i < n - 1; i++)
-            {
-                dx[i] = curveX[i + 1] - curveX[i];
-                dy[i] = curveY[i + 1] - curveY[i];
-                if (dx[i] == 0) dx[i] = 0.0001;
-            }
-
-            for (int i = 1; i < n - 1; i++)
-            {
-                if (dy[i - 1] * dy[i] <= 0)
-                    m[i] = 0;
-                else
-                {
-                    double d1 = dy[i - 1] / dx[i - 1];
-                    double d2 = dy[i] / dx[i];
-                    m[i] = 2.0 / (1.0 / d1 + 1.0 / d2);
-                }
-            }
-            m[0] = dy[0] / dx[0];
-            m[n - 1] = dy[n - 2] / dx[n - 2];
-
-            for (int i = 0; i < n - 1; i++)
-            {
-                double d = dy[i] / dx[i];
-                if (d == 0)
-                {
-                    m[i] = 0;
-                    m[i + 1] = 0;
-                }
-                else
-                {
-                    double a = m[i] / d;
-                    double b = m[i + 1] / d;
-                    if (a * a + b * b > 9.0)
-                    {
-                        double tau = 3.0 / System.Math.Sqrt(a * a + b * b);
-                        m[i] = tau * a * d;
-                        m[i + 1] = tau * b * d;
-                    }
-                }
-            }
-
-            for (int i = 0; i < n - 1; i++)
-            {
-                if (x >= curveX[i] && x <= curveX[i + 1])
-                {
-                    double h = dx[i];
-                    double t = (x - curveX[i]) / h;
-                    double t2 = t * t;
-                    double t3 = t2 * t;
-
-                    double h00 = 2 * t3 - 3 * t2 + 1;
-                    double h10 = t3 - 2 * t2 + t;
-                    double h01 = -2 * t3 + 3 * t2;
-                    double h11 = t3 - t2;
-
-                    double y = h00 * curveY[i] + h10 * h * m[i] + h01 * curveY[i + 1] + h11 * h * m[i + 1];
-                    return System.Math.Clamp(y, 0.0, 1.0);
-                }
-            }
-            return x;
-        }
-
-        public double EvaluateCustomCurve(double x) => EvaluateCurve(x, CustomCurveX, CustomCurveY);
-
-        public double EvaluateStickCustomCurve(double x) => EvaluateCurve(x, StickCustomCurveX, StickCustomCurveY);
-
-        private static double ApplyDynamicCurveNormalized(double x)
-        {
-            double cubic = Math.Clamp(4.0 * (x - 0.5) * (x - 0.5) * (x - 0.5) + 0.5, 0.0, 1.0);
-            return Math.Clamp((x * 0.45) + (cubic * 0.55), 0.0, 1.0);
-        }
-
-        public double ApplyTriggerCurveNormalized(double x) => EvaluateTriggerCurve(TriggerCurve, x);
-
-        public double EvaluateTriggerCurve(string curve, double x)
-        {
-            x = Math.Clamp(x, 0.0, 1.0);
-            if (curve == "Custom")
-            {
-                return EvaluateCustomCurve(x);
-            }
-
-            return curve switch
-            {
-                "Exponencial" => Math.Pow(x, 1.75),
-                "Dinamica" => ApplyDynamicCurveNormalized(x),
-                "Agresiva" => 1.0 - Math.Pow(1.0 - x, 2.35),
-                _ => x
-            };
-        }
-
-        public double ApplyStickCurveNormalized(double x) => EvaluateStickCurve(StickCurve, x);
-
-        public double EvaluateStickCurve(string curve, double x)
-        {
-            x = Math.Clamp(x, 0.0, 1.0);
-            return curve switch
-            {
-                "Precisa" => Math.Pow(x, 1.65),
-                "Dinamica" => ApplyDynamicCurveNormalized(x),
-                "Agresiva" => 1.0 - Math.Pow(1.0 - x, 2.2),
-                "Custom" => EvaluateStickCustomCurve(x),
-                _ => x
-            };
-        }
-
-        public (short X, short Y) ApplyStickOutput(short rawX, short rawY)
+        public (short X, short Y) ApplyStickOutput(ControlSide side, short rawX, short rawY)
         {
             const double axisMax = 32767.0;
             double x = Math.Clamp(rawX / axisMax, -1.0, 1.0);
@@ -795,7 +665,7 @@ namespace ZeroCue.DataProbe.Services
             double scaledMagnitude = magnitude >= max
                 ? 1.0
                 : (magnitude - min) / (max - min);
-            double curvedMagnitude = ApplyStickCurveNormalized(scaledMagnitude);
+            double curvedMagnitude = StickCurveFor(side).Evaluate(scaledMagnitude);
             double directionX = x / magnitude;
             double directionY = y / magnitude;
 

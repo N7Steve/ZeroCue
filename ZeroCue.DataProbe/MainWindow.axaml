@@ -7,11 +7,11 @@
         x:DataType="vm:MainViewModel"
         Title="ZeroCue - SCUF Envision Pro"
         Width="1360" Height="860"
-        MinWidth="1180" MinHeight="720"
+        MinWidth="860" MinHeight="580"
         WindowState="Maximized"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/zerocue.ico"
-        Background="{DynamicResource AppBackgroundColor}">
+        Background="{DynamicResource AppBackgroundBrush}">
 
     <Window.Styles>
         <!-- Spinner Animation -->
@@ -30,19 +30,77 @@
                 </Animation>
             </Style.Animations>
         </Style>
+
+        <!-- Sidebar: full width on wide windows, an icon rail on narrow ones -->
+        <Style Selector="Border.sidebar">
+            <Setter Property="Width" Value="232"/>
+        </Style>
+        <Style Selector="Button.profileCompact">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <ContainerQuery Name="app" Query="max-width:1100">
+            <Style Selector="Border.sidebar">
+                <Setter Property="Width" Value="76"/>
+            </Style>
+            <Style Selector="TextBlock.logoText, TextBlock.navGroup, TextBlock.navLabel, StackPanel.profileFull, StackPanel.statusText">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+            <Style Selector="Button.profileCompact">
+                <Setter Property="IsVisible" Value="True"/>
+            </Style>
+            <Style Selector="StackPanel.logo">
+                <Setter Property="Margin" Value="0"/>
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+            </Style>
+            <Style Selector="StackPanel.navList">
+                <Setter Property="Margin" Value="12,0"/>
+            </Style>
+            <Style Selector="RadioButton.navItem">
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            </Style>
+            <Style Selector="Border.navSeparator">
+                <Setter Property="IsVisible" Value="True"/>
+            </Style>
+            <Style Selector="Border.statusCard">
+                <Setter Property="Padding" Value="8"/>
+            </Style>
+            <Style Selector="Border.statusCard Grid.statusLayout">
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+            </Style>
+        </ContainerQuery>
     </Window.Styles>
 
-    <Panel>
-        <Grid ColumnDefinitions="232,*">
+    <Panel Container.Name="app" Container.Sizing="Width">
+        <Grid ColumnDefinitions="Auto,*">
             <!-- Sidebar: active profile, navigation, connection -->
-            <Border Background="{DynamicResource SidebarBackgroundColor}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0">
-                <Grid RowDefinitions="72,Auto,*,Auto">
-                    <StackPanel Orientation="Horizontal" Spacing="12" Margin="20,0" VerticalAlignment="Center">
-                        <Image Source="avares://ZeroCue.DataProbe/Assets/zerocue_logo_white.png" Height="38" Stretch="Uniform"/>
-                        <TextBlock Text="ZeroCue" FontSize="21" FontWeight="Black" Foreground="{DynamicResource TextHeaderColor}" VerticalAlignment="Center"/>
+            <Border Classes="sidebar" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0">
+                <Grid RowDefinitions="64,Auto,*,Auto">
+                    <StackPanel Classes="logo" Orientation="Horizontal" Spacing="12" Margin="20,0" VerticalAlignment="Center">
+                        <Image Source="avares://ZeroCue.DataProbe/Assets/zerocue_logo_white.png" Height="36" Stretch="Uniform"/>
+                        <TextBlock Classes="logoText" Text="ZeroCue" FontSize="21" FontWeight="Black" Foreground="{DynamicResource TextHeaderColor}" VerticalAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="1" Spacing="8" Margin="16,4,16,24">
+                    <!-- Narrow windows: the profile picker moves into a flyout -->
+                    <Button Grid.Row="1" Classes="btn icon profileCompact" Width="48" Height="44" HorizontalAlignment="Center" Margin="0,4,0,16" ToolTip.Tip="{Binding SelectedProfile}">
+                        <materialIcons:MaterialIcon Kind="AccountBoxOutline" Width="22" Height="22"/>
+                        <Button.Flyout>
+                            <Flyout Placement="RightEdgeAlignedTop">
+                                <StackPanel Spacing="10" Width="240" Margin="4">
+                                    <TextBlock Classes="overline" Text="{DynamicResource ActiveProfile}"/>
+                                    <ListBox Classes="profilePicker" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" MaxHeight="320"/>
+                                    <Button Classes="btn" HorizontalAlignment="Stretch" Command="{Binding CreateProfileCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <materialIcons:MaterialIcon Kind="Plus" Width="16" Height="16"/>
+                                            <TextBlock Text="{DynamicResource CreateNewProfile}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+
+                    <StackPanel Grid.Row="1" Classes="profileFull" Spacing="8" Margin="16,4,16,24">
                         <TextBlock Classes="overline" Text="{DynamicResource ActiveProfile}" Margin="4,0"/>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" HorizontalAlignment="Stretch"/>
@@ -53,51 +111,52 @@
                     </StackPanel>
 
                     <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Spacing="2" Margin="12,0">
-                        <TextBlock Classes="overline" Text="{DynamicResource NavGroupController}" Margin="8,0,0,6"/>
-                        <RadioButton Classes="navItem" GroupName="Nav" IsChecked="{Binding IsMappingSectionSelected, Mode=OneWay}" Command="{Binding SetSectionCommand}" CommandParameter="Mapping">
+                    <StackPanel Classes="navList" Spacing="2" Margin="12,0">
+                        <TextBlock Classes="overline navGroup" Text="{DynamicResource NavGroupController}" Margin="8,0,0,6"/>
+                        <RadioButton Classes="navItem" GroupName="Nav" IsChecked="{Binding IsMappingSectionSelected, Mode=OneWay}" Command="{Binding SetSectionCommand}" CommandParameter="Mapping" ToolTip.Tip="{DynamicResource NavMapping}" ToolTip.Placement="Right">
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <materialIcons:MaterialIcon Kind="GamepadVariantOutline" Width="19" Height="19"/>
-                                <TextBlock Text="{DynamicResource NavMapping}" VerticalAlignment="Center"/>
+                                <TextBlock Classes="navLabel" Text="{DynamicResource NavMapping}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton Classes="navItem" GroupName="Nav" IsChecked="{Binding IsTriggersSectionSelected, Mode=OneWay}" Command="{Binding SetSectionCommand}" CommandParameter="Triggers">
+                        <RadioButton Classes="navItem" GroupName="Nav" IsChecked="{Binding IsTriggersSectionSelected, Mode=OneWay}" Command="{Binding SetSectionCommand}" CommandParameter="Triggers" ToolTip.Tip="{DynamicResource TabTriggers}" ToolTip.Placement="Right">
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <materialIcons:MaterialIcon Kind="ChartBellCurveCumulative" Width="19" Height="19"/>
-                                <TextBlock Text="{DynamicResource TabTriggers}" VerticalAlignment="Center"/>
+                                <TextBlock Classes="navLabel" Text="{DynamicResource TabTriggers}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton Classes="navItem" GroupName="Nav" IsChecked="{Binding IsSticksSectionSelected, Mode=OneWay}" Command="{Binding SetSectionCommand}" CommandParameter="Sticks">
+                        <RadioButton Classes="navItem" GroupName="Nav" IsChecked="{Binding IsSticksSectionSelected, Mode=OneWay}" Command="{Binding SetSectionCommand}" CommandParameter="Sticks" ToolTip.Tip="{DynamicResource TabSticks}" ToolTip.Placement="Right">
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <materialIcons:MaterialIcon Kind="Target" Width="19" Height="19"/>
-                                <TextBlock Text="{DynamicResource TabSticks}" VerticalAlignment="Center"/>
+                                <TextBlock Classes="navLabel" Text="{DynamicResource TabSticks}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton Classes="navItem" GroupName="Nav" IsChecked="{Binding IsLightingSectionSelected, Mode=OneWay}" Command="{Binding SetSectionCommand}" CommandParameter="Lighting">
+                        <RadioButton Classes="navItem" GroupName="Nav" IsChecked="{Binding IsLightingSectionSelected, Mode=OneWay}" Command="{Binding SetSectionCommand}" CommandParameter="Lighting" ToolTip.Tip="{DynamicResource NavLighting}" ToolTip.Placement="Right">
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <materialIcons:MaterialIcon Kind="LightbulbOutline" Width="19" Height="19"/>
-                                <TextBlock Text="{DynamicResource NavLighting}" VerticalAlignment="Center"/>
+                                <TextBlock Classes="navLabel" Text="{DynamicResource NavLighting}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
-                        <TextBlock Classes="overline" Text="{DynamicResource NavGroupApp}" Margin="8,20,0,6"/>
-                        <RadioButton Classes="navItem" GroupName="Nav" IsChecked="{Binding IsProfilesSectionSelected, Mode=OneWay}" Command="{Binding SetSectionCommand}" CommandParameter="Profiles">
+                        <TextBlock Classes="overline navGroup" Text="{DynamicResource NavGroupApp}" Margin="8,20,0,6"/>
+                        <Border Classes="divider navSeparator" Margin="8,12" IsVisible="False"/>
+                        <RadioButton Classes="navItem" GroupName="Nav" IsChecked="{Binding IsProfilesSectionSelected, Mode=OneWay}" Command="{Binding SetSectionCommand}" CommandParameter="Profiles" ToolTip.Tip="{DynamicResource NavProfiles}" ToolTip.Placement="Right">
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <materialIcons:MaterialIcon Kind="AccountBoxMultipleOutline" Width="19" Height="19"/>
-                                <TextBlock Text="{DynamicResource NavProfiles}" VerticalAlignment="Center"/>
+                                <TextBlock Classes="navLabel" Text="{DynamicResource NavProfiles}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton Classes="navItem" GroupName="Nav" IsChecked="{Binding IsSettingsSectionSelected, Mode=OneWay}" Command="{Binding SetSectionCommand}" CommandParameter="Settings">
+                        <RadioButton Classes="navItem" GroupName="Nav" IsChecked="{Binding IsSettingsSectionSelected, Mode=OneWay}" Command="{Binding SetSectionCommand}" CommandParameter="Settings" ToolTip.Tip="{DynamicResource NavSettings}" ToolTip.Placement="Right">
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <materialIcons:MaterialIcon Kind="CogOutline" Width="19" Height="19"/>
-                                <TextBlock Text="{DynamicResource NavSettings}" VerticalAlignment="Center"/>
+                                <TextBlock Classes="navLabel" Text="{DynamicResource NavSettings}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                     </StackPanel>
                     </ScrollViewer>
 
                     <!-- Connection status -->
-                    <Border Grid.Row="3" Margin="12" Padding="12" CornerRadius="10" Background="{DynamicResource AltPanelBackgroundColor}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" ToolTip.Tip="{Binding StatusDetail}">
-                        <Grid ColumnDefinitions="30,*">
+                    <Border Grid.Row="3" Classes="statusCard" Margin="12" Padding="12" CornerRadius="12" Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource RaisedBorderBrush}" BorderThickness="1" ToolTip.Tip="{Binding StatusText}">
+                        <Grid Classes="statusLayout" ColumnDefinitions="Auto,*">
                             <Panel Grid.Column="0" Width="30" Height="30" VerticalAlignment="Top">
                                 <!-- Waiting -->
                                 <Panel IsVisible="{Binding IsStatusWaiting}">
@@ -126,7 +185,7 @@
                                     <materialIcons:MaterialIcon Kind="AlertCircle" Width="18" Height="18" Foreground="{DynamicResource ErrorColor}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Panel>
                             </Panel>
-                            <StackPanel Grid.Column="1" Margin="10,0,0,0" Spacing="3" VerticalAlignment="Center">
+                            <StackPanel Grid.Column="1" Classes="statusText" Margin="10,0,0,0" Spacing="3" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource TextHeaderColor}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                 <TextBlock Text="{Binding StatusDetail}" Foreground="{DynamicResource TextSecondaryColor}" FontSize="12" TextWrapping="Wrap" MaxLines="7" TextTrimming="CharacterEllipsis"
                                            IsVisible="{Binding !IsStatusConnected}"/>
@@ -137,7 +196,7 @@
             </Border>
 
             <!-- Pages, in MainViewModel.NavigationSections order -->
-            <Carousel Grid.Column="1" SelectedIndex="{Binding SelectedSectionIndex, Mode=OneWay}" Background="{DynamicResource AppBackgroundColor}">
+            <Carousel Grid.Column="1" SelectedIndex="{Binding SelectedSectionIndex, Mode=OneWay}" Background="Transparent">
                 <Carousel.PageTransition>
                     <CrossFade Duration="0:0:0.15"/>
                 </Carousel.PageTransition>

@@ -270,11 +270,17 @@ namespace ZeroCue.DataProbe.Services
                 TriggerCurve = "Lineal",
                 CustomCurveX = new[] { 0.0, 0.25, 0.5, 0.75, 1.0 },
                 CustomCurveY = new[] { 0.0, 0.25, 0.5, 0.75, 1.0 },
+                RightTriggerCurve = "Lineal",
+                RightTriggerCustomCurveX = new[] { 0.0, 0.25, 0.5, 0.75, 1.0 },
+                RightTriggerCustomCurveY = new[] { 0.0, 0.25, 0.5, 0.75, 1.0 },
                 StickDeadzoneMinPercent = 8.0,
                 StickDeadzoneMaxPercent = 100.0,
                 StickCurve = "Lineal",
                 StickCustomCurveX = new[] { 0.0, 0.25, 0.5, 0.75, 1.0 },
                 StickCustomCurveY = new[] { 0.0, 0.25, 0.5, 0.75, 1.0 },
+                RightStickCurve = "Lineal",
+                RightStickCustomCurveX = new[] { 0.0, 0.25, 0.5, 0.75, 1.0 },
+                RightStickCustomCurveY = new[] { 0.0, 0.25, 0.5, 0.75, 1.0 },
                 PaddleRemapTable = new Dictionary<string, string>
                 {
                     ["Paddle_R4"] = "A",

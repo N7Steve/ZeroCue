@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ZeroCue.DataProbe.ViewModels"
              xmlns:conv="using:ZeroCue.DataProbe.Converters"
+             xmlns:controls="using:ZeroCue.DataProbe.Controls"
              x:Class="ZeroCue.DataProbe.Views.ControllerVectorView"
              x:DataType="vm:MainViewModel">
 
@@ -61,11 +62,11 @@
             </Setter>
         </Style>
         <Style Selector="Button.labelBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AccentHoverColor}"/>
+            <Setter Property="Background" Value="{DynamicResource ChipBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
         </Style>
         <Style Selector="Button.labelBtn.active /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ActiveMappingColor}"/>
+            <Setter Property="Background" Value="{DynamicResource ChipActiveBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
         </Style>
 
@@ -216,9 +217,10 @@
         </Style>
 
 
-                        <Style Selector="Button.labelBtn, Button.circleLabelBtn">
-            <Setter Property="Background" Value="{DynamicResource InactiveMappingColor}"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
+                        <!-- Light chips so the dark glyphs stand out; a soft shadow lifts the glyph off the chip. -->
+        <Style Selector="Button.labelBtn, Button.circleLabelBtn">
+            <Setter Property="Background" Value="{DynamicResource ChipBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ChipBorderBrush}"/>
             <Setter Property="BorderThickness" Value="4"/>
             <Setter Property="CornerRadius" Value="32"/>
             <Setter Property="Width" Value="150"/>
@@ -234,15 +236,17 @@
                 </Transitions>
             </Setter>
         </Style>
-        <Style Selector="Button.circleLabelBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AccentHoverColor}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
+        <Style Selector="Button.labelBtn Image, Button.circleLabelBtn Image, Button.labelBtn controls|GenericMappingIcon">
+            <Setter Property="Effect">
+                <DropShadowEffect OffsetX="0" OffsetY="5" BlurRadius="12" Color="Black" Opacity="0.55"/>
+            </Setter>
         </Style>
-        <Style Selector="Button.labelBtn.selected /template/ ContentPresenter#PART_ContentPresenter, Button.circleLabelBtn.selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button.circleLabelBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ChipBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
         </Style>
         <Style Selector="Button.circleLabelBtn.active /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ActiveMappingColor}"/>
+            <Setter Property="Background" Value="{DynamicResource ChipActiveBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
         </Style>
 
@@ -355,85 +359,85 @@
             </Ellipse.Transitions>
         </Ellipse>
 
-<Button Classes="pathRemapBtn ltBtn" Command="{Binding SelectMappingCommand}" CommandParameter="LT" Canvas.Left="448.283" Canvas.Top="286.199">
+<Button Classes="pathRemapBtn ltBtn" Command="{Binding BeginRemapCommand}" CommandParameter="LT" Canvas.Left="448.283" Canvas.Top="286.199">
     <Panel>
         <Path Classes="btnPath" Data="M 113.528 136.422 C 181.284 122.238 257.136 117.843 323.466 140.49 C 279.713 88.02 293.534 0 192.839 5.724 C 97.16 13.458 41.109 94.673 0 172.932 C 35.766 157.748 75.24 143.753 113.528 136.422 z" />
         <Path Fill="{DynamicResource AccentColor}" Opacity="{Binding LeftTriggerFill}" IsHitTestVisible="False" Data="M 113.528 136.422 C 181.284 122.238 257.136 117.843 323.466 140.49 C 279.713 88.02 293.534 0 192.839 5.724 C 97.16 13.458 41.109 94.673 0 172.932 C 35.766 157.748 75.24 143.753 113.528 136.422 z" />
     </Panel>
 </Button>
-<Button Classes="pathRemapBtn rtBtn" Command="{Binding SelectMappingCommand}" CommandParameter="RT" Canvas.Left="1730.38" Canvas.Top="291.654">
+<Button Classes="pathRemapBtn rtBtn" Command="{Binding BeginRemapCommand}" CommandParameter="RT" Canvas.Left="1730.38" Canvas.Top="291.654">
     <Panel>
         <Path Classes="btnPath" Data="M 323.62 168.081 C 286.46 102.791 241.33 27.055 163.1 5.499 C 148.99 1.738 134.42 0 119.83 0.337 C 92.62 2.468 71.46 8.853 52.75 30.302 C 36.21 49.27 32.26 72.304 23.25 94.853 C 17.44 109.268 9.61 122.785 0 134.999 C 66.48 112.362 155.07 116.187 222.95 134.067 C 248.91 139.421 299.87 155.982 323.62 168.081 z" />
         <Path Fill="{DynamicResource AccentColor}" Opacity="{Binding RightTriggerFill}" IsHitTestVisible="False" Data="M 323.62 168.081 C 286.46 102.791 241.33 27.055 163.1 5.499 C 148.99 1.738 134.42 0 119.83 0.337 C 92.62 2.468 71.46 8.853 52.75 30.302 C 36.21 49.27 32.26 72.304 23.25 94.853 C 17.44 109.268 9.61 122.785 0 134.999 C 66.48 112.362 155.07 116.187 222.95 134.067 C 248.91 139.421 299.87 155.982 323.62 168.081 z" />
     </Panel>
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="LB" Classes.active="{Binding ButtonLB}" Canvas.Left="424.396" Canvas.Top="430.452">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="LB" Classes.active="{Binding ButtonLB}" Canvas.Left="424.396" Canvas.Top="430.452">
     <Path Classes="btnPath" Data="M 167.396 75.932 C 223.116 66.798 295.195 55.881 351.801 62.117 C 368.244 63.928 395.029 73.341 412.668 77.126 C 384.512 60.872 385.156 53.785 365.197 31.533 C 336.912 0 260.752 0.271 220.88 2.371 C 166.739 7.196 54.571 26.979 13.508 67.729 C 3.807 77.357 2.115 98.289 0 112.039 C 50.831 98.673 115.295 84.059 167.396 75.932 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="RB" Classes.active="{Binding ButtonRB}" Canvas.Left="1665.73" Canvas.Top="429.738">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="RB" Classes.active="{Binding ButtonRB}" Canvas.Left="1665.73" Canvas.Top="429.738">
     <Path Classes="btnPath" Data="M 291.51 85.173 C 330.16 93.145 373.84 102.089 411.78 112.854 C 407.68 87.311 408.75 74.072 385.33 57.166 C 371.79 47.395 353.12 40.419 337.26 34.69 C 272.99 10.751 204.56 0 136.04 3.08 C 103.15 5.91 64.12 9.354 42.89 36.685 C 27.99 55.863 20.6 65.118 0 77.706 C 15.87 73.511 48.12 63.556 62.4 62.425 C 133.4 56.8 222.45 72.066 291.51 85.173 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="SAX_L" Classes.active="{Binding PaddleRemaps[4].IsPressed}" Canvas.Left="175.233" Canvas.Top="685.799">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="SAX_L" Classes.active="{Binding PaddleRemaps[4].IsPressed}" Canvas.Left="175.233" Canvas.Top="685.799">
     <Path Classes="btnPath" Data="M 150.577 0.075 C 131.311 6.333 100.114 13.106 92.28 31.486 C 83.468 52.161 76.157 76.258 69.082 97.769 C 48.568 159.248 29.887 221.323 13.065 283.913 C 10.03 295.185 0.88 326.691 0 336.251 L 0.921 337.611 L 2.038 337.471 C 12.522 308.916 26.183 277.94 38.27 249.946 C 60.856 197.43 84.369 145.317 108.798 93.633 L 140.172 27.241 C 142.934 21.425 151.362 5.519 152.596 0.67 C 150.713 0 151.226 0.05 150.577 0.075 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="SAX_R" Classes.active="{Binding PaddleRemaps[5].IsPressed}" Canvas.Left="2173.0" Canvas.Top="684.941">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="SAX_R" Classes.active="{Binding PaddleRemaps[5].IsPressed}" Canvas.Left="2173.0" Canvas.Top="684.941">
     <Path Classes="btnPath" Data="M 0 0 C 41.06 87.761 80.76 176.146 119.11 265.125 C 122.84 273.943 148.72 339.499 151.03 341.569 C 150.35 323.989 133.1 266.174 127.77 247.354 C 114.56 199.686 100.33 152.306 85.08 105.249 C 78.88 85.796 65.81 37.491 53.08 22.517 C 47.66 16.135 10.02 2.755 0 0 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Back" Classes.active="{Binding ButtonBack}" Canvas.Left="728.489" Canvas.Top="642.487">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Back" Classes.active="{Binding ButtonBack}" Canvas.Left="728.489" Canvas.Top="642.487">
     <Path Classes="btnPath" Data="M 39.771 0.75 C 70.111 0 82.101 17.437 87.325 44.31 C 94.738 82.451 133.32 148.27 72.619 160.856 C 31.227 162.56 29.724 134.922 20.211 103.17 C 15.96 88.337 11.828 73.34 7.761 58.472 C 0 30.1 10.269 7.732 39.771 0.75 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Start" Classes.active="{Binding ButtonStart}" Canvas.Left="1640.17" Canvas.Top="643.091">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Start" Classes.active="{Binding ButtonStart}" Canvas.Left="1640.17" Canvas.Top="643.091">
     <Path Classes="btnPath" Data="M 72.03 0.166 C 144.65 0 105.42 82.297 97.07 119.955 C 91.78 143.841 85.29 154.874 61.2 160.19 C 0 161.672 15.3 105.339 28.1 67.76 C 38.27 37.913 33 7.85 72.03 0.166 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Guide" Classes.active="{Binding ButtonGuide}" Canvas.Left="1170.41" Canvas.Top="1190.53">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Guide" Classes.active="{Binding ButtonGuide}" Canvas.Left="1170.41" Canvas.Top="1190.53">
     <Path Classes="btnPath" Data="M 65.85 5.25 C 104.8 0 140.58 27.43 145.63 66.4 C 150.68 105.38 123.06 141.03 84.06 145.87 C 45.35 150.68 10.02 123.31 5.01 84.62 C 0 45.93 27.18 10.46 65.85 5.25 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="A" Classes.active="{Binding ButtonA}" Canvas.Left="1875.48" Canvas.Top="992.261">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="A" Classes.active="{Binding ButtonA}" Canvas.Left="1875.48" Canvas.Top="992.261">
     <Path Classes="btnPath" Data="M 76.88 3.792 C 121.05 0 159.93 32.739 163.71 76.919 C 167.49 121.089 134.74 159.959 90.56 163.729 C 46.41 167.499 7.55 134.759 3.78 90.599 C 0 46.449 32.72 7.583 76.88 3.792 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="B" Classes.active="{Binding ButtonB}" Canvas.Left="2032.37" Canvas.Top="828.355">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="B" Classes.active="{Binding ButtonB}" Canvas.Left="2032.37" Canvas.Top="828.355">
     <Path Classes="btnPath" Data="M 73.35 7.273 C 117 0 158.29 29.421 165.68 73.047 C 173.06 116.673 143.74 158.046 100.14 165.539 C 56.37 173.055 14.82 143.615 7.41 99.832 C 0 56.05 29.55 14.572 73.35 7.273 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="X" Classes.active="{Binding ButtonX}" Canvas.Left="1719.52" Canvas.Top="831.539">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="X" Classes.active="{Binding ButtonX}" Canvas.Left="1719.52" Canvas.Top="831.539">
     <Path Classes="btnPath" Data="M 77.31 2.681 C 121.11 0 158.81 33.291 161.57 77.087 C 164.34 120.884 131.11 158.645 87.32 161.485 C 43.42 164.333 5.54 131.006 2.77 87.097 C 0 43.188 33.4 5.368 77.31 2.681 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Y" Classes.active="{Binding ButtonY}" Canvas.Left="1879.55" Canvas.Top="671.008">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Y" Classes.active="{Binding ButtonY}" Canvas.Left="1879.55" Canvas.Top="671.008">
     <Path Classes="btnPath" Data="M 77.86 1.267 C 121.29 0 157.55 34.113 158.93 77.535 C 160.32 120.956 126.3 157.308 82.88 158.808 C 39.3 160.313 2.78 126.14 1.39 82.553 C 0 38.967 34.27 2.538 77.86 1.267 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="LeftThumb" Classes.active="{Binding ButtonL3}" Canvas.Left="714.07" Canvas.Top="1126.39">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="LeftThumb" Classes.active="{Binding ButtonL3}" Canvas.Left="714.07" Canvas.Top="1126.39">
     <Path Classes="btnPath" Data="M 155.722 273.33 C 228.943 265.08 281.58 198.98 273.24 125.77 C 264.9 52.56 198.748 0 125.545 8.42 C 52.46 16.83 0 82.85 8.327 155.95 C 16.653 229.04 82.617 281.58 155.722 273.33 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="RightThumb" Classes.active="{Binding ButtonR3}" Canvas.Left="1493.27" Canvas.Top="1126.14">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="RightThumb" Classes.active="{Binding ButtonR3}" Canvas.Left="1493.27" Canvas.Top="1126.14">
     <Path Classes="btnPath" Data="M 157.77 273.11 C 230.63 263.94 282.29 197.47 273.19 124.59 C 264.08 51.72 197.66 0 124.77 9.04 C 51.8 18.09 0 84.62 9.12 157.59 C 18.23 230.55 84.81 282.29 157.77 273.11 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="G1" Classes.active="{Binding GKeyRemaps[0].IsPressed}" Canvas.Left="703.023" Canvas.Top="1602.62">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G1" Classes.active="{Binding GKeyRemaps[0].IsPressed}" Canvas.Left="703.023" Canvas.Top="1602.62">
     <Path Classes="btnPath" Data="M 160.6 52.79 C 190.735 36.94 181.193 0 137.265 3.54 C 104.389 6.19 64.298 1.3 30.123 4.22 C 0 20.53 16.385 52.71 32.005 52.65 C 65.831 52.54 129.442 56.21 160.6 52.79 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="G2" Classes.active="{Binding GKeyRemaps[1].IsPressed}" Canvas.Left="944.244" Canvas.Top="1596.62">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G2" Classes.active="{Binding GKeyRemaps[1].IsPressed}" Canvas.Left="944.244" Canvas.Top="1596.62">
     <Path Classes="btnPath" Data="M 88.406 59.24 C 107.456 59.6 141.116 63.82 155.736 51.42 C 167.556 41.39 160.956 13.24 145.226 10.91 C 123.876 7.75 100.466 10.3 78.626 9.43 C 55.261 9.98 3.562 0 1.876 33.34 C 0 70.43 62.146 59.22 88.406 59.24 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="G3" Classes.active="{Binding GKeyRemaps[2].IsPressed}" Canvas.Left="1168.44" Canvas.Top="1603.52">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G3" Classes.active="{Binding GKeyRemaps[2].IsPressed}" Canvas.Left="1168.44" Canvas.Top="1603.52">
     <Path Classes="btnPath" Data="M 141.71 51.7 C 169.74 37.14 156.07 4.48 141.99 4.11 C 104.46 3.13 54.4 0 17.29 3.34 C 9.76 7.84 3.58 12.1 1.57 21.31 C 0 28.44 1.37 35.91 5.37 42.01 C 8.35 46.46 14.51 51.43 19.54 51.55 C 47.88 52.23 116.28 55.11 141.71 51.7 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="G4" Classes.active="{Binding GKeyRemaps[3].IsPressed}" Canvas.Left="1384.37" Canvas.Top="1603.58">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G4" Classes.active="{Binding GKeyRemaps[3].IsPressed}" Canvas.Left="1384.37" Canvas.Top="1603.58">
     <Path Classes="btnPath" Data="M 149.91 51.48 C 176.68 36.04 165.19 3.78 146.96 3.6 C 108.58 3.22 60.47 0 22.53 3.28 C 0.95 16.1 0 45.27 24.63 51.58 C 41.68 55.96 73.41 50.39 91.36 52.58 C 106.15 52.41 136.86 53.56 149.91 51.48 z" />
 </Button>
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="G5" Classes.active="{Binding GKeyRemaps[4].IsPressed}" Canvas.Left="1615.56" Canvas.Top="1604.99">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G5" Classes.active="{Binding GKeyRemaps[4].IsPressed}" Canvas.Left="1615.56" Canvas.Top="1604.99">
     <Path Classes="btnPath" Data="M 147.86 50.07 C 162.83 40.92 168.91 27.07 158.98 11.31 C 156.32 7.08 150.71 2.63 145.41 2.28 C 110.82 0 75.73 1.72 41.03 1.22 C 33.29 1.11 24.34 1.14 16.74 1.97 C 9.88 6.05 3.99 10.37 1.87 18.46 C 0 25.63 0.7 33.28 4.53 39.68 C 7.52 44.68 11.91 48.31 17.6 49.69 C 28.4 52.32 134.38 52.42 147.86 50.07 z" />
 </Button>
 
 <!-- D-PAD DIRECTIONAL FADES -->
 <Canvas Clip="M 528.67 740.199 C 540.563 738.245 581.082 744.187 591.313 752.871 C 598.786 759.215 596.807 787.96 596.748 798.354 L 596.678 850.018 C 615.631 850.326 634.835 849.778 653.671 850 C 664.425 850.617 689.929 846.667 696.065 858.529 C 712.057 889.445 709.721 937.938 700.78 970.946 C 698.345 979.934 694.574 983.533 687.767 988.259 C 657.389 988.026 627.01 988.103 596.633 988.491 C 596.528 1008.74 596.552 1028.99 596.704 1049.25 C 596.822 1073.37 601.738 1095.98 570.623 1100.18 C 558.35 1101.84 547.744 1103.08 535.179 1103.52 C 518.595 1103.47 505.194 1102.52 489.121 1099.31 C 459.157 1093.31 465.439 1071.67 465.736 1048.54 C 466.015 1028.48 466.042 1008.41 465.819 988.35 C 450.655 988.008 376.634 991.258 368.598 984.585 C 356.338 974.406 354.734 947.221 353.907 932.389 C 352.768 911.967 352.799 871.773 367.671 855.972 C 370.552 852.91 373.972 851.714 378.036 851.004 C 396.904 847.709 445.165 850.128 466.774 850.021 L 466.938 788.338 C 466.926 781.776 465.833 766.108 467.089 760.425 C 471.199 741.822 515.73 740.886 528.67 740.199 z">
-    <Button Classes="pathRemapBtn dpadUp" Command="{Binding SelectMappingCommand}" CommandParameter="Up" Classes.active="{Binding DPadUp}" Canvas.Left="315" Canvas.Top="718">
+    <Button Classes="pathRemapBtn dpadUp" Command="{Binding BeginRemapCommand}" CommandParameter="Up" Classes.active="{Binding DPadUp}" Canvas.Left="315" Canvas.Top="718">
         <Polygon Classes="btnPath" Points="0,0 433,0 216,210" />
     </Button>
-    <Button Classes="pathRemapBtn dpadRight" Command="{Binding SelectMappingCommand}" CommandParameter="Right" Classes.active="{Binding DPadRight}" Canvas.Left="531" Canvas.Top="718">
+    <Button Classes="pathRemapBtn dpadRight" Command="{Binding BeginRemapCommand}" CommandParameter="Right" Classes.active="{Binding DPadRight}" Canvas.Left="531" Canvas.Top="718">
         <Polygon Classes="btnPath" Points="217,0 217,421 0,210" />
     </Button>
-    <Button Classes="pathRemapBtn dpadDown" Command="{Binding SelectMappingCommand}" CommandParameter="Down" Classes.active="{Binding DPadDown}" Canvas.Left="315" Canvas.Top="928">
+    <Button Classes="pathRemapBtn dpadDown" Command="{Binding BeginRemapCommand}" CommandParameter="Down" Classes.active="{Binding DPadDown}" Canvas.Left="315" Canvas.Top="928">
         <Polygon Classes="btnPath" Points="433,211 0,211 216,0" />
     </Button>
-    <Button Classes="pathRemapBtn dpadLeft" Command="{Binding SelectMappingCommand}" CommandParameter="Left" Classes.active="{Binding DPadLeft}" Canvas.Left="315" Canvas.Top="718">
+    <Button Classes="pathRemapBtn dpadLeft" Command="{Binding BeginRemapCommand}" CommandParameter="Left" Classes.active="{Binding DPadLeft}" Canvas.Left="315" Canvas.Top="718">
         <Polygon Classes="btnPath" Points="0,421 0,0 216,210" />
     </Button>
 </Canvas>
@@ -451,19 +455,19 @@
 
         <!-- BUTTONS (Interactive) -->
 <!-- Paddle_L5 Button -->
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Paddle_L5" Classes.active="{Binding PaddleRemaps[3].IsPressed}" Canvas.Left="244.3" Canvas.Top="1285.3" Width="221.6" Height="293.0">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_L5" Classes.active="{Binding PaddleRemaps[3].IsPressed}" Canvas.Left="244.3" Canvas.Top="1285.3" Width="221.6" Height="293.0">
     <Path Classes="btnPath" Data="M 88.279 0.86 C 96.629 0 103.957 0.25 111.422 4.5 C 140.517 21.09 170.321 37.99 199.398 54.5 C 216.078 63.97 221.6 83.91 213.83 100.9 C 188.25 156.82 162.276 212.82 135.301 268.08 C 132.453 273.92 124.978 279.73 119.934 283.75 C 102.206 292.97 91.655 290.41 72.948 288.96 C 28.151 285.5 -17.518 279.31 1.872 219.68 C 4.517 211.54 8.037 199.87 10.804 190.99 L 36.452 108.65 C 42.187 90.28 47.803 71.88 53.301 53.44 C 60.391 29.8 61.744 9.4 88.279 0.86 z" />
 </Button>
 <!-- Paddle_R5 Button -->
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Paddle_R5" Classes.active="{Binding PaddleRemaps[1].IsPressed}" Canvas.Left="1574.2" Canvas.Top="1285.9" Width="232.6" Height="294.2">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_R5" Classes.active="{Binding PaddleRemaps[1].IsPressed}" Canvas.Left="1574.2" Canvas.Top="1285.9" Width="232.6" Height="294.2">
     <Path Classes="btnPath" Data="M 119.01 0.38 C 122.72 0 126.46 0.25 130.08 1.12 C 153.83 6.91 156.53 29.08 162.39 48.84 L 178.14 101.34 L 204.33 188.95 C 212.57 216.74 232.61 259.07 197.55 278.75 C 188.7 283.71 171.68 285.82 161.51 287.02 C 140.77 289.47 122.78 294.19 102.41 287.32 C 99.78 285.97 97.15 284.41 94.78 282.94 C 90.47 280.26 83 272.92 80.94 268.48 C 70.12 245.08 2.86 107.98 0 90.32 C -1.57 80.93 0.76 71.3 6.46 63.66 C 8.34 61.11 10.61 58.88 13.19 57.03 C 21.77 50.96 45.12 38.38 54.5 33.56 C 69.23 25.99 104.55 2.41 119.01 0.38 z" />
 </Button>
 <!-- Paddle_L4 Button -->
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Paddle_L4" Classes.active="{Binding PaddleRemaps[2].IsPressed}" Canvas.Left="297.9" Canvas.Top="1070.0" Width="226.4" Height="243.7">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_L4" Classes.active="{Binding PaddleRemaps[2].IsPressed}" Canvas.Left="297.9" Canvas.Top="1070.0" Width="226.4" Height="243.7">
     <Path Classes="btnPath" Data="M 40.659 0.2 C 44.821 0 49.494 0.34 53.382 1.83 C 73.896 9.66 94.722 18.56 115.007 26.98 C 144.441 39.21 174.05 51.05 203.167 63.9 C 206.078 65.27 208.776 66.83 211.105 69.05 C 226.402 83.69 222.538 102.56 218.093 120.77 C 212.203 144.91 206.183 168.98 201.117 193.29 C 198.011 208.19 197.994 219.06 186.524 230.12 C 168.648 243.73 146.502 231.67 129.661 221.07 C 113.642 211 59.483 187.53 49.208 173.94 C 32.159 151.38 27.023 105.2 18.248 77.52 C 8.288 46.09 0 12.21 40.659 0.2 z" />
 </Button>
 <!-- Paddle_R4 Button -->
-<Button Classes="pathRemapBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Paddle_R4" Classes.active="{Binding PaddleRemaps[0].IsPressed}" Canvas.Left="1512.1" Canvas.Top="1070.0" Width="224.2" Height="239.0">
+<Button Classes="pathRemapBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_R4" Classes.active="{Binding PaddleRemaps[0].IsPressed}" Canvas.Left="1512.1" Canvas.Top="1070.0" Width="224.2" Height="239.0">
     <Path Classes="btnPath" Data="M 177.46 2.16 C 205.94 0 224.24 20.71 217.55 48.6 C 209.22 83.4 198.13 118.36 188.61 152.84 C 181.77 177.58 161.07 188.02 139.85 198.29 C 122.27 207.01 104.87 216.6 87.6 225.92 C 73.35 233.6 65.46 238.98 48.85 235.59 C 27.26 224.57 27.97 207.21 23.44 185.84 C 18.45 158.08 8.67 128.92 4.6 101.23 C 1.01 69.94 27.82 62.74 50.35 54.01 C 93.07 37.45 134.78 18.22 177.46 2.16 z" />
 </Button>
                     </Canvas>
@@ -475,7 +479,7 @@
         <!-- LT -->
         <Polyline Classes="mapLine" Points="1956,375 1850,269 1370,269"  />
         <Ellipse Classes="mapDot" Canvas.Left="1951" Canvas.Top="370" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="LT" Classes.active="{Binding LeftTriggerActive}" Canvas.Right="4070" Canvas.Top="194"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="LT" Classes.active="{Binding LeftTriggerActive}" Canvas.Right="4070" Canvas.Top="194"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='LT'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='LT'}"
                 ToolTip.Placement="Bottom" >
@@ -484,7 +488,7 @@
         <!-- LB -->
         <Polyline Classes="mapLine" Points="1947,469 1370,469"  />
         <Ellipse Classes="mapDot" Canvas.Left="1942" Canvas.Top="464" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="LB" Classes.active="{Binding ButtonLB}" Canvas.Right="4070" Canvas.Top="394"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="LB" Classes.active="{Binding ButtonLB}" Canvas.Right="4070" Canvas.Top="394"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='LB'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='LB'}"
                 ToolTip.Placement="Bottom" >
@@ -495,28 +499,28 @@
         <Ellipse Classes="mapDot" Canvas.Left="1876" Canvas.Top="909" />
 
         <!-- Up -->
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Up" Classes.active="{Binding DPadUp}" Canvas.Right="4230" Canvas.Top="725"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Up" Classes.active="{Binding DPadUp}" Canvas.Right="4230" Canvas.Top="725"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Up'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Up'}"
                 ToolTip.Placement="Left" >
         </Button>
 
         <!-- Left -->
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Left" Classes.active="{Binding DPadLeft}" Canvas.Right="4390" Canvas.Top="885"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Left" Classes.active="{Binding DPadLeft}" Canvas.Right="4390" Canvas.Top="885"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Left'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Left'}"
                 ToolTip.Placement="Left" >
         </Button>
 
         <!-- Down -->
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Down" Classes.active="{Binding DPadDown}" Canvas.Right="4230" Canvas.Top="1045"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Down" Classes.active="{Binding DPadDown}" Canvas.Right="4230" Canvas.Top="1045"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Down'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Down'}"
                 ToolTip.Placement="Left" >
         </Button>
 
         <!-- Right -->
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Right" Classes.active="{Binding DPadRight}" Canvas.Right="4070" Canvas.Top="885"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Right" Classes.active="{Binding DPadRight}" Canvas.Right="4070" Canvas.Top="885"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Right'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Right'}"
                 ToolTip.Placement="Left" >
@@ -525,7 +529,7 @@
         <!-- SAX_L -->
         <Polyline Classes="mapLine" Points="1647,695 1621,669 1370,669"  />
         <Ellipse Classes="mapDot" Canvas.Left="1642" Canvas.Top="690" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="SAX_L" Classes.active="{Binding PaddleRemaps[4].IsPressed}" Canvas.Right="4070" Canvas.Top="594"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="SAX_L" Classes.active="{Binding PaddleRemaps[4].IsPressed}" Canvas.Right="4070" Canvas.Top="594"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='SAX_L'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='SAX_L'}"
                 ToolTip.Placement="Left" >
@@ -534,7 +538,7 @@
         <!-- SAX_R -->
         <Polyline Classes="mapLine" Points="3550,695 3576,669 3824,669"  />
         <Ellipse Classes="mapDot" Canvas.Left="3545" Canvas.Top="690" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="SAX_R" Classes.active="{Binding PaddleRemaps[5].IsPressed}" Canvas.Left="3864" Canvas.Top="594"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="SAX_R" Classes.active="{Binding PaddleRemaps[5].IsPressed}" Canvas.Left="3864" Canvas.Top="594"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='SAX_R'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='SAX_R'}"
                 ToolTip.Placement="Right" >
@@ -543,7 +547,7 @@
         <!-- RT -->
         <Polyline Classes="mapLine" Points="3241,375 3347,269 3824,269"  />
         <Ellipse Classes="mapDot" Canvas.Left="3236" Canvas.Top="370" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="RT" Classes.active="{Binding RightTriggerActive}" Canvas.Left="3864" Canvas.Top="194"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="RT" Classes.active="{Binding RightTriggerActive}" Canvas.Left="3864" Canvas.Top="194"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='RT'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='RT'}"
                 ToolTip.Placement="Bottom" >
@@ -552,7 +556,7 @@
         <!-- RB -->
         <Polyline Classes="mapLine" Points="3250,469 3824,469"  />
         <Ellipse Classes="mapDot" Canvas.Left="3245" Canvas.Top="464" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="RB" Classes.active="{Binding ButtonRB}" Canvas.Left="3864" Canvas.Top="394"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="RB" Classes.active="{Binding ButtonRB}" Canvas.Left="3864" Canvas.Top="394"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='RB'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='RB'}"
                 ToolTip.Placement="Bottom" >
@@ -563,28 +567,28 @@
         <Ellipse Classes="mapDot" Canvas.Left="3305" Canvas.Top="909" />
 
         <!-- Y -->
-        <Button Classes="circleLabelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Y" Classes.active="{Binding ButtonY}" Canvas.Left="4024" Canvas.Top="725"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Y" Classes.active="{Binding ButtonY}" Canvas.Left="4024" Canvas.Top="725"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Y'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Y'}"
                 ToolTip.Placement="Right" >
         </Button>
 
         <!-- B -->
-        <Button Classes="circleLabelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="B" Classes.active="{Binding ButtonB}" Canvas.Left="4184" Canvas.Top="885"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="B" Classes.active="{Binding ButtonB}" Canvas.Left="4184" Canvas.Top="885"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='B'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='B'}"
                 ToolTip.Placement="Right" >
         </Button>
 
         <!-- A -->
-        <Button Classes="circleLabelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="A" Classes.active="{Binding ButtonA}" Canvas.Left="4024" Canvas.Top="1045"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="A" Classes.active="{Binding ButtonA}" Canvas.Left="4024" Canvas.Top="1045"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='A'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='A'}"
                 ToolTip.Placement="Right" >
         </Button>
 
         <!-- X -->
-        <Button Classes="circleLabelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="X" Classes.active="{Binding ButtonX}" Canvas.Left="3864" Canvas.Top="885"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="X" Classes.active="{Binding ButtonX}" Canvas.Left="3864" Canvas.Top="885"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='X'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='X'}"
                 ToolTip.Placement="Right" >
@@ -593,7 +597,7 @@
         <!-- G1 -->
         <Polyline Classes="mapLine" Points="2148,1631 2148,1965" />
         <Ellipse Classes="mapDot" Canvas.Left="2143" Canvas.Top="1626" />
-        <Button Classes="circleLabelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="G1" Classes.active="{Binding GKeyRemaps[0].IsPressed}" Canvas.Left="2073" Canvas.Top="1985"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G1" Classes.active="{Binding GKeyRemaps[0].IsPressed}" Canvas.Left="2073" Canvas.Top="1985"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='G1'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='G1'}"
                 ToolTip.Placement="Bottom" >
@@ -602,7 +606,7 @@
         <!-- G2 -->
         <Polyline Classes="mapLine" Points="2378,1632 2376,1965" />
         <Ellipse Classes="mapDot" Canvas.Left="2373" Canvas.Top="1627" />
-        <Button Classes="circleLabelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="G2" Classes.active="{Binding GKeyRemaps[1].IsPressed}" Canvas.Left="2301" Canvas.Top="1985"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G2" Classes.active="{Binding GKeyRemaps[1].IsPressed}" Canvas.Left="2301" Canvas.Top="1985"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='G2'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='G2'}"
                 ToolTip.Placement="Bottom" >
@@ -611,7 +615,7 @@
         <!-- G3 -->
         <Polyline Classes="mapLine" Points="2603,1631 2600,1965" />
         <Ellipse Classes="mapDot" Canvas.Left="2598" Canvas.Top="1626" />
-        <Button Classes="circleLabelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="G3" Classes.active="{Binding GKeyRemaps[2].IsPressed}" Canvas.Left="2525" Canvas.Top="1985"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G3" Classes.active="{Binding GKeyRemaps[2].IsPressed}" Canvas.Left="2525" Canvas.Top="1985"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='G3'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='G3'}"
                 ToolTip.Placement="Bottom" >
@@ -620,7 +624,7 @@
         <!-- G4 -->
         <Polyline Classes="mapLine" Points="2823,1632 2824,1965" />
         <Ellipse Classes="mapDot" Canvas.Left="2818" Canvas.Top="1627" />
-        <Button Classes="circleLabelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="G4" Classes.active="{Binding GKeyRemaps[3].IsPressed}" Canvas.Left="2749" Canvas.Top="1985"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G4" Classes.active="{Binding GKeyRemaps[3].IsPressed}" Canvas.Left="2749" Canvas.Top="1985"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='G4'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='G4'}"
                 ToolTip.Placement="Bottom" >
@@ -629,7 +633,7 @@
         <!-- G5 -->
         <Polyline Classes="mapLine" Points="3050,1631 3049,1965" />
         <Ellipse Classes="mapDot" Canvas.Left="3045" Canvas.Top="1626" />
-        <Button Classes="circleLabelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="G5" Classes.active="{Binding GKeyRemaps[4].IsPressed}" Canvas.Left="2974" Canvas.Top="1985"
+        <Button Classes="circleLabelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="G5" Classes.active="{Binding GKeyRemaps[4].IsPressed}" Canvas.Left="2974" Canvas.Top="1985"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='G5'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='G5'}"
                 ToolTip.Placement="Bottom" >
@@ -638,7 +642,7 @@
         <!-- View -->
         <Polyline Classes="mapLine" Points="2145,723 2300,723" />
         <Ellipse Classes="mapDot" Canvas.Left="2140" Canvas.Top="718" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Back" Classes.active="{Binding ButtonBack}" Canvas.Left="2329" Canvas.Top="648" HorizontalAlignment="Center"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Back" Classes.active="{Binding ButtonBack}" Canvas.Left="2329" Canvas.Top="648" HorizontalAlignment="Center"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Back'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Back'}"
                 ToolTip.Placement="Bottom" >
@@ -647,7 +651,7 @@
         <!-- Menu -->
         <Polyline Classes="mapLine" Points="3058,723 2908,723" />
         <Ellipse Classes="mapDot" Canvas.Left="3053" Canvas.Top="718" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Start" Classes.active="{Binding ButtonStart}" Canvas.Left="2729" Canvas.Top="648" HorizontalAlignment="Center"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Start" Classes.active="{Binding ButtonStart}" Canvas.Left="2729" Canvas.Top="648" HorizontalAlignment="Center"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Start'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Start'}"
                 ToolTip.Placement="Bottom" >
@@ -656,7 +660,7 @@
         <!-- LeftThumb -->
         <Polyline Classes="mapLine" Points="2205,1267 1500,1267 1477,1290 1370,1290"  />
         <Ellipse Classes="mapDot" Canvas.Left="2200" Canvas.Top="1262" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="LeftThumb" Classes.active="{Binding ButtonL3}" Canvas.Right="4070" Canvas.Top="1215"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="LeftThumb" Classes.active="{Binding ButtonL3}" Canvas.Right="4070" Canvas.Top="1215"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='LeftThumb'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='LeftThumb'}"
                 ToolTip.Placement="Left" >
@@ -665,7 +669,7 @@
         <!-- RightThumb -->
         <Polyline Classes="mapLine" Points="2984,1267 3694,1267 3717,1290 3824,1290"  />
         <Ellipse Classes="mapDot" Canvas.Left="2979" Canvas.Top="1262" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="RightThumb" Classes.active="{Binding ButtonR3}" Canvas.Left="3864" Canvas.Top="1215"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="RightThumb" Classes.active="{Binding ButtonR3}" Canvas.Left="3864" Canvas.Top="1215"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='RightThumb'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='RightThumb'}"
                 ToolTip.Placement="Right" >
@@ -674,7 +678,7 @@
         <!-- Guide -->
         <Polyline Classes="mapLine" Points="2604,1266 2604,818" />
         <Ellipse Classes="mapDot" Canvas.Left="2591" Canvas.Top="1261" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Guide" Classes.active="{Binding ButtonGuide}" Canvas.Left="2529" Canvas.Top="648" HorizontalAlignment="Center"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Guide" Classes.active="{Binding ButtonGuide}" Canvas.Left="2529" Canvas.Top="648" HorizontalAlignment="Center"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Guide'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Guide'}"
                 ToolTip.Placement="Bottom" >
@@ -683,7 +687,7 @@
         <!-- Paddle_L4 -->
         <Polyline Classes="mapLine" Points="1853,1460 1500,1460 1475,1485 1370,1485"  />
         <Ellipse Classes="mapDot" Canvas.Left="1848" Canvas.Top="1455" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Paddle_L4" Classes.active="{Binding PaddleRemaps[2].IsPressed}" Canvas.Right="4070" Canvas.Top="1410"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_L4" Classes.active="{Binding PaddleRemaps[2].IsPressed}" Canvas.Right="4070" Canvas.Top="1410"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Paddle_L4'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Paddle_L4'}"
                 ToolTip.Placement="Left" >
@@ -692,7 +696,7 @@
         <!-- Paddle_R4 -->
         <Polyline Classes="mapLine" Points="3339,1457 3694,1457 3722,1485 3824,1485"  />
         <Ellipse Classes="mapDot" Canvas.Left="3334" Canvas.Top="1452" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Paddle_R4" Classes.active="{Binding PaddleRemaps[0].IsPressed}" Canvas.Left="3864" Canvas.Top="1410"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_R4" Classes.active="{Binding PaddleRemaps[0].IsPressed}" Canvas.Left="3864" Canvas.Top="1410"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Paddle_R4'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Paddle_R4'}"
                 ToolTip.Placement="Right" >
@@ -701,7 +705,7 @@
         <!-- Paddle_L5 -->
         <Polyline Classes="mapLine" Points="1785,1753 1370,1753"  />
         <Ellipse Classes="mapDot" Canvas.Left="1780" Canvas.Top="1748" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Paddle_L5" Classes.active="{Binding PaddleRemaps[3].IsPressed}" Canvas.Right="4070" Canvas.Top="1678"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_L5" Classes.active="{Binding PaddleRemaps[3].IsPressed}" Canvas.Right="4070" Canvas.Top="1678"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Paddle_L5'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Paddle_L5'}"
                 ToolTip.Placement="Left" >
@@ -710,7 +714,7 @@
         <!-- Paddle_R5 -->
         <Polyline Classes="mapLine" Points="3420,1755 3824,1755"  />
         <Ellipse Classes="mapDot" Canvas.Left="3415" Canvas.Top="1750" />
-        <Button Classes="labelBtn" Command="{Binding SelectMappingCommand}" CommandParameter="Paddle_R5" Classes.active="{Binding PaddleRemaps[1].IsPressed}" Canvas.Left="3864" Canvas.Top="1678"
+        <Button Classes="labelBtn" Command="{Binding BeginRemapCommand}" CommandParameter="Paddle_R5" Classes.active="{Binding PaddleRemaps[1].IsPressed}" Canvas.Left="3864" Canvas.Top="1678"
                 Content="{Binding RemapVersion, Converter={StaticResource RemapContentConverter}, ConverterParameter='Paddle_R5'}"
                 ToolTip.Tip="{Binding RemapVersion, Converter={StaticResource RemapTooltipConverter}, ConverterParameter='Paddle_R5'}"
                 ToolTip.Placement="Right" >

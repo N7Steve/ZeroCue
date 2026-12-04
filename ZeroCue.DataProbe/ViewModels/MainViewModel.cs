@@ -59,8 +59,6 @@ namespace ZeroCue.DataProbe.ViewModels
 
         public ICommand SelectRemapInputTabCommand { get; }
         public ICommand BeginRemapCommand { get; }
-        public ICommand SelectMappingCommand { get; }
-        public MappingInspectorViewModel Inspector { get; }
         public ICommand CancelRemapCommand { get; }
         public ICommand RestoreRemapCommand { get; }
         public ICommand UnmapRemapCommand { get; }
@@ -91,8 +89,6 @@ namespace ZeroCue.DataProbe.ViewModels
         public ICommand ClearShiftModifierCommand { get; }
         public ICommand SetSectionCommand { get; }
         public ICommand RefreshAdvancedMappingsCommand { get; }
-        public ICommand SetTriggerCurveCommand { get; }
-        public ICommand SetStickCurveCommand { get; }
         public ICommand SetStandardModeCommand { get; }
         public ICommand SetShiftModeCommand { get; }
 
@@ -1344,142 +1340,21 @@ namespace ZeroCue.DataProbe.ViewModels
         public double LeftStickOpacity => (Math.Abs(_service.LeftStickX) > 4000 || Math.Abs(_service.LeftStickY) > 4000) ? 0.8 : 0.0;
         public double RightStickOpacity => (Math.Abs(_service.RightStickX) > 4000 || Math.Abs(_service.RightStickY) > 4000) ? 0.8 : 0.0;
 
-        private const double StickGraphCenter = 120.0;
-        private const double StickGraphRadius = 88.0;
-        private const double StickInputDotRadius = 5.0;
-        private const double StickOutputDotRadius = 4.0;
-        private const double StickCurveGraphWidth = 220.0;
-        private const double StickCurveGraphHeight = 96.0;
-        private const double StickCurveMarkerRadius = 4.0;
+        /// <summary>Response curves of the sticks, one per side.</summary>
+        public CurvePageViewModel Sticks { get; }
 
-        public ObservableCollection<string> StickCurveOptions { get; } = new ObservableCollection<string>
+        /// <summary>Response curves of the triggers, one per side.</summary>
+        public CurvePageViewModel Triggers { get; }
+
+        /// <summary>Stick magnitude (0..1) as the curve sees it, after the deadzones.</summary>
+        private double StickCurveInput(double magnitude)
         {
-            "Lineal", "Precisa", "Dinamica", "Agresiva", "Custom"
-        };
-
-        public string SelectedStickCurve
-        {
-            get => _service.StickCurve;
-            set
-            {
-                if (!string.IsNullOrWhiteSpace(value) && _service.StickCurve != value)
-                {
-                    _service.StickCurve = value;
-                    NotifyStickSettingsChanged();
-                    _service.SaveProfile(SelectedProfile);
-                }
-            }
-        }
-
-        public bool IsStickCurveLineal => SelectedStickCurve == "Lineal";
-        public bool IsStickCurvePrecisa => SelectedStickCurve == "Precisa";
-        public bool IsStickCurveDinamica => SelectedStickCurve == "Dinamica";
-        public bool IsStickCurveAgresiva => SelectedStickCurve == "Agresiva";
-        public bool IsStickCurveCustom => SelectedStickCurve == "Custom";
-
-        public string StickCurveDescription => SelectedStickCurve switch
-        {
-            "Precisa" => LocalizationService.Get("StickCurvePreciseDescription"),
-            "Dinamica" => LocalizationService.Get("StickCurveDynamicDescription"),
-            "Agresiva" => LocalizationService.Get("StickCurveAggressiveDescription"),
-            "Custom" => LocalizationService.Get("StickCurveCustomDescription"),
-            _ => LocalizationService.Get("StickCurveLinearDescription")
-        };
-
-        public double[] StickCustomCurveX
-        {
-            get => _service.StickCustomCurveX;
-            set
-            {
-                if (_service.StickCustomCurveX != value)
-                {
-                    _service.StickCustomCurveX = value;
-                    OnPropertyChanged();
-                    OnPropertyChanged(nameof(StickCurvePoints));
-                    NotifyStickSettingsChanged();
-                }
-            }
-        }
-
-        public double[] StickCustomCurveY
-        {
-            get => _service.StickCustomCurveY;
-            set
-            {
-                if (_service.StickCustomCurveY != value)
-                {
-                    _service.StickCustomCurveY = value;
-                    OnPropertyChanged();
-                    OnPropertyChanged(nameof(StickCurvePoints));
-                    NotifyStickSettingsChanged();
-                }
-            }
-        }
-
-        public void UpdateStickCustomCurvePoint(int index, double x, double y)
-        {
-            if (index >= 0 && index < 5)
-            {
-                _service.StickCustomCurveX[index] = System.Math.Clamp(x, 0.0, 1.0);
-                _service.StickCustomCurveY[index] = System.Math.Clamp(y, 0.0, 1.0);
-
-                if (index > 0 && _service.StickCustomCurveX[index] < _service.StickCustomCurveX[index - 1])
-                    _service.StickCustomCurveX[index] = _service.StickCustomCurveX[index - 1];
-                if (index < 4 && _service.StickCustomCurveX[index] > _service.StickCustomCurveX[index + 1])
-                    _service.StickCustomCurveX[index] = _service.StickCustomCurveX[index + 1];
-
-                OnPropertyChanged(nameof(StickCustomCurveX));
-                OnPropertyChanged(nameof(StickCustomCurveY));
-                OnPropertyChanged(nameof(StickCurvePoints));
-                NotifyStickSettingsChanged();
-            }
-        }
-
-        public System.Collections.Generic.IEnumerable<Avalonia.Point> StickCurvePoints
-        {
-            get
-            {
-                var points = new System.Collections.Generic.List<Avalonia.Point>();
-                for (int i = 0; i < 49; i++)
-                {
-                    double px = i * (StickCurveGraphWidth / 48.0);
-                    double x = px / StickCurveGraphWidth;
-                    double y = _service.ApplyStickCurveNormalized(x);
-                    double py = StickCurveGraphHeight - (y * StickCurveGraphHeight);
-                    points.Add(new Avalonia.Point(px, py));
-                }
-                return points;
-            }
-        }
-
-        private double StickCurveGraphInput(short x, short y)
-        {
-            double magnitude = StickMagnitudePercent(x, y) / 100.0;
             double min = Math.Clamp(StickDeadzoneMinPercent / 100.0, 0.0, 0.95);
             double max = Math.Clamp(StickDeadzoneMaxPercent / 100.0, min + 0.01, 1.0);
             if (magnitude <= min) return 0.0;
             if (magnitude >= max) return 1.0;
             return Math.Clamp((magnitude - min) / (max - min), 0.0, 1.0);
         }
-
-        private double StickCurveMarkerLeft(short x, short y)
-        {
-            return (StickCurveGraphInput(x, y) * StickCurveGraphWidth) - StickCurveMarkerRadius;
-        }
-
-        private double StickCurveMarkerTop(short x, short y)
-        {
-            double curveInput = StickCurveGraphInput(x, y);
-            double curveOutput = _service.ApplyStickCurveNormalized(curveInput);
-            return StickCurveGraphHeight - (curveOutput * StickCurveGraphHeight) - StickCurveMarkerRadius;
-        }
-
-        public double LeftStickCurveInputPercent => StickCurveGraphInput(LeftStickX, LeftStickY) * 100.0;
-        public double RightStickCurveInputPercent => StickCurveGraphInput(RightStickX, RightStickY) * 100.0;
-        public double LeftStickCurveMarkerX => StickCurveMarkerLeft(LeftStickX, LeftStickY);
-        public double LeftStickCurveMarkerY => StickCurveMarkerTop(LeftStickX, LeftStickY);
-        public double RightStickCurveMarkerX => StickCurveMarkerLeft(RightStickX, RightStickY);
-        public double RightStickCurveMarkerY => StickCurveMarkerTop(RightStickX, RightStickY);
 
         public double StickDeadzoneMinPercent
         {
@@ -1511,253 +1386,12 @@ namespace ZeroCue.DataProbe.ViewModels
             }
         }
 
-        private static double NormalizeStickAxis(short value) => Math.Clamp(value / 32767.0, -1.0, 1.0);
-
-        private static double StickMagnitudePercent(short x, short y)
-        {
-            double nx = NormalizeStickAxis(x);
-            double ny = NormalizeStickAxis(y);
-            return Math.Clamp(Math.Sqrt((nx * nx) + (ny * ny)), 0.0, 1.0) * 100.0;
-        }
-
-        private static (double X, double Y) NormalizeStickVectorForGraph(short x, short y)
-        {
-            double nx = NormalizeStickAxis(x);
-            double ny = NormalizeStickAxis(y);
-            double magnitude = Math.Sqrt((nx * nx) + (ny * ny));
-            if (magnitude > 1.0)
-            {
-                nx /= magnitude;
-                ny /= magnitude;
-            }
-
-            return (nx, ny);
-        }
-
-        private static double StickDotLeft(short x, short y, double dotRadius)
-        {
-            var normalized = NormalizeStickVectorForGraph(x, y);
-            return StickGraphCenter + (normalized.X * StickGraphRadius) - dotRadius;
-        }
-
-        private static double StickDotTop(short x, short y, double dotRadius)
-        {
-            var normalized = NormalizeStickVectorForGraph(x, y);
-            return StickGraphCenter - (normalized.Y * StickGraphRadius) - dotRadius;
-        }
-
-        public short LeftStickOutputX => _service.ApplyStickOutput(LeftStickX, LeftStickY).X;
-        public short LeftStickOutputY => _service.ApplyStickOutput(LeftStickX, LeftStickY).Y;
-        public short RightStickOutputX => _service.ApplyStickOutput(RightStickX, RightStickY).X;
-        public short RightStickOutputY => _service.ApplyStickOutput(RightStickX, RightStickY).Y;
-
-        public double LeftStickInputMagnitudePercent => StickMagnitudePercent(LeftStickX, LeftStickY);
-        public double RightStickInputMagnitudePercent => StickMagnitudePercent(RightStickX, RightStickY);
-        public double LeftStickOutputMagnitudePercent => StickMagnitudePercent(LeftStickOutputX, LeftStickOutputY);
-        public double RightStickOutputMagnitudePercent => StickMagnitudePercent(RightStickOutputX, RightStickOutputY);
-        public string LeftStickOutputText => string.Format(LocalizationService.Get("OutputSuffixFormat"), LeftStickOutputMagnitudePercent);
-        public string RightStickOutputText => string.Format(LocalizationService.Get("OutputSuffixFormat"), RightStickOutputMagnitudePercent);
-
-        public double LeftStickInputDotX => StickDotLeft(LeftStickX, LeftStickY, StickInputDotRadius);
-        public double LeftStickInputDotY => StickDotTop(LeftStickX, LeftStickY, StickInputDotRadius);
-        public double RightStickInputDotX => StickDotLeft(RightStickX, RightStickY, StickInputDotRadius);
-        public double RightStickInputDotY => StickDotTop(RightStickX, RightStickY, StickInputDotRadius);
-        public double LeftStickOutputDotX => StickDotLeft(LeftStickOutputX, LeftStickOutputY, StickOutputDotRadius);
-        public double LeftStickOutputDotY => StickDotTop(LeftStickOutputX, LeftStickOutputY, StickOutputDotRadius);
-        public double RightStickOutputDotX => StickDotLeft(RightStickOutputX, RightStickOutputY, StickOutputDotRadius);
-        public double RightStickOutputDotY => StickDotTop(RightStickOutputX, RightStickOutputY, StickOutputDotRadius);
-
-        public double StickMinDeadzoneRingSize => StickGraphRadius * 2.0 * Math.Clamp(StickDeadzoneMinPercent / 100.0, 0.0, 1.0);
-        public double StickMinDeadzoneRingOffset => StickGraphCenter - (StickMinDeadzoneRingSize / 2.0);
-        public double StickMaxDeadzoneRingSize => StickGraphRadius * 2.0 * Math.Clamp(StickDeadzoneMaxPercent / 100.0, 0.0, 1.0);
-        public double StickMaxDeadzoneRingOffset => StickGraphCenter - (StickMaxDeadzoneRingSize / 2.0);
-
-        // Triggers (0-1023, 10-bit)
-        public ObservableCollection<string> TriggerCurveOptions { get; } = new ObservableCollection<string>
-        {
-            "Lineal", "Exponencial", "Dinamica", "Agresiva"
-        };
-
-        public string SelectedTriggerCurve
-        {
-            get => _service.TriggerCurve;
-            set
-            {
-                if (!string.IsNullOrWhiteSpace(value) && _service.TriggerCurve != value)
-                {
-                    _service.TriggerCurve = value;
-                    NotifyTriggerCurveChanged();
-                    _service.SaveProfile(SelectedProfile);
-                }
-            }
-        }
-
-        public bool IsTriggerCurveLineal => SelectedTriggerCurve == "Lineal";
-        public bool IsTriggerCurveExponencial => SelectedTriggerCurve == "Exponencial";
-        public bool IsTriggerCurveDinamica => SelectedTriggerCurve == "Dinamica";
-        public bool IsTriggerCurveAgresiva => SelectedTriggerCurve == "Agresiva";
-        public bool IsTriggerCurveCustom => SelectedTriggerCurve == "Custom";
-        public string SelectedTriggerCurveDisplayName => GetCurveDisplayName(SelectedTriggerCurve);
-
-        public double[] CustomCurveX
-        {
-            get => _service.CustomCurveX;
-            set
-            {
-                if (_service.CustomCurveX != value)
-                {
-                    _service.CustomCurveX = value;
-                    OnPropertyChanged();
-                    OnPropertyChanged(nameof(CustomCurvePoints));
-                    NotifyTriggerCurveChanged();
-                }
-            }
-        }
-
-        public double[] CustomCurveY
-        {
-            get => _service.CustomCurveY;
-            set
-            {
-                if (_service.CustomCurveY != value)
-                {
-                    _service.CustomCurveY = value;
-                    OnPropertyChanged();
-                    OnPropertyChanged(nameof(CustomCurvePoints));
-                    NotifyTriggerCurveChanged();
-                }
-            }
-        }
-
-        public double EvaluateTriggerCurve(string curve, double x) => _service.EvaluateTriggerCurve(curve, x);
-        public double EvaluateStickCurve(string curve, double x) => _service.EvaluateStickCurve(curve, x);
-
-        /// <summary>Stores the custom curves when a drag ends, instead of on every pointer move.</summary>
-        public void CommitCurveEdit() => _service.SaveProfile(SelectedProfile);
-
-        public void UpdateCustomCurvePoint(int index, double x, double y)
-        {
-            if (index >= 0 && index < 5)
-            {
-                _service.CustomCurveX[index] = System.Math.Clamp(x, 0.0, 1.0);
-                _service.CustomCurveY[index] = System.Math.Clamp(y, 0.0, 1.0);
-
-                // Force X monotonicity
-                if (index > 0 && _service.CustomCurveX[index] < _service.CustomCurveX[index - 1])
-                    _service.CustomCurveX[index] = _service.CustomCurveX[index - 1];
-                if (index < 4 && _service.CustomCurveX[index] > _service.CustomCurveX[index + 1])
-                    _service.CustomCurveX[index] = _service.CustomCurveX[index + 1];
-
-                OnPropertyChanged(nameof(CustomCurveX));
-                OnPropertyChanged(nameof(CustomCurveY));
-                NotifyTriggerCurveChanged();
-            }
-        }
-
-        public System.Collections.Generic.IEnumerable<Avalonia.Point> CustomCurvePoints
-        {
-            get
-            {
-                var points = new System.Collections.Generic.List<Avalonia.Point>();
-                for (int i = 0; i < 49; i++)
-                {
-                    double px = i * 5;
-                    double x = px / 240.0;
-
-                    double ty = _service.EvaluateCustomCurve(x);
-
-                    double py = 120.0 - (ty * 120.0);
-                    points.Add(new Avalonia.Point(px, py));
-                }
-                return points;
-            }
-        }
-
-        public string TriggerCurveDescription => SelectedTriggerCurve switch
-        {
-            "Exponencial" => LocalizationService.Get("TriggerCurveExponentialDescription"),
-            "Dinamica" => LocalizationService.Get("TriggerCurveDynamicDescription"),
-            "Agresiva" => LocalizationService.Get("TriggerCurveAggressiveDescription"),
-            "Custom" => LocalizationService.Get("TriggerCurveCustomDescription"),
-            _ => LocalizationService.Get("TriggerCurveLinearDescription")
-        };
-
-        private static string GetCurveDisplayName(string curveName) => curveName switch
-        {
-            "Lineal" => LocalizationService.Get("LinearCurve"),
-            "Exponencial" => LocalizationService.Get("ExponentialCurve"),
-            "Dinamica" => LocalizationService.Get("DynamicCurve"),
-            "Agresiva" => LocalizationService.Get("AggressiveCurve"),
-            "Precisa" => LocalizationService.Get("PreciseCurve"),
-            "Custom" => LocalizationService.Get("CustomCurve"),
-            _ => curveName
-        };
-
         public ushort LeftTrigger => _service.LeftTrigger;
         public ushort RightTrigger => _service.RightTrigger;
         public bool LeftTriggerActive => LeftTrigger > 30;
         public bool RightTriggerActive => RightTrigger > 30;
         public double LeftTriggerFill => (LeftTrigger / 1023.0);
         public double RightTriggerFill => (RightTrigger / 1023.0);
-        public double LeftTriggerPercent => (LeftTrigger / 1023.0) * 100.0;
-        public double RightTriggerPercent => (RightTrigger / 1023.0) * 100.0;
-        public ushort LeftTriggerOutput => _service.GetTriggerOutputRaw(LeftTrigger);
-        public ushort RightTriggerOutput => _service.GetTriggerOutputRaw(RightTrigger);
-        public byte LeftTriggerOutputByte => _service.GetTriggerOutputByte(LeftTrigger);
-        public byte RightTriggerOutputByte => _service.GetTriggerOutputByte(RightTrigger);
-        public double LeftTriggerOutputPercent => _service.GetTriggerOutputPercent(LeftTrigger);
-        public double RightTriggerOutputPercent => _service.GetTriggerOutputPercent(RightTrigger);
-        public double TriggerDeltaPercent => ((LeftTriggerOutputPercent - LeftTriggerPercent) + (RightTriggerOutputPercent - RightTriggerPercent)) / 2.0;
-        public string TriggerDeltaText => string.Format(LocalizationService.Get("DeltaFormat"), TriggerDeltaPercent);
-        public string LeftTriggerInputText => string.Format(LocalizationService.Get("InputFormat"), LeftTriggerPercent);
-        public string RightTriggerInputText => string.Format(LocalizationService.Get("InputFormat"), RightTriggerPercent);
-        public double LeftTriggerMarkerX => (Math.Clamp(LeftTriggerPercent / 100.0, 0.0, 1.0) * 240.0) - 5.0;
-        public double LeftTriggerMarkerY => 120.0 - (Math.Clamp(LeftTriggerOutputPercent / 100.0, 0.0, 1.0) * 120.0) - 5.0;
-        public double RightTriggerMarkerX => (Math.Clamp(RightTriggerPercent / 100.0, 0.0, 1.0) * 240.0) - 5.0;
-        public double RightTriggerMarkerY => 120.0 - (Math.Clamp(RightTriggerOutputPercent / 100.0, 0.0, 1.0) * 120.0) - 5.0;
-
-        private double _smoothedLeftTriggerPercent;
-        public double SmoothedLeftTriggerPercent { get => _smoothedLeftTriggerPercent; set => SetProperty(ref _smoothedLeftTriggerPercent, value); }
-        private double _smoothedRightTriggerPercent;
-        public double SmoothedRightTriggerPercent { get => _smoothedRightTriggerPercent; set => SetProperty(ref _smoothedRightTriggerPercent, value); }
-        private double _smoothedLeftTriggerOutputPercent;
-        public double SmoothedLeftTriggerOutputPercent { get => _smoothedLeftTriggerOutputPercent; set => SetProperty(ref _smoothedLeftTriggerOutputPercent, value); }
-        private double _smoothedRightTriggerOutputPercent;
-        public double SmoothedRightTriggerOutputPercent { get => _smoothedRightTriggerOutputPercent; set => SetProperty(ref _smoothedRightTriggerOutputPercent, value); }
-        private double _smoothedLeftTriggerMarkerX;
-        public double SmoothedLeftTriggerMarkerX { get => _smoothedLeftTriggerMarkerX; set => SetProperty(ref _smoothedLeftTriggerMarkerX, value); }
-        private double _smoothedLeftTriggerMarkerY;
-        public double SmoothedLeftTriggerMarkerY { get => _smoothedLeftTriggerMarkerY; set => SetProperty(ref _smoothedLeftTriggerMarkerY, value); }
-        private double _smoothedRightTriggerMarkerX;
-        public double SmoothedRightTriggerMarkerX { get => _smoothedRightTriggerMarkerX; set => SetProperty(ref _smoothedRightTriggerMarkerX, value); }
-        private double _smoothedRightTriggerMarkerY;
-        public double SmoothedRightTriggerMarkerY { get => _smoothedRightTriggerMarkerY; set => SetProperty(ref _smoothedRightTriggerMarkerY, value); }
-
-        private double GetTriggerCurveOutputPercent(double inputPercent)
-        {
-            double normalizedInput = Math.Clamp(inputPercent / 100.0, 0.0, 1.0);
-            return _service.ApplyTriggerCurveNormalized(normalizedInput) * 100.0;
-        }
-
-        private void RefreshSmoothedTriggerCurveOutputs()
-        {
-            SmoothedLeftTriggerOutputPercent = GetTriggerCurveOutputPercent(SmoothedLeftTriggerPercent);
-            SmoothedRightTriggerOutputPercent = GetTriggerCurveOutputPercent(SmoothedRightTriggerPercent);
-
-            SmoothedLeftTriggerMarkerX = (Math.Clamp(SmoothedLeftTriggerPercent / 100.0, 0.0, 1.0) * 240.0) - 5.0;
-            SmoothedLeftTriggerMarkerY = 120.0 - (Math.Clamp(SmoothedLeftTriggerOutputPercent / 100.0, 0.0, 1.0) * 120.0) - 5.0;
-            SmoothedRightTriggerMarkerX = (Math.Clamp(SmoothedRightTriggerPercent / 100.0, 0.0, 1.0) * 240.0) - 5.0;
-            SmoothedRightTriggerMarkerY = 120.0 - (Math.Clamp(SmoothedRightTriggerOutputPercent / 100.0, 0.0, 1.0) * 120.0) - 5.0;
-        }
-
-        private void UpdateSmoothedTriggerValues()
-        {
-            double alpha = 0.35;
-            SmoothedLeftTriggerPercent += alpha * (LeftTriggerPercent - SmoothedLeftTriggerPercent);
-            SmoothedRightTriggerPercent += alpha * (RightTriggerPercent - SmoothedRightTriggerPercent);
-            RefreshSmoothedTriggerCurveOutputs();
-        }
-
         public MainViewModel()
         {
             _service = ScufDeviceService.Instance;
@@ -1784,8 +1418,6 @@ namespace ZeroCue.DataProbe.ViewModels
 
             SelectRemapInputTabCommand = new RelayCommand<string>(SelectRemapInputTab);
             BeginRemapCommand = new RelayCommand<string>(BeginRemap);
-            Inspector = new MappingInspectorViewModel(this);
-            SelectMappingCommand = new RelayCommand<string>(SelectMapping);
             CancelRemapCommand = new RelayCommand(CancelRemap);
             RestoreRemapCommand = new RelayCommand(RestoreRemap);
             UnmapRemapCommand = new RelayCommand(UnmapRemap);
@@ -1832,8 +1464,8 @@ namespace ZeroCue.DataProbe.ViewModels
             ClearManagedLinkedAppsCommand = new RelayCommand(ClearManagedLinkedApps);
             SetSectionCommand = new RelayCommand<string>(s => { if (s != null) SelectedSection = s; });
             RefreshAdvancedMappingsCommand = new RelayCommand(RefreshAdvancedMappings);
-            SetTriggerCurveCommand = new RelayCommand<string>(s => { if (!string.IsNullOrWhiteSpace(s)) SelectedTriggerCurve = s; });
-            SetStickCurveCommand = new RelayCommand<string>(s => { if (!string.IsNullOrWhiteSpace(s)) SelectedStickCurve = s; });
+            Triggers = CurvePageViewModel.ForTriggers(_service, () => _service.SaveProfile(SelectedProfile));
+            Sticks = CurvePageViewModel.ForSticks(_service, () => _service.SaveProfile(SelectedProfile), StickCurveInput);
             SetStandardModeCommand = new RelayCommand(() => IsShiftMode = false);
             SetShiftModeCommand = new RelayCommand(() => IsShiftMode = true);
             OpenShiftModifierPickerCommand = new RelayCommand(() =>
@@ -1919,8 +1551,8 @@ namespace ZeroCue.DataProbe.ViewModels
 
         private void NotifyLocalizedTextChanged()
         {
-            NotifyTriggerCurveChanged();
-            NotifyStickSettingsChanged();
+            Triggers.RefreshLocalizedText();
+            Sticks.RefreshLocalizedText();
             NotifyRemapGestureStateChanged();
             NotifySelectedShiftModifierChanged();
             RefreshAdvancedMappings();
@@ -2203,7 +1835,6 @@ namespace ZeroCue.DataProbe.ViewModels
             }
             OnPropertyChanged(nameof(SelectedShiftModifier));
             NotifySelectedShiftModifierChanged();
-            NotifyTriggerCurveChanged();
             NotifyStickSettingsChanged();
             RefreshSavedMacros();
         }
@@ -3202,10 +2833,6 @@ namespace ZeroCue.DataProbe.ViewModels
                 OnPropertyChanged(nameof(IsStatusConnected));
                 OnPropertyChanged(nameof(IsStatusError));
             }
-            else if (e.PropertyName == nameof(ScufDeviceService.TriggerCurve))
-            {
-                NotifyTriggerCurveChanged();
-            }
             else if (e.PropertyName == nameof(ScufDeviceService.CloseBehavior))
             {
                 _selectedCloseBehaviorIndex = _service.CloseBehavior == ApplicationCloseBehavior.MinimizeToTray ? 0 : 1;
@@ -3215,98 +2842,30 @@ namespace ZeroCue.DataProbe.ViewModels
             {
                 OnPropertyChanged(nameof(AskBeforeClosing));
             }
-            else if (e.PropertyName == nameof(ScufDeviceService.StickCurve) ||
-                     e.PropertyName == nameof(ScufDeviceService.StickDeadzoneMinPercent) ||
-                     e.PropertyName == nameof(ScufDeviceService.StickDeadzoneMaxPercent) ||
-                     e.PropertyName == nameof(ScufDeviceService.StickCustomCurveX) ||
-                     e.PropertyName == nameof(ScufDeviceService.StickCustomCurveY))
+            else if (e.PropertyName == nameof(ScufDeviceService.StickDeadzoneMinPercent) ||
+                     e.PropertyName == nameof(ScufDeviceService.StickDeadzoneMaxPercent))
             {
                 NotifyStickSettingsChanged();
             }
         }
 
-        private void NotifyTriggerCurveChanged()
-        {
-            OnPropertyChanged(nameof(SelectedTriggerCurve));
-            OnPropertyChanged(nameof(SelectedTriggerCurveDisplayName));
-            OnPropertyChanged(nameof(IsTriggerCurveLineal));
-            OnPropertyChanged(nameof(IsTriggerCurveExponencial));
-            OnPropertyChanged(nameof(IsTriggerCurveDinamica));
-            OnPropertyChanged(nameof(IsTriggerCurveAgresiva));
-            OnPropertyChanged(nameof(IsTriggerCurveCustom));
-            OnPropertyChanged(nameof(CustomCurvePoints));
-            OnPropertyChanged(nameof(TriggerCurveDescription));
-            NotifyTriggerOutputChanged();
-            RefreshSmoothedTriggerCurveOutputs();
-        }
-
         private void NotifyStickSettingsChanged()
         {
-            OnPropertyChanged(nameof(SelectedStickCurve));
-            OnPropertyChanged(nameof(IsStickCurveLineal));
-            OnPropertyChanged(nameof(IsStickCurvePrecisa));
-            OnPropertyChanged(nameof(IsStickCurveDinamica));
-            OnPropertyChanged(nameof(IsStickCurveAgresiva));
-            OnPropertyChanged(nameof(IsStickCurveCustom));
-            OnPropertyChanged(nameof(StickCurveDescription));
-            OnPropertyChanged(nameof(StickCustomCurveX));
-            OnPropertyChanged(nameof(StickCustomCurveY));
-            OnPropertyChanged(nameof(StickCurvePoints));
             OnPropertyChanged(nameof(StickDeadzoneMinPercent));
             OnPropertyChanged(nameof(StickDeadzoneMaxPercent));
-            OnPropertyChanged(nameof(StickMinDeadzoneRingSize));
-            OnPropertyChanged(nameof(StickMinDeadzoneRingOffset));
-            OnPropertyChanged(nameof(StickMaxDeadzoneRingSize));
-            OnPropertyChanged(nameof(StickMaxDeadzoneRingOffset));
-            NotifyStickOutputChanged();
+            UpdateAnalogPages();
         }
 
-        private void NotifyStickOutputChanged()
+        private void UpdateAnalogPages()
         {
-            OnPropertyChanged(nameof(LeftStickOutputX));
-            OnPropertyChanged(nameof(LeftStickOutputY));
-            OnPropertyChanged(nameof(RightStickOutputX));
-            OnPropertyChanged(nameof(RightStickOutputY));
-            OnPropertyChanged(nameof(LeftStickInputMagnitudePercent));
-            OnPropertyChanged(nameof(RightStickInputMagnitudePercent));
-            OnPropertyChanged(nameof(LeftStickOutputMagnitudePercent));
-            OnPropertyChanged(nameof(RightStickOutputMagnitudePercent));
-            OnPropertyChanged(nameof(LeftStickOutputText));
-            OnPropertyChanged(nameof(RightStickOutputText));
-            OnPropertyChanged(nameof(LeftStickInputDotX));
-            OnPropertyChanged(nameof(LeftStickInputDotY));
-            OnPropertyChanged(nameof(RightStickInputDotX));
-            OnPropertyChanged(nameof(RightStickInputDotY));
-            OnPropertyChanged(nameof(LeftStickOutputDotX));
-            OnPropertyChanged(nameof(LeftStickOutputDotY));
-            OnPropertyChanged(nameof(RightStickOutputDotX));
-            OnPropertyChanged(nameof(RightStickOutputDotY));
-            OnPropertyChanged(nameof(LeftStickCurveInputPercent));
-            OnPropertyChanged(nameof(RightStickCurveInputPercent));
-            OnPropertyChanged(nameof(LeftStickCurveMarkerX));
-            OnPropertyChanged(nameof(LeftStickCurveMarkerY));
-            OnPropertyChanged(nameof(RightStickCurveMarkerX));
-            OnPropertyChanged(nameof(RightStickCurveMarkerY));
-        }
-
-        private void NotifyTriggerOutputChanged()
-        {
-            OnPropertyChanged(nameof(LeftTriggerPercent));
-            OnPropertyChanged(nameof(RightTriggerPercent));
-            OnPropertyChanged(nameof(LeftTriggerOutput));
-            OnPropertyChanged(nameof(RightTriggerOutput));
-            OnPropertyChanged(nameof(LeftTriggerOutputByte));
-            OnPropertyChanged(nameof(RightTriggerOutputByte));
-            OnPropertyChanged(nameof(LeftTriggerOutputPercent));
-            OnPropertyChanged(nameof(RightTriggerOutputPercent));
-            OnPropertyChanged(nameof(TriggerDeltaPercent));
-            OnPropertyChanged(nameof(TriggerDeltaText));
-            OnPropertyChanged(nameof(LeftTriggerInputText));
-            OnPropertyChanged(nameof(RightTriggerInputText));
-            OnPropertyChanged(nameof(LeftTriggerMarkerX));
-            OnPropertyChanged(nameof(LeftTriggerMarkerY));
-            OnPropertyChanged(nameof(RightTriggerMarkerX));
-            OnPropertyChanged(nameof(RightTriggerMarkerY));
+            Triggers.UpdateTriggers(_service.LeftTrigger, _service.RightTrigger);
+            Sticks.UpdateSticks(
+                (LeftStickX, LeftStickY),
+                _service.ApplyStickOutput(ControlSide.Left, LeftStickX, LeftStickY),
+                (RightStickX, RightStickY),
+                _service.ApplyStickOutput(ControlSide.Right, RightStickX, RightStickY),
+                StickDeadzoneMinPercent,
+                StickDeadzoneMaxPercent);
         }
 
         // Modal Properties
@@ -3554,17 +3113,6 @@ namespace ZeroCue.DataProbe.ViewModels
         private void SaveRemap()
         {
             _service.SaveProfile(SelectedProfile);
-        }
-
-        private void SelectMapping(string buttonName)
-        {
-            if (IsShiftModifierPickerOpen)
-            {
-                BeginRemap(buttonName);
-                return;
-            }
-
-            Inspector.Click(buttonName);
         }
 
         private void BeginRemap(string buttonName)
@@ -4601,7 +4149,6 @@ namespace ZeroCue.DataProbe.ViewModels
             OnPropertyChanged(nameof(DPadRight));
             OnPropertyChanged(nameof(LeftTriggerActive));
             OnPropertyChanged(nameof(RightTriggerActive));
-            NotifyTriggerCurveChanged();
             NotifyStickSettingsChanged();
             NotifyRemapGestureStateChanged();
             _service.SaveProfile(SelectedProfile);
@@ -4643,15 +4190,13 @@ namespace ZeroCue.DataProbe.ViewModels
                 OnPropertyChanged(nameof(RightStickY));
                 OnPropertyChanged(nameof(LeftStickOpacity));
                 OnPropertyChanged(nameof(RightStickOpacity));
-                NotifyStickOutputChanged();
                 OnPropertyChanged(nameof(LeftTrigger));
                 OnPropertyChanged(nameof(RightTrigger));
                 OnPropertyChanged(nameof(LeftTriggerActive));
                 OnPropertyChanged(nameof(RightTriggerActive));
                 OnPropertyChanged(nameof(LeftTriggerFill));
                 OnPropertyChanged(nameof(RightTriggerFill));
-                NotifyTriggerOutputChanged();
-                UpdateSmoothedTriggerValues();
+                UpdateAnalogPages();
 
 
 

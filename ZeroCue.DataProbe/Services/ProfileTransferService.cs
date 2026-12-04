@@ -87,13 +87,14 @@ namespace ZeroCue.DataProbe.Services
                 var profile = JsonSerializer.Deserialize<ScufProfile>(json, ImportOptions)
                     ?? throw new ProfileImportException(ProfileImportFailure.InvalidDocument);
 
-                if (profile.FormatVersion != ScufProfile.CurrentFormatVersion)
+                if (!ProfileMigrations.IsSupported(profile.FormatVersion))
                 {
                     throw new ProfileImportException(
                         ProfileImportFailure.UnsupportedVersion,
                         formatVersion: profile.FormatVersion);
                 }
 
+                ProfileMigrations.Upgrade(profile);
                 Normalize(profile);
                 Validate(profile);
 
@@ -153,6 +154,12 @@ namespace ZeroCue.DataProbe.Services
             profile.StickCurve = string.IsNullOrWhiteSpace(profile.StickCurve) ? "Lineal" : profile.StickCurve;
             profile.StickCustomCurveX ??= DefaultCurve();
             profile.StickCustomCurveY ??= DefaultCurve();
+            profile.RightTriggerCurve = string.IsNullOrWhiteSpace(profile.RightTriggerCurve) ? profile.TriggerCurve : profile.RightTriggerCurve;
+            profile.RightTriggerCustomCurveX ??= DefaultCurve();
+            profile.RightTriggerCustomCurveY ??= DefaultCurve();
+            profile.RightStickCurve = string.IsNullOrWhiteSpace(profile.RightStickCurve) ? profile.StickCurve : profile.RightStickCurve;
+            profile.RightStickCustomCurveX ??= DefaultCurve();
+            profile.RightStickCustomCurveY ??= DefaultCurve();
             profile.PaddleRemapTable ??= new Dictionary<string, string>();
             profile.GKeyRemapTable ??= new Dictionary<string, string>();
             profile.ButtonRemapTable ??= new Dictionary<string, string>();
@@ -177,7 +184,11 @@ namespace ZeroCue.DataProbe.Services
                 || !IsValidCurve(profile.CustomCurveX, requireMonotonic: true)
                 || !IsValidCurve(profile.CustomCurveY, requireMonotonic: false)
                 || !IsValidCurve(profile.StickCustomCurveX, requireMonotonic: true)
-                || !IsValidCurve(profile.StickCustomCurveY, requireMonotonic: false))
+                || !IsValidCurve(profile.StickCustomCurveY, requireMonotonic: false)
+                || !IsValidCurve(profile.RightTriggerCustomCurveX, requireMonotonic: true)
+                || !IsValidCurve(profile.RightTriggerCustomCurveY, requireMonotonic: false)
+                || !IsValidCurve(profile.RightStickCustomCurveX, requireMonotonic: true)
+                || !IsValidCurve(profile.RightStickCustomCurveY, requireMonotonic: false))
             {
                 throw new ProfileImportException(ProfileImportFailure.InvalidDocument);
             }
@@ -274,9 +285,9 @@ namespace ZeroCue.DataProbe.Services
             }
         }
 
-        private static bool IsValidCurve(double[] values, bool requireMonotonic)
+        private static bool IsValidCurve(double[]? values, bool requireMonotonic)
         {
-            if (values.Length != 5 || values.Any(value => !IsFiniteRange(value, 0, 1)))
+            if (values == null || values.Length != 5 || values.Any(value => !IsFiniteRange(value, 0, 1)))
             {
                 return false;
             }

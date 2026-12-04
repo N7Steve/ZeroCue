@@ -64,20 +64,40 @@
 
     <!-- Layout -->
     <Style Selector="Border.pageHeader">
-        <Setter Property="Padding" Value="28,0"/>
-        <Setter Property="Height" Value="72"/>
+        <Setter Property="Padding" Value="24,0"/>
+        <Setter Property="MinHeight" Value="64"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
         <Setter Property="BorderThickness" Value="0,0,0,1"/>
     </Style>
     <Style Selector="Border.card">
-        <Setter Property="Background" Value="{DynamicResource PanelBackgroundColor}"/>
+        <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="20"/>
+        <Setter Property="BoxShadow" Value="0 8 24 0 #40000000"/>
+    </Style>
+    <Style Selector="StackPanel.pageBody">
+        <Setter Property="Margin" Value="24,20,24,24"/>
+        <Setter Property="MaxWidth" Value="1560"/>
+    </Style>
+    <Style Selector="Border.tag">
+        <Setter Property="Background" Value="{DynamicResource InsetBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="12"/>
-        <Setter Property="Padding" Value="20"/>
+        <Setter Property="CornerRadius" Value="11"/>
+        <Setter Property="Padding" Value="10,3"/>
+    </Style>
+    <Style Selector="Border.tag > TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+    </Style>
+    <Style Selector="Border.card.compact">
+        <Setter Property="Padding" Value="16"/>
     </Style>
     <Style Selector="Border.inset">
-        <Setter Property="Background" Value="{DynamicResource ToggleContainerColor}"/>
+        <Setter Property="Background" Value="{DynamicResource InsetBrush}"/>
         <Setter Property="CornerRadius" Value="8"/>
         <Setter Property="Padding" Value="14"/>
     </Style>
@@ -92,8 +112,8 @@
         <Setter Property="Background" Value="{DynamicResource AccentSemiTransparentColor}"/>
     </Style>
     <Style Selector="Border.dialog">
-        <Setter Property="Background" Value="{DynamicResource PanelBackgroundColor}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderHighlightColor}"/>
+        <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource RaisedBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="14"/>
         <Setter Property="Padding" Value="28"/>
@@ -105,9 +125,9 @@
 
     <!-- Buttons -->
     <Style Selector="Button.btn">
-        <Setter Property="Background" Value="{DynamicResource AltPanelBackgroundColor}"/>
+        <Setter Property="Background" Value="{DynamicResource RaisedBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextHeaderColor}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderHighlightColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource RaisedBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="8"/>
         <Setter Property="Padding" Value="14,0"/>
@@ -119,7 +139,7 @@
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style Selector="Button.btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource HeaderBackgroundColor}"/>
+        <Setter Property="Background" Value="{DynamicResource RaisedHoverBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextHeaderColor}"/>
     </Style>
@@ -131,22 +151,22 @@
         <Setter Property="Opacity" Value="0.45"/>
     </Style>
     <Style Selector="Button.btn:disabled /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource AltPanelBackgroundColor}"/>
+        <Setter Property="Background" Value="{DynamicResource RaisedBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
     </Style>
     <Style Selector="Button.btn.primary">
-        <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentGradientBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource AppBackgroundColor}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
         <Setter Property="FontWeight" Value="Bold"/>
     </Style>
     <Style Selector="Button.btn.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentGradientBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource AppBackgroundColor}"/>
         <Setter Property="Opacity" Value="0.88"/>
     </Style>
     <Style Selector="Button.btn.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentGradientBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource AppBackgroundColor}"/>
         <Setter Property="Opacity" Value="0.75"/>
     </Style>
@@ -180,7 +200,7 @@
 
     <!-- Segmented choice -->
     <Style Selector="Border.segmentShell">
-        <Setter Property="Background" Value="{DynamicResource ToggleContainerColor}"/>
+        <Setter Property="Background" Value="{DynamicResource InsetBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="10"/>
@@ -210,8 +230,8 @@
         <Setter Property="Foreground" Value="{DynamicResource TextHeaderColor}"/>
     </Style>
     <Style Selector="RadioButton.segment:checked, Button.segment.active">
-        <Setter Property="Background" Value="{DynamicResource AccentSemiTransparentColor}"/>
-        <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentGradientBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AppBackgroundColor}"/>
     </Style>
     <Style Selector="RadioButton.segment:focus-visible, Button.segment:focus-visible, RadioButton.navItem:focus-visible">
         <Setter Property="Background" Value="{DynamicResource AccentHoverColor}"/>
@@ -225,6 +245,7 @@
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Height" Value="42"/>
         <Setter Property="Padding" Value="12,0"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
         <Setter Property="CornerRadius" Value="8"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -232,7 +253,7 @@
             <ControlTemplate>
                 <Panel>
                     <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
                     </Border>
                     <Border Name="Bar" Width="4" Height="22" CornerRadius="2" Background="{DynamicResource AccentColor}" HorizontalAlignment="Left" Margin="-12,0,0,0" IsVisible="False"/>
                 </Panel>
@@ -240,11 +261,11 @@
         </Setter>
     </Style>
     <Style Selector="RadioButton.navItem:pointerover">
-        <Setter Property="Background" Value="{DynamicResource PanelBackgroundColor}"/>
+        <Setter Property="Background" Value="{DynamicResource RaisedBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextHeaderColor}"/>
     </Style>
     <Style Selector="RadioButton.navItem:checked">
-        <Setter Property="Background" Value="{DynamicResource AccentSemiTransparentColor}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
     </Style>
 
@@ -254,7 +275,7 @@
 
     <!-- Inputs -->
     <Style Selector="ComboBox">
-        <Setter Property="Background" Value="{DynamicResource ToggleContainerColor}"/>
+        <Setter Property="Background" Value="{DynamicResource InsetBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryColor}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderHighlightColor}"/>
         <Setter Property="CornerRadius" Value="8"/>
@@ -273,7 +294,7 @@
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="Pill" Width="50" Height="28" CornerRadius="14" BorderThickness="1" BorderBrush="{DynamicResource BorderHighlightColor}" Background="{DynamicResource ToggleContainerColor}">
+                <Border Name="Pill" Width="50" Height="28" CornerRadius="14" BorderThickness="1" BorderBrush="{DynamicResource BorderHighlightColor}" Background="{DynamicResource InsetBrush}">
                     <Border.Transitions>
                         <Transitions><BrushTransition Property="Background" Duration="0:0:0.16"/></Transitions>
                     </Border.Transitions>
@@ -290,7 +311,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
     </Style>
     <Style Selector="CheckBox.switch:checked /template/ Border#Pill">
-        <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentGradientBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
     </Style>
     <Style Selector="CheckBox.switch:checked /template/ Ellipse#Knob">
@@ -359,7 +380,7 @@
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="Card" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource BorderColor}" Background="{DynamicResource PanelBackgroundColor}" Padding="{TemplateBinding Padding}">
+                <Border Name="Card" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource BorderColor}" Background="{DynamicResource CardBrush}" Padding="{TemplateBinding Padding}">
                     <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Stretch"/>
                 </Border>
             </ControlTemplate>
@@ -367,14 +388,14 @@
     </Style>
     <Style Selector="RadioButton.choiceCard:pointerover /template/ Border#Card, RadioButton.choiceCard:focus-visible /template/ Border#Card">
         <Setter Property="BorderBrush" Value="{DynamicResource BorderHighlightColor}"/>
-        <Setter Property="Background" Value="{DynamicResource AltPanelBackgroundColor}"/>
+        <Setter Property="Background" Value="{DynamicResource RaisedBrush}"/>
     </Style>
     <Style Selector="RadioButton.choiceCard:checked">
         <Setter Property="Foreground" Value="{DynamicResource TextHeaderColor}"/>
     </Style>
     <Style Selector="RadioButton.choiceCard:checked /template/ Border#Card">
         <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
-        <Setter Property="Background" Value="{DynamicResource AltPanelBackgroundColor}"/>
+        <Setter Property="Background" Value="{DynamicResource RaisedBrush}"/>
     </Style>
 
     <!-- ListBox as a segmented choice, or as a grid of cards -->
@@ -414,8 +435,8 @@
         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
     </Style>
     <Style Selector="ListBox.segments ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource AccentSemiTransparentColor}"/>
-        <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentGradientBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AppBackgroundColor}"/>
     </Style>
     <Style Selector="ListBox.cards ListBoxItem:selected">
         <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
@@ -440,13 +461,13 @@
         <Setter Property="Foreground" Value="{DynamicResource TextHeaderColor}"/>
     </Style>
     <Style Selector="Button.railItem.active /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource AccentSemiTransparentColor}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
     </Style>
 
     <!-- Menus -->
     <Style Selector="MenuFlyoutPresenter">
-        <Setter Property="Background" Value="{DynamicResource PanelBackgroundColor}"/>
+        <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderHighlightColor}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="10"/>

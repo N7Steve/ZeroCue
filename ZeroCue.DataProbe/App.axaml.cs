@@ -83,6 +83,8 @@ public partial class App : Application
             {
                 Source = new Uri($"avares://ZeroCue.DataProbe/Themes/{themeName}.axaml")
             };
+            // The derived surfaces only hold keys the theme leaves out, so the order does not matter.
+            Current.Resources.MergedDictionaries.Add(ThemeSurfaces.DeriveMissing(newTheme));
             Current.Resources.MergedDictionaries.Add(newTheme);
         }
     }

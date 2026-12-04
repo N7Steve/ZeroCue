@@ -2,114 +2,118 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ZeroCue.DataProbe.ViewModels"
              xmlns:controls="using:ZeroCue.DataProbe.Controls"
+             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              x:DataType="vm:MainViewModel"
              x:Class="ZeroCue.DataProbe.Views.TriggersView">
-    <Grid RowDefinitions="Auto,*">
+    <!-- Narrow pages move the presets from the side column to a row above the chart. -->
+    <UserControl.Styles>
+        <Style Selector="ItemsControl.presetGrid">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <ContainerQuery Name="curvePage" Query="max-width:860">
+            <Style Selector="ItemsControl.presetList">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+            <Style Selector="ItemsControl.presetGrid">
+                <Setter Property="IsVisible" Value="True"/>
+            </Style>
+            <Style Selector="ItemsControl.presetGrid Border.inset">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="curvePage" Query="max-width:620">
+            <Style Selector="UniformGrid.sideCards">
+                <Setter Property="Columns" Value="1"/>
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:CurvePresetOption">
+            <RadioButton Classes="choiceCard preset" Margin="5,0,5,0" IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding SelectCommand}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border Classes="inset" Padding="4" CornerRadius="6">
+                        <controls:CurveEditor Curve="{Binding Curve}" Preset="{Binding Name}" IsThumbnail="True" Width="40" Height="30" IsHitTestVisible="False"/>
+                    </Border>
+                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </Grid>
+            </RadioButton>
+        </DataTemplate>
+        <DataTemplate DataType="vm:CurveSideViewModel">
+            <RadioButton Classes="choiceCard side" IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding SelectCommand}" Padding="16" ToolTip.Tip="{Binding RawText}">
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" RowSpacing="14" ColumnSpacing="12">
+                    <Border Classes="iconTile" Width="40" Height="40">
+                        <TextBlock Text="{Binding ShortName}" FontWeight="Black" FontSize="14" Foreground="{DynamicResource AccentColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Grid.Column="1" Classes="cardTitle" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                    <Border Grid.Column="2" Classes="tag" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding PresetDisplayName}"/>
+                    </Border>
+                    <Grid Grid.Row="1" Grid.ColumnSpan="3" ColumnDefinitions="Auto,*,48" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                        <TextBlock Classes="hint" Text="{DynamicResource PhysicalInput}" VerticalAlignment="Center"/>
+                        <controls:LevelBar Grid.Column="1" Value="{Binding InputPercent}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Classes="value" Foreground="{DynamicResource AccentColor}" Text="{Binding InputPercent, StringFormat={}{0:0}%}" HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Row="1" Classes="hint" Text="{DynamicResource CurveOutput}" VerticalAlignment="Center"/>
+                        <controls:LevelBar Grid.Row="1" Grid.Column="1" IsOutput="True" Value="{Binding OutputPercent}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Classes="value output" Text="{Binding OutputPercent, StringFormat={}{0:0}%}" HorizontalAlignment="Right"/>
+                    </Grid>
+                </Grid>
+            </RadioButton>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <Grid RowDefinitions="Auto,*" Container.Name="curvePage" Container.Sizing="Width">
         <Border Classes="pageHeader">
-            <TextBlock Classes="pageTitle" Text="{DynamicResource TriggersTitle}"/>
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock Classes="pageTitle" Text="{DynamicResource TriggersTitle}"/>
+                <TextBlock Classes="hint" Text="{DynamicResource CurvePageHint}"/>
+            </StackPanel>
         </Border>
         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="28" MaxWidth="1680" Spacing="20">
-                <UniformGrid Rows="1" Margin="-6,0">
-                    <RadioButton Classes="choiceCard" Margin="6,0" GroupName="TriggerCurve" Command="{Binding SetTriggerCurveCommand}" CommandParameter="Lineal" IsChecked="{Binding IsTriggerCurveLineal, Mode=OneWay}">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                            <controls:CurveEditor Tag="Lineal" IsThumbnail="True" Width="46" Height="36" IsHitTestVisible="False"/>
-                            <TextBlock Grid.Column="1" Text="{DynamicResource LinearCurve}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                        </Grid>
-                    </RadioButton>
-                    <RadioButton Classes="choiceCard" Margin="6,0" GroupName="TriggerCurve" Command="{Binding SetTriggerCurveCommand}" CommandParameter="Exponencial" IsChecked="{Binding IsTriggerCurveExponencial, Mode=OneWay}">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                            <controls:CurveEditor Tag="Exponencial" IsThumbnail="True" Width="46" Height="36" IsHitTestVisible="False"/>
-                            <TextBlock Grid.Column="1" Text="{DynamicResource ExponentialCurve}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                        </Grid>
-                    </RadioButton>
-                    <RadioButton Classes="choiceCard" Margin="6,0" GroupName="TriggerCurve" Command="{Binding SetTriggerCurveCommand}" CommandParameter="Dinamica" IsChecked="{Binding IsTriggerCurveDinamica, Mode=OneWay}">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                            <controls:CurveEditor Tag="Dinamica" IsThumbnail="True" Width="46" Height="36" IsHitTestVisible="False"/>
-                            <TextBlock Grid.Column="1" Text="{DynamicResource DynamicCurve}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                        </Grid>
-                    </RadioButton>
-                    <RadioButton Classes="choiceCard" Margin="6,0" GroupName="TriggerCurve" Command="{Binding SetTriggerCurveCommand}" CommandParameter="Agresiva" IsChecked="{Binding IsTriggerCurveAgresiva, Mode=OneWay}">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                            <controls:CurveEditor Tag="Agresiva" IsThumbnail="True" Width="46" Height="36" IsHitTestVisible="False"/>
-                            <TextBlock Grid.Column="1" Text="{DynamicResource AggressiveCurve}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                        </Grid>
-                    </RadioButton>
-                    <RadioButton Classes="choiceCard" Margin="6,0" GroupName="TriggerCurve" Command="{Binding SetTriggerCurveCommand}" CommandParameter="Custom" IsChecked="{Binding IsTriggerCurveCustom, Mode=OneWay}">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                            <controls:CurveEditor Tag="Custom" IsThumbnail="True" Width="46" Height="36" IsHitTestVisible="False"/>
-                            <TextBlock Grid.Column="1" Text="{DynamicResource CustomCurve}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                        </Grid>
-                    </RadioButton>
+            <StackPanel Classes="pageBody" Spacing="16">
+                <!-- Each trigger: live travel and its curve. Picking one edits it below. -->
+                <UniformGrid Classes="sideCards" Columns="2" Margin="-8,0">
+                    <ContentControl Content="{Binding Triggers.Left}" Margin="8,0,8,0"/>
+                    <ContentControl Content="{Binding Triggers.Right}" Margin="8,0,8,0"/>
                 </UniformGrid>
-                <Grid ColumnDefinitions="*,20,360">
+
+                <ItemsControl Classes="presetGrid" ItemsSource="{Binding Triggers.Presets}" Margin="-5,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><UniformGrid Columns="5"/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+                <Grid ColumnDefinitions="*,Auto">
                     <Border Classes="card">
                         <Grid RowDefinitions="Auto,*" RowSpacing="12">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                 <StackPanel Spacing="4">
-                                    <TextBlock Classes="cardTitle" Text="{Binding SelectedTriggerCurveDisplayName}"/>
-                                    <TextBlock Classes="hint" Text="{Binding TriggerCurveDescription}"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Classes="cardTitle" Text="{Binding Triggers.Selected.Name}"/>
+                                        <TextBlock Classes="cardTitle" Foreground="{DynamicResource TextMutedColor}" Text="·"/>
+                                        <TextBlock Classes="cardTitle" Foreground="{DynamicResource AccentColor}" Text="{Binding Triggers.Selected.PresetDisplayName}"/>
+                                    </StackPanel>
+                                    <TextBlock Classes="hint" Text="{Binding Triggers.Selected.Description}"/>
                                 </StackPanel>
-                                <TextBlock Grid.Column="1" Classes="value" Text="{Binding TriggerDeltaText}" VerticalAlignment="Top"/>
+                                <Button Grid.Column="1" Classes="btn" VerticalAlignment="Top" Command="{Binding Triggers.CopyToOtherSideCommand}" IsEnabled="{Binding !Triggers.SidesMatch}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <materialIcons:MaterialIcon Kind="ContentCopy" Width="15" Height="15"/>
+                                        <TextBlock Text="{Binding Triggers.CopyToOtherSideText}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
                             </Grid>
-                            <controls:CurveEditor Name="Editor" Grid.Row="1" MinHeight="360"
-                                                  IsEditable="{Binding IsTriggerCurveCustom}"
-                                                  MarkerA="{Binding SmoothedLeftTriggerPercent}"
-                                                  MarkerB="{Binding SmoothedRightTriggerPercent}"/>
+                            <controls:CurveEditor Grid.Row="1" MinHeight="260" Height="380"
+                                                  Curve="{Binding Triggers.Selected.Curve}"
+                                                  Marker="{Binding Triggers.Selected.InputPercent}"
+                                                  EditCompletedCommand="{Binding Triggers.CommitEditCommand}"/>
                         </Grid>
                     </Border>
-                    <StackPanel Grid.Column="2" Spacing="20">
-                        <Border Classes="card">
-                            <Grid ColumnDefinitions="96,20,*" MinHeight="180">
-                                <controls:TriggerGauge Input="{Binding SmoothedLeftTriggerPercent}" Output="{Binding SmoothedLeftTriggerOutputPercent}"/>
-                                <StackPanel Grid.Column="2" Spacing="12" VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <Ellipse Width="10" Height="10" Fill="{DynamicResource RgbGreenColor}" VerticalAlignment="Center"/>
-                                        <TextBlock Classes="cardTitle" Text="{DynamicResource LeftTrigger}"/>
-                                    </StackPanel>
-                                    <StackPanel>
-                                        <TextBlock Classes="hint" Text="{DynamicResource PhysicalInput}"/>
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock Classes="bigValue" Foreground="{DynamicResource AccentColor}" Text="{Binding SmoothedLeftTriggerPercent, StringFormat={}{0:0}%}"/>
-                                            <TextBlock Classes="overline" Text="{Binding LeftTrigger, StringFormat={}{0} / 1023}" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                    <StackPanel>
-                                        <TextBlock Classes="hint" Text="{DynamicResource CurveOutput}"/>
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock Classes="bigValue" Foreground="{DynamicResource RgbGreenColor}" Text="{Binding SmoothedLeftTriggerOutputPercent, StringFormat={}{0:0}%}"/>
-                                            <TextBlock Classes="overline" Text="{Binding LeftTriggerOutputByte, StringFormat={}{0} / 255}" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                        <Border Classes="card">
-                            <Grid ColumnDefinitions="96,20,*" MinHeight="180">
-                                <controls:TriggerGauge Input="{Binding SmoothedRightTriggerPercent}" Output="{Binding SmoothedRightTriggerOutputPercent}"/>
-                                <StackPanel Grid.Column="2" Spacing="12" VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <Ellipse Width="10" Height="10" Fill="{DynamicResource TextHeaderColor}" VerticalAlignment="Center"/>
-                                        <TextBlock Classes="cardTitle" Text="{DynamicResource RightTrigger}"/>
-                                    </StackPanel>
-                                    <StackPanel>
-                                        <TextBlock Classes="hint" Text="{DynamicResource PhysicalInput}"/>
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock Classes="bigValue" Foreground="{DynamicResource AccentColor}" Text="{Binding SmoothedRightTriggerPercent, StringFormat={}{0:0}%}"/>
-                                            <TextBlock Classes="overline" Text="{Binding RightTrigger, StringFormat={}{0} / 1023}" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                    <StackPanel>
-                                        <TextBlock Classes="hint" Text="{DynamicResource CurveOutput}"/>
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock Classes="bigValue" Foreground="{DynamicResource RgbGreenColor}" Text="{Binding SmoothedRightTriggerOutputPercent, StringFormat={}{0:0}%}"/>
-                                            <TextBlock Classes="overline" Text="{Binding RightTriggerOutputByte, StringFormat={}{0} / 255}" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </StackPanel>
+
+                    <ItemsControl Grid.Column="1" Classes="presetList" ItemsSource="{Binding Triggers.Presets}" Width="212" Margin="16,0,0,0" VerticalAlignment="Top">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Spacing="10"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
                 </Grid>
             </StackPanel>
         </ScrollViewer>

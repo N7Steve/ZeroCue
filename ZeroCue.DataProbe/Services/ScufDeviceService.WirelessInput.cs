@@ -160,8 +160,8 @@ namespace ZeroCue.DataProbe.Services
             AddButtonGesture("Down", dpadDown);
             AddButtonGesture("Left", dpadLeft);
 
-            var ltOut = GetTriggerOutputByte(lt);
-            var rtOut = GetTriggerOutputByte(rt);
+            var ltOut = GetTriggerOutputByte(ControlSide.Left, lt);
+            var rtOut = GetTriggerOutputByte(ControlSide.Right, rt);
             CollectTriggerGestureTargets(lt, rt, ltOut, rtOut, activeButtonTable, activeAdvancedTable, _frameTargets, now, IsShiftHeld, out ltOut, out rtOut);
 
             foreach (var paddle in new[] { "Paddle_R4", "Paddle_R5", "Paddle_L4", "Paddle_L5", "SAX_L", "SAX_R" })

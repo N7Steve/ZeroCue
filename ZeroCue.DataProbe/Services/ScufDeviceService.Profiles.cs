@@ -138,14 +138,13 @@ namespace ZeroCue.DataProbe.Services
                         RgbBrightness = profile.RgbBrightness;
                         RumbleIntensity = profile.RumbleIntensity;
                         EcoMode = profile.EcoMode;
-                        TriggerCurve = string.IsNullOrWhiteSpace(profile.TriggerCurve) ? "Lineal" : profile.TriggerCurve;
-                        CustomCurveX = profile.CustomCurveX ?? new double[] { 0.0, 0.25, 0.5, 0.75, 1.0 };
-                        CustomCurveY = profile.CustomCurveY ?? new double[] { 0.0, 0.25, 0.5, 0.75, 1.0 };
+                        ProfileMigrations.Upgrade(profile);
+                        LeftTriggerCurve.Load(profile.TriggerCurve, profile.CustomCurveX, profile.CustomCurveY);
+                        RightTriggerCurve.Load(profile.RightTriggerCurve, profile.RightTriggerCustomCurveX, profile.RightTriggerCustomCurveY);
                         StickDeadzoneMinPercent = profile.StickDeadzoneMinPercent;
                         StickDeadzoneMaxPercent = profile.StickDeadzoneMaxPercent;
-                        StickCurve = string.IsNullOrWhiteSpace(profile.StickCurve) ? "Lineal" : profile.StickCurve;
-                        StickCustomCurveX = profile.StickCustomCurveX ?? new double[] { 0.0, 0.25, 0.5, 0.75, 1.0 };
-                        StickCustomCurveY = profile.StickCustomCurveY ?? new double[] { 0.0, 0.25, 0.5, 0.75, 1.0 };
+                        LeftStickCurve.Load(profile.StickCurve, profile.StickCustomCurveX, profile.StickCustomCurveY);
+                        RightStickCurve.Load(profile.RightStickCurve, profile.RightStickCustomCurveX, profile.RightStickCustomCurveY);
 
                         void MergeDict(Dictionary<string, string> target, Dictionary<string, string>? source)
                         {
@@ -419,14 +418,20 @@ namespace ZeroCue.DataProbe.Services
                     RgbBrightness = RgbBrightness,
                     RumbleIntensity = RumbleIntensity,
                     EcoMode = EcoMode,
-                    TriggerCurve = TriggerCurve,
-                    CustomCurveX = CustomCurveX,
-                    CustomCurveY = CustomCurveY,
+                    TriggerCurve = LeftTriggerCurve.Preset,
+                    CustomCurveX = (double[])LeftTriggerCurve.CustomX.Clone(),
+                    CustomCurveY = (double[])LeftTriggerCurve.CustomY.Clone(),
+                    RightTriggerCurve = RightTriggerCurve.Preset,
+                    RightTriggerCustomCurveX = (double[])RightTriggerCurve.CustomX.Clone(),
+                    RightTriggerCustomCurveY = (double[])RightTriggerCurve.CustomY.Clone(),
                     StickDeadzoneMinPercent = StickDeadzoneMinPercent,
                     StickDeadzoneMaxPercent = StickDeadzoneMaxPercent,
-                    StickCurve = StickCurve,
-                    StickCustomCurveX = StickCustomCurveX,
-                    StickCustomCurveY = StickCustomCurveY,
+                    StickCurve = LeftStickCurve.Preset,
+                    StickCustomCurveX = (double[])LeftStickCurve.CustomX.Clone(),
+                    StickCustomCurveY = (double[])LeftStickCurve.CustomY.Clone(),
+                    RightStickCurve = RightStickCurve.Preset,
+                    RightStickCustomCurveX = (double[])RightStickCurve.CustomX.Clone(),
+                    RightStickCustomCurveY = (double[])RightStickCurve.CustomY.Clone(),
                     PaddleRemapTable = new Dictionary<string, string>(PaddleRemapTable),
                     GKeyRemapTable = new Dictionary<string, string>(GKeyRemapTable),
                     ButtonRemapTable = new Dictionary<string, string>(ButtonRemapTable),
@@ -458,14 +463,12 @@ namespace ZeroCue.DataProbe.Services
         {
             ReleaseToggleHolds("reset-defaults");
             ShiftModifierButton = string.Empty;
-            TriggerCurve = "Lineal";
-            CustomCurveX = new double[] { 0.0, 0.25, 0.5, 0.75, 1.0 };
-            CustomCurveY = new double[] { 0.0, 0.25, 0.5, 0.75, 1.0 };
+            LeftTriggerCurve.Reset();
+            RightTriggerCurve.Reset();
             StickDeadzoneMinPercent = 8.0;
             StickDeadzoneMaxPercent = 100.0;
-            StickCurve = "Lineal";
-            StickCustomCurveX = new double[] { 0.0, 0.25, 0.5, 0.75, 1.0 };
-            StickCustomCurveY = new double[] { 0.0, 0.25, 0.5, 0.75, 1.0 };
+            LeftStickCurve.Reset();
+            RightStickCurve.Reset();
 
             PaddleRemapTable = new Dictionary<string, string>
             {

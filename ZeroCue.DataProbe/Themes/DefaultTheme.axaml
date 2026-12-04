@@ -57,6 +57,65 @@
     <SolidColorBrush x:Key="ToggleContainerColor">#10141D</SolidColorBrush>
     <SolidColorBrush x:Key="ToggleCapsuleColor">#10202B</SolidColorBrush>
 
+    <!--
+        Surfaces (see ThemeSurfaces). Gradients give depth: surfaces are lit from the top, wells
+        are darker at the top, and the mapping chips are light enough for the dark glyphs.
+        A theme can leave any of these out and get one derived from its flat colours.
+    -->
+    <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#141826" Offset="0"/>
+        <GradientStop Color="#0E1019" Offset="0.55"/>
+        <GradientStop Color="#0B0D14" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SidebarBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#171B28" Offset="0"/>
+        <GradientStop Color="#10121B" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CardBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#222736" Offset="0"/>
+        <GradientStop Color="#191C27" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CardBorderBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#3C4560" Offset="0"/>
+        <GradientStop Color="#262B3B" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="RaisedBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#2E3447" Offset="0"/>
+        <GradientStop Color="#232837" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="RaisedHoverBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#3A4259" Offset="0"/>
+        <GradientStop Color="#2B3143" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="RaisedBorderBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#4A5470" Offset="0"/>
+        <GradientStop Color="#2D3346" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="InsetBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#0A0C12" Offset="0"/>
+        <GradientStop Color="#12151E" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#5CF3FF" Offset="0"/>
+        <GradientStop Color="#00C2E0" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AccentSoftBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Color="#3D00E5FF" Offset="0"/>
+        <GradientStop Color="#0A00E5FF" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ChipBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#76829F" Offset="0"/>
+        <GradientStop Color="#58627E" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ChipBorderBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#A3AEC8" Offset="0"/>
+        <GradientStop Color="#5E6884" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ChipActiveBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#3FE6FA" Offset="0"/>
+        <GradientStop Color="#0B9CB5" Offset="1"/>
+    </LinearGradientBrush>
+
     <!-- Fluent accent: sliders, toggles, check boxes and selections follow the theme -->
     <Color x:Key="SystemAccentColor">#00E5FF</Color>
     <Color x:Key="SystemAccentColorDark1">#00C3D9</Color>

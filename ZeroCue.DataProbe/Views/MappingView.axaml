@@ -6,11 +6,35 @@
              xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              x:DataType="vm:MainViewModel"
              x:Class="ZeroCue.DataProbe.Views.MappingView">
-    <Grid RowDefinitions="Auto,Auto,*">
+    <UserControl.Styles>
+        <ContainerQuery Name="mappingPage" Query="max-width:920">
+            <Style Selector="Panel.modeHints">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+            <Style Selector="TextBlock.shiftLabel">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="mappingPage" Query="max-width:760">
+            <Style Selector="StackPanel.pageTitleBlock">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+            <Style Selector="TextBlock.modeLabel">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,Auto,*" Container.Name="mappingPage" Container.Sizing="Width">
         <!-- Header: which layer is edited and how it is shown -->
         <Border Classes="pageHeader">
-            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="14">
-                <TextBlock Classes="pageTitle" Text="{DynamicResource NavMapping}" Margin="0,0,6,0"/>
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="12" Margin="0,10">
+                <StackPanel Classes="pageTitleBlock" VerticalAlignment="Center" Spacing="2" Margin="0,0,6,0">
+                    <TextBlock Classes="pageTitle" Text="{DynamicResource NavMapping}"/>
+                    <Panel Classes="modeHints">
+                        <TextBlock Classes="hint" Text="{DynamicResource SimpleModeHint}" IsVisible="{Binding IsMappingModeSimple}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Classes="hint" Text="{DynamicResource AdvancedModeHint}" IsVisible="{Binding IsMappingModeAdvanced}" TextTrimming="CharacterEllipsis"/>
+                    </Panel>
+                </StackPanel>
 
                 <Border Grid.Column="1" Classes="segmentShell">
                     <StackPanel Orientation="Horizontal">
@@ -21,7 +45,7 @@
 
                 <Button Grid.Column="2" Classes="btn" Command="{Binding OpenShiftModifierPickerCommand}" ToolTip.Tip="{DynamicResource EditShiftButton}" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <TextBlock Text="{DynamicResource ShiftButton}" Foreground="{DynamicResource TextSecondaryColor}" VerticalAlignment="Center"/>
+                        <TextBlock Classes="shiftLabel" Text="{DynamicResource ShiftButton}" Foreground="{DynamicResource TextSecondaryColor}" VerticalAlignment="Center"/>
                         <Panel VerticalAlignment="Center">
                             <Image Source="{Binding SelectedShiftModifierIcon}" IsVisible="{Binding HasSelectedShiftModifierIcon}" Stretch="Uniform" Height="28"/>
                             <controls:GenericMappingIcon Text="{Binding SelectedShiftModifierFallbackText}" Width="34" Height="26" Padding="3" CornerRadius="6" IsVisible="{Binding HasSelectedShiftModifierFallback}"/>
@@ -35,14 +59,14 @@
                     <StackPanel Orientation="Horizontal">
                         <RadioButton Classes="segment" GroupName="MappingMode" IsChecked="{Binding IsMappingModeSimple}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <materialIcons:MaterialIcon Kind="GamepadVariantOutline" Width="17" Height="17"/>
-                                <TextBlock Text="{DynamicResource Simple}" VerticalAlignment="Center"/>
+                                <materialIcons:MaterialIcon Kind="GestureTap" Width="17" Height="17"/>
+                                <TextBlock Classes="modeLabel" Text="{DynamicResource Simple}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton Classes="segment" GroupName="MappingMode" IsChecked="{Binding IsMappingModeAdvanced}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <materialIcons:MaterialIcon Kind="FormatListBulleted" Width="17" Height="17"/>
-                                <TextBlock Text="{DynamicResource Advanced}" VerticalAlignment="Center"/>
+                                <materialIcons:MaterialIcon Kind="LayersTripleOutline" Width="17" Height="17"/>
+                                <TextBlock Classes="modeLabel" Text="{DynamicResource Advanced}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                     </StackPanel>
@@ -55,7 +79,7 @@
         </Border>
 
         <!-- Shift button picker -->
-        <Border Grid.Row="1" IsVisible="{Binding IsShiftModifierPickerOpen}" Background="{DynamicResource AccentSemiTransparentColor}" Padding="28,12">
+        <Border Grid.Row="1" IsVisible="{Binding IsShiftModifierPickerOpen}" Background="{DynamicResource AccentSemiTransparentColor}" Padding="24,12">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
                 <materialIcons:MaterialIcon Kind="CursorDefaultClickOutline" Width="22" Height="22" Foreground="{DynamicResource AccentColor}"/>
                 <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
@@ -71,14 +95,7 @@
             <Carousel.PageTransition>
                 <CrossFade Duration="0:0:0.18"/>
             </Carousel.PageTransition>
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="4*"/>
-                    <ColumnDefinition Width="*" MinWidth="264" MaxWidth="360"/>
-                </Grid.ColumnDefinitions>
-                <views:ControllerVectorView Margin="4"/>
-                <views:MappingInspectorView Grid.Column="1" DataContext="{Binding Inspector}"/>
-            </Grid>
+            <views:ControllerVectorView Margin="12,4,12,12"/>
             <views:AdvancedMappingsView/>
         </Carousel>
     </Grid>

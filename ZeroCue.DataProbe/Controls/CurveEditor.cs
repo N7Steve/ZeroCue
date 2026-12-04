@@ -1,14 +1,18 @@
 using System;
+using System.ComponentModel;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Threading;
+using ZeroCue.DataProbe.Services;
 
 namespace ZeroCue.DataProbe.Controls
 {
     /// <summary>
-    /// Response curve chart. Draws <see cref="Evaluator"/> over 0..1, the live position of both
-    /// inputs, and draggable points when <see cref="IsEditable"/> is set. As a thumbnail
-    /// (<see cref="IsThumbnail"/>) it draws only the curve.
+    /// Response curve chart of a <see cref="CurveSettings"/>: the curve, the live input of the
+    /// side it belongs to and, for a custom curve, draggable points. As a thumbnail
+    /// (<see cref="IsThumbnail"/>) it draws only the curve, using <see cref="Preset"/> when set.
     /// </summary>
     public class CurveEditor : ThemedControl
     {
@@ -16,42 +20,78 @@ namespace ZeroCue.DataProbe.Controls
         private const double HandleHitRadius = 22;
         private const int Segments = 96;
 
-        public static readonly StyledProperty<double> MarkerAProperty = AvaloniaProperty.Register<CurveEditor, double>(nameof(MarkerA));
-        public static readonly StyledProperty<double> MarkerBProperty = AvaloniaProperty.Register<CurveEditor, double>(nameof(MarkerB));
-        public static readonly StyledProperty<bool> IsEditableProperty = AvaloniaProperty.Register<CurveEditor, bool>(nameof(IsEditable));
+        public static readonly StyledProperty<CurveSettings?> CurveProperty = AvaloniaProperty.Register<CurveEditor, CurveSettings?>(nameof(Curve));
+        public static readonly StyledProperty<string?> PresetProperty = AvaloniaProperty.Register<CurveEditor, string?>(nameof(Preset));
+        public static readonly StyledProperty<double> MarkerProperty = AvaloniaProperty.Register<CurveEditor, double>(nameof(Marker));
         public static readonly StyledProperty<bool> IsThumbnailProperty = AvaloniaProperty.Register<CurveEditor, bool>(nameof(IsThumbnail));
-        public static readonly StyledProperty<Func<double, double>?> EvaluatorProperty =
-            AvaloniaProperty.Register<CurveEditor, Func<double, double>?>(nameof(Evaluator));
+        public static readonly StyledProperty<ICommand?> EditCompletedCommandProperty =
+            AvaloniaProperty.Register<CurveEditor, ICommand?>(nameof(EditCompletedCommand));
 
-        private double[]? _pointsX;
-        private double[]? _pointsY;
         private int _dragIndex = -1;
         private int _hoverIndex = -1;
+        private bool _isAttached;
 
         static CurveEditor()
         {
-            AffectsRender<CurveEditor>(MarkerAProperty, MarkerBProperty, IsEditableProperty, IsThumbnailProperty, EvaluatorProperty);
+            AffectsRender<CurveEditor>(CurveProperty, PresetProperty, MarkerProperty, IsThumbnailProperty);
         }
 
-        /// <summary>Live input of each side, 0..100.</summary>
-        public double MarkerA { get => GetValue(MarkerAProperty); set => SetValue(MarkerAProperty, value); }
-        public double MarkerB { get => GetValue(MarkerBProperty); set => SetValue(MarkerBProperty, value); }
-        public bool IsEditable { get => GetValue(IsEditableProperty); set => SetValue(IsEditableProperty, value); }
+        public CurveSettings? Curve { get => GetValue(CurveProperty); set => SetValue(CurveProperty, value); }
+
+        /// <summary>Draws this preset instead of the curve's own (preset thumbnails).</summary>
+        public string? Preset { get => GetValue(PresetProperty); set => SetValue(PresetProperty, value); }
+
+        /// <summary>Live input, 0..100.</summary>
+        public double Marker { get => GetValue(MarkerProperty); set => SetValue(MarkerProperty, value); }
         public bool IsThumbnail { get => GetValue(IsThumbnailProperty); set => SetValue(IsThumbnailProperty, value); }
-        public Func<double, double>? Evaluator { get => GetValue(EvaluatorProperty); set => SetValue(EvaluatorProperty, value); }
 
-        public event Action<int, double, double>? PointMoved;
-        public event Action? EditCompleted;
+        /// <summary>Runs when a point drag ends, to store the curve once instead of on every move.</summary>
+        public ICommand? EditCompletedCommand { get => GetValue(EditCompletedCommandProperty); set => SetValue(EditCompletedCommandProperty, value); }
 
-        /// <summary>Sets the editable points; the arrays may be mutated in place by their owner.</summary>
-        public void SetPoints(double[]? x, double[]? y)
+        private string EffectivePreset => Preset ?? Curve?.Preset ?? CurveSettings.Linear;
+        private bool IsEditable => !IsThumbnail && Curve != null && EffectivePreset == CurveSettings.Custom;
+        private int PointCount => Curve == null ? 0 : CurveSettings.PointCount;
+
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
-            _pointsX = x;
-            _pointsY = y;
-            InvalidateVisual();
+            base.OnPropertyChanged(change);
+            if (change.Property == CurveProperty)
+            {
+                if (change.OldValue is CurveSettings oldCurve)
+                {
+                    oldCurve.PropertyChanged -= OnCurveChanged;
+                }
+
+                if (change.NewValue is CurveSettings newCurve && _isAttached)
+                {
+                    newCurve.PropertyChanged += OnCurveChanged;
+                }
+            }
         }
 
-        private int PointCount => _pointsX == null || _pointsY == null ? 0 : Math.Min(_pointsX.Length, _pointsY.Length);
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            _isAttached = true;
+            if (Curve != null)
+            {
+                Curve.PropertyChanged -= OnCurveChanged;
+                Curve.PropertyChanged += OnCurveChanged;
+            }
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnDetachedFromVisualTree(e);
+            _isAttached = false;
+            if (Curve != null)
+            {
+                Curve.PropertyChanged -= OnCurveChanged;
+            }
+        }
+
+        private void OnCurveChanged(object? sender, PropertyChangedEventArgs e) =>
+            Dispatcher.UIThread.Post(InvalidateVisual);
 
         private Rect Plot
         {
@@ -68,7 +108,7 @@ namespace ZeroCue.DataProbe.Controls
             return new Point(plot.X + (x * plot.Width), plot.Bottom - (y * plot.Height));
         }
 
-        private double Evaluate(double x) => Math.Clamp(Evaluator?.Invoke(x) ?? x, 0, 1);
+        private double Evaluate(double x) => Math.Clamp(Curve?.Evaluate(EffectivePreset, x) ?? x, 0, 1);
 
         public override void Render(DrawingContext context)
         {
@@ -130,8 +170,7 @@ namespace ZeroCue.DataProbe.Controls
                 return;
             }
 
-            DrawMarker(context, plot, MarkerB, TextBrush);
-            DrawMarker(context, plot, MarkerA, OutputBrush);
+            DrawMarker(context, plot, Marker, OutputBrush);
             DrawHandles(context);
         }
 
@@ -175,7 +214,7 @@ namespace ZeroCue.DataProbe.Controls
 
             for (var i = 0; i < PointCount; i++)
             {
-                var point = ToScreen(_pointsX![i], _pointsY![i]);
+                var point = ToScreen(Curve!.CustomX[i], Curve.CustomY[i]);
                 var isActive = i == _dragIndex || i == _hoverIndex;
                 if (isActive)
                 {
@@ -197,7 +236,7 @@ namespace ZeroCue.DataProbe.Controls
             var bestDistance = HandleHitRadius;
             for (var i = 0; i < PointCount; i++)
             {
-                var delta = ToScreen(_pointsX![i], _pointsY![i]) - position;
+                var delta = ToScreen(Curve!.CustomX[i], Curve.CustomY[i]) - position;
                 var distance = Math.Sqrt((delta.X * delta.X) + (delta.Y * delta.Y));
                 if (distance < bestDistance)
                 {
@@ -233,7 +272,7 @@ namespace ZeroCue.DataProbe.Controls
             if (_dragIndex >= 0)
             {
                 var plot = Plot;
-                PointMoved?.Invoke(
+                Curve?.MovePoint(
                     _dragIndex,
                     Math.Clamp((position.X - plot.X) / plot.Width, 0, 1),
                     Math.Clamp((plot.Bottom - position.Y) / plot.Height, 0, 1));
@@ -272,7 +311,10 @@ namespace ZeroCue.DataProbe.Controls
 
             _dragIndex = -1;
             InvalidateVisual();
-            EditCompleted?.Invoke();
+            if (EditCompletedCommand?.CanExecute(null) == true)
+            {
+                EditCompletedCommand.Execute(null);
+            }
         }
     }
 }

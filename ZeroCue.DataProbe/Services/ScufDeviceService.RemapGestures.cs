@@ -1404,8 +1404,8 @@ namespace ZeroCue.DataProbe.Services
                 return;
             }
 
-            var leftStickOut = ApplyStickOutput(leftStickX, leftStickY);
-            var rightStickOut = ApplyStickOutput(rightStickX, rightStickY);
+            var leftStickOut = ApplyStickOutput(ControlSide.Left, leftStickX, leftStickY);
+            var rightStickOut = ApplyStickOutput(ControlSide.Right, rightStickX, rightStickY);
             ApplyVirtualStickTargets(ref leftStickOut, ref rightStickOut);
             _xbox.SetAxisValue(Xbox360Axis.LeftThumbX, leftStickOut.X);
             _xbox.SetAxisValue(Xbox360Axis.LeftThumbY, leftStickOut.Y);

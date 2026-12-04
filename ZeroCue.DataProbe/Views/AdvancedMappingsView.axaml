@@ -9,10 +9,10 @@
              x:DataType="vm:MainViewModel">
     <UserControl.Styles>
         <Style Selector="Border.mappingRow">
-            <Setter Property="Background" Value="{DynamicResource PanelBackgroundColor}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+            <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Padding" Value="12,6"/>
             <Setter Property="Margin" Value="0,0,0,8"/>
             <Setter Property="Transitions">
@@ -38,16 +38,31 @@
         <Style Selector="Button.command:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.command.highlighted /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AccentHoverColor}"/>
         </Style>
+        <Style Selector="Border.glyphChip">
+            <Setter Property="Background" Value="{DynamicResource ChipBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ChipBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+        </Style>
         <Style Selector="controls|GenericMappingIcon">
             <Setter Property="Background" Value="{DynamicResource HeaderBackgroundColor}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderHighlightColor}"/>
         </Style>
+        <!-- Narrow pages drop the silhouette and give the list the whole width. -->
+        <ContainerQuery Name="advancedPage" Query="max-width:900">
+            <Style Selector="Border.silhouette">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+            <Style Selector="ScrollViewer.mappingList">
+                <Setter Property="Grid.ColumnSpan" Value="2"/>
+            </Style>
+        </ContainerQuery>
     </UserControl.Styles>
 
-    <Grid ColumnDefinitions="3*,2*">
+    <Grid ColumnDefinitions="3*,2*" Container.Name="advancedPage" Container.Sizing="Width">
         <!-- Every button of the layer, grouped -->
-        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-            <Panel Margin="28,20,20,20">
+        <ScrollViewer Classes="mappingList" HorizontalScrollBarVisibility="Disabled">
+            <Panel Margin="24,20,20,20">
                 <StackPanel IsVisible="{Binding !HasVisibleAdvancedMappings}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" Margin="0,120">
                     <TextBlock Classes="cardTitle" Text="{DynamicResource NoActiveMappings}" HorizontalAlignment="Center"/>
                     <TextBlock Classes="hint" Text="{DynamicResource NoActiveMappingsHint}" HorizontalAlignment="Center"/>
@@ -64,11 +79,11 @@
                                                     Classes.highlighted="{Binding IsHighlighted}"
                                                     PointerEntered="MappingCard_PointerEntered"
                                                     PointerExited="MappingCard_PointerExited">
-                                                <Grid ColumnDefinitions="44,*,38" ColumnSpacing="14">
-                                                    <Panel Width="44" Height="54" VerticalAlignment="Top" ToolTip.Tip="{Binding DisplayName}">
+                                                <Grid ColumnDefinitions="48,*,38" ColumnSpacing="14">
+                                                    <Border Classes="glyphChip" Width="48" Height="48" Margin="0,3,0,0" VerticalAlignment="Top" ToolTip.Tip="{Binding DisplayName}"><Panel>
                                                         <Image Source="{Binding SourceIcon}" Width="42" Height="42" Stretch="Uniform" IsVisible="{Binding HasSourceIcon}"/>
                                                         <controls:GenericMappingIcon Text="{Binding SourceFallbackText}" Width="42" Height="42" CornerRadius="8" IsVisible="{Binding HasSourceFallback}"/>
-                                                    </Panel>
+                                                    </Panel></Border>
 
                                                     <ItemsControl Grid.Column="1" ItemsSource="{Binding Commands}">
                                                         <ItemsControl.ItemTemplate>
@@ -78,11 +93,11 @@
                                                                             Classes.highlighted="{Binding IsHighlighted}"
                                                                             Command="{Binding $parent[UserControl].DataContext.OpenDetailsRemapCommand}"
                                                                             CommandParameter="{Binding}">
-                                                                        <Grid ColumnDefinitions="Auto,54,Auto,*" ColumnSpacing="10">
+                                                                        <Grid ColumnDefinitions="Auto,54,Auto,*" ColumnSpacing="12">
                                                                             <materialIcons:MaterialIcon Grid.Column="2" Kind="{Binding IconKind}" Margin="10,0,0,0" Width="18" Height="18" Foreground="{Binding AccentBrush}"/>
                                                                             <TextBlock Grid.Column="3" Text="{Binding Label}" FontSize="13" Foreground="{DynamicResource TextSecondaryColor}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                                             <materialIcons:MaterialIcon Kind="ArrowRight" Width="16" Height="16" Foreground="{DynamicResource TextMutedColor}"/>
-                                                                            <Panel Grid.Column="1" Width="54" Height="46" VerticalAlignment="Center">
+                                                                            <Border Grid.Column="1" Classes="glyphChip" Width="54" Height="46" VerticalAlignment="Center"><Panel>
                                                                                 <Image Source="{Binding TargetIcon}" Width="42" Height="42" Stretch="Uniform" IsVisible="{Binding HasTargetIcon}"/>
                                                                                 <controls:GenericMappingIcon Text="{Binding TargetFallbackText}" Width="44" Height="42" CornerRadius="8" Padding="5" IsVisible="{Binding HasTargetFallback}"/>
                                                                                 <TextBlock Text="{Binding Target}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryColor}" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasTargetText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -93,7 +108,7 @@
                                                                                 <Border IsVisible="{Binding IsToggleHold}" Background="{DynamicResource AccentColor}" CornerRadius="9" Padding="3" HorizontalAlignment="Right" VerticalAlignment="Top" ToolTip.Tip="{DynamicResource ToggleHoldDescription}">
                                                                                     <materialIcons:MaterialIcon Kind="Lock" Width="12" Height="12" Foreground="{DynamicResource AppBackgroundColor}"/>
                                                                                 </Border>
-                                                                            </Panel>
+                                                                            </Panel></Border>
                                                                         </Grid>
                                                                     </Button>
                                                                     <Button Grid.Column="1" Classes="btn ghost icon" Margin="4,0,0,0" VerticalAlignment="Center"
@@ -126,7 +141,7 @@
         </ScrollViewer>
 
         <!-- Where the hovered or pressed button is -->
-        <Border Grid.Column="1" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1,0,0,0" ClipToBounds="True">
+        <Border Grid.Column="1" Classes="silhouette" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1,0,0,0" ClipToBounds="True">
             <views:ControllerVectorView Classes="controllerSilhouette" Margin="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
     </Grid>

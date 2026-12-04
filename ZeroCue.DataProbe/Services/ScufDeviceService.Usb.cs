@@ -1164,8 +1164,8 @@ namespace ZeroCue.DataProbe.Services
                 if (_xbox != null)
                 {
                     // ── Sticks and triggers ──
-                    var ltOut = GetTriggerOutputByte(lt);
-                    var rtOut = GetTriggerOutputByte(rt);
+                    var ltOut = GetTriggerOutputByte(ControlSide.Left, lt);
+                    var rtOut = GetTriggerOutputByte(ControlSide.Right, rt);
 
                     // ── Collect paddle targets (which buttons paddles activate this frame) ──
                     _activePaddleTargets.Clear();

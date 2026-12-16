@@ -36,7 +36,7 @@ namespace ZeroCue.DataProbe.Models
 
         /// <summary>
         /// True when the output can be held down. Actions, macros, nested toggles, the
-        /// Shift modifier, wheel steps and mouse movement have no held state to latch.
+        /// Shift modifier, wheel steps, media keys and mouse movement have no held state to latch.
         /// </summary>
         public static bool CanToggle(string? output)
         {
@@ -51,6 +51,12 @@ namespace ZeroCue.DataProbe.Models
             }
 
             if (output.StartsWith("MouseMove", StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            // Media keys act once per press; a latched one would only answer every other press.
+            if (MediaKeyTarget.IsMediaKey(output))
             {
                 return false;
             }

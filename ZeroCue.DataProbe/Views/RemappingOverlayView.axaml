@@ -12,6 +12,7 @@
              x:Class="ZeroCue.DataProbe.Views.RemappingOverlayView">
         <UserControl.Resources>
             <conv:RemapTargetIconConverter x:Key="RemapTargetIconConverter"/>
+            <conv:RemapTargetNameConverter x:Key="RemapTargetNameConverter"/>
         </UserControl.Resources>
 
         <!-- Opening: the backdrop fades in and the dialog rises and grows into place. -->
@@ -70,7 +71,7 @@
                                         </Panel>
                                     </Border>
                                     <materialIcons:MaterialIcon Grid.Column="1" Kind="ArrowRight" Width="18" Height="18" Margin="6,0" Foreground="{DynamicResource TextMutedColor}"/>
-                                    <Border Grid.Column="2" Height="60" CornerRadius="10" Background="{DynamicResource AltPanelBackgroundColor}" BorderBrush="{DynamicResource AccentColor}" BorderThickness="2">
+                                    <Border Grid.Column="2" Height="60" CornerRadius="10" Background="{DynamicResource AltPanelBackgroundColor}" BorderBrush="{DynamicResource AccentColor}" BorderThickness="2" ToolTip.Tip="{Binding DetectedTarget, Converter={StaticResource RemapTargetNameConverter}}">
                                         <Panel Width="42" Height="42">
                                             <Viewbox Stretch="Uniform">
                                                 <ContentControl Content="{Binding DetectedTarget, Converter={StaticResource RemapTargetIconConverter}}"/>
@@ -196,7 +197,8 @@
                         <Panel>
 
                             <Viewbox Stretch="Uniform" StretchDirection="Both" MaxWidth="1080">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20" Margin="0">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="20" Margin="0">
 
                                 <!-- Teclado Principal -->
 
@@ -466,6 +468,52 @@
                                 </StackPanel>
 
                             </StackPanel>
+                                <!-- Media keys: most keyboards have no physical ones to record -->
+                                <UniformGrid Columns="7" Margin="0,12,0,0">
+                                    <Button Classes="keyBtn" Margin="2" Height="45" HorizontalAlignment="Stretch" Command="{Binding ManualMapCommand}" CommandParameter="MediaPreviousTrack" AutomationProperties.Name="{DynamicResource MediaPreviousTrack}">
+                                        <StackPanel Spacing="1">
+                                            <materialIcons:MaterialIcon Kind="SkipPrevious" Width="20" Height="20" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource MediaPreviousTrack}" FontSize="12" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="keyBtn" Margin="2" Height="45" HorizontalAlignment="Stretch" Command="{Binding ManualMapCommand}" CommandParameter="MediaPlayPause" AutomationProperties.Name="{DynamicResource MediaPlayPause}">
+                                        <StackPanel Spacing="1">
+                                            <materialIcons:MaterialIcon Kind="PlayPause" Width="20" Height="20" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource MediaPlayPause}" FontSize="12" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="keyBtn" Margin="2" Height="45" HorizontalAlignment="Stretch" Command="{Binding ManualMapCommand}" CommandParameter="MediaNextTrack" AutomationProperties.Name="{DynamicResource MediaNextTrack}">
+                                        <StackPanel Spacing="1">
+                                            <materialIcons:MaterialIcon Kind="SkipNext" Width="20" Height="20" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource MediaNextTrack}" FontSize="12" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="keyBtn" Margin="2" Height="45" HorizontalAlignment="Stretch" Command="{Binding ManualMapCommand}" CommandParameter="MediaStop" AutomationProperties.Name="{DynamicResource MediaStop}">
+                                        <StackPanel Spacing="1">
+                                            <materialIcons:MaterialIcon Kind="Stop" Width="20" Height="20" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource MediaStop}" FontSize="12" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="keyBtn" Margin="2" Height="45" HorizontalAlignment="Stretch" Command="{Binding ManualMapCommand}" CommandParameter="VolumeMute" AutomationProperties.Name="{DynamicResource VolumeMute}">
+                                        <StackPanel Spacing="1">
+                                            <materialIcons:MaterialIcon Kind="VolumeOff" Width="20" Height="20" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource VolumeMute}" FontSize="12" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="keyBtn" Margin="2" Height="45" HorizontalAlignment="Stretch" Command="{Binding ManualMapCommand}" CommandParameter="VolumeDown" AutomationProperties.Name="{DynamicResource VolumeDown}">
+                                        <StackPanel Spacing="1">
+                                            <materialIcons:MaterialIcon Kind="VolumeMinus" Width="20" Height="20" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource VolumeDown}" FontSize="12" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="keyBtn" Margin="2" Height="45" HorizontalAlignment="Stretch" Command="{Binding ManualMapCommand}" CommandParameter="VolumeUp" AutomationProperties.Name="{DynamicResource VolumeUp}">
+                                        <StackPanel Spacing="1">
+                                            <materialIcons:MaterialIcon Kind="VolumePlus" Width="20" Height="20" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource VolumeUp}" FontSize="12" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
+                                </StackPanel>
                             </Viewbox>
 
                         </Panel>
@@ -537,7 +585,8 @@
                         <Panel>
                             <Grid ColumnDefinitions="290,*" Margin="0,8">
                                 <Border Grid.Column="0" Classes="inset">
-                                    <StackPanel Spacing="12">
+                                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0">
+                                    <StackPanel Spacing="12" Margin="0,0,10,0">
                                         <Button Classes="btn primary" Height="48" Command="{Binding ToggleMacroRecordingCommand}" HorizontalAlignment="Stretch">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <Ellipse Width="12" Height="12" Fill="#D41F2E" IsVisible="{Binding IsMacroRecording}">
@@ -570,6 +619,51 @@
                                             <TextBox Text="{Binding MacroFixedDelayMs}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
                                             <TextBlock Grid.Column="1" Classes="hint" Text="ms" VerticalAlignment="Center"/>
                                         </Grid>
+                                        <Button Classes="btn" IsEnabled="{Binding !IsMacroRecording}" HorizontalAlignment="Stretch">
+                                            <Button.Flyout>
+                                                <MenuFlyout Placement="RightEdgeAlignedTop" HorizontalOffset="10">
+                                                    <MenuItem Header="{DynamicResource MediaPreviousTrack}" Command="{Binding AddMacroMediaKeyCommand}" CommandParameter="MediaPreviousTrack">
+                                                        <MenuItem.Icon>
+                                                            <materialIcons:MaterialIcon Kind="SkipPrevious" Width="16" Height="16"/>
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <MenuItem Header="{DynamicResource MediaPlayPause}" Command="{Binding AddMacroMediaKeyCommand}" CommandParameter="MediaPlayPause">
+                                                        <MenuItem.Icon>
+                                                            <materialIcons:MaterialIcon Kind="PlayPause" Width="16" Height="16"/>
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <MenuItem Header="{DynamicResource MediaNextTrack}" Command="{Binding AddMacroMediaKeyCommand}" CommandParameter="MediaNextTrack">
+                                                        <MenuItem.Icon>
+                                                            <materialIcons:MaterialIcon Kind="SkipNext" Width="16" Height="16"/>
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <MenuItem Header="{DynamicResource MediaStop}" Command="{Binding AddMacroMediaKeyCommand}" CommandParameter="MediaStop">
+                                                        <MenuItem.Icon>
+                                                            <materialIcons:MaterialIcon Kind="Stop" Width="16" Height="16"/>
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <MenuItem Header="{DynamicResource VolumeMute}" Command="{Binding AddMacroMediaKeyCommand}" CommandParameter="VolumeMute">
+                                                        <MenuItem.Icon>
+                                                            <materialIcons:MaterialIcon Kind="VolumeOff" Width="16" Height="16"/>
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <MenuItem Header="{DynamicResource VolumeDown}" Command="{Binding AddMacroMediaKeyCommand}" CommandParameter="VolumeDown">
+                                                        <MenuItem.Icon>
+                                                            <materialIcons:MaterialIcon Kind="VolumeMinus" Width="16" Height="16"/>
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <MenuItem Header="{DynamicResource VolumeUp}" Command="{Binding AddMacroMediaKeyCommand}" CommandParameter="VolumeUp">
+                                                        <MenuItem.Icon>
+                                                            <materialIcons:MaterialIcon Kind="VolumePlus" Width="16" Height="16"/>
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                </MenuFlyout>
+                                            </Button.Flyout>
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <materialIcons:MaterialIcon Kind="PlayPause" Width="18" Height="18"/>
+                                                <TextBlock Text="{DynamicResource MacroAddMediaKey}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
                                         <Button Classes="btn danger" Command="{Binding ClearMacroCommand}" HorizontalAlignment="Stretch">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <materialIcons:MaterialIcon Kind="DeleteOutline" Width="18" Height="18"/>
@@ -591,6 +685,7 @@
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>
+                                    </ScrollViewer>
                                 </Border>
                                 <Border Grid.Column="1" Classes="inset" Margin="14,0,0,0">
                                     <Panel>
@@ -627,7 +722,8 @@
                                                                     BorderBrush="{DynamicResource BorderHighlightColor}"
                                                                     BorderThickness="1"
                                                                     CornerRadius="8"
-                                                                    Padding="6,3,2,3">
+                                                                    Padding="6,3,2,3"
+                                                                    ToolTip.Tip="{Binding Step.Target, Converter={StaticResource RemapTargetNameConverter}}">
                                                                 <Grid RowDefinitions="*,Auto">
                                                                     <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="0">
                                                                         <Grid Width="32" Height="32">

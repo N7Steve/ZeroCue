@@ -83,6 +83,7 @@ namespace ZeroCue.DataProbe.ViewModels
         public ICommand DeleteSavedMacroCommand { get; }
         public ICommand ClearMacroCommand { get; }
         public ICommand RemoveMacroStepCommand { get; }
+        public ICommand AddMacroMediaKeyCommand { get; }
         public ICommand OpenShiftModifierPickerCommand { get; }
         public ICommand CloseShiftModifierPickerCommand { get; }
         public ICommand AcceptShiftModifierCommand { get; }
@@ -1406,6 +1407,7 @@ namespace ZeroCue.DataProbe.ViewModels
             DeleteSavedMacroCommand = new RelayCommand<MacroDefinition>(DeleteSavedMacro);
             ClearMacroCommand = new RelayCommand(ClearMacro);
             RemoveMacroStepCommand = new RelayCommand<MacroStepViewModel>(RemoveMacroStep);
+            AddMacroMediaKeyCommand = new RelayCommand<string>(AddMacroMediaKey);
             AcceptRemapCommand = new RelayCommand(AcceptRemap);
             MapActionCommand = new RelayCommand<string>(HandleMapAction);
             ManualMapCommand = new RelayCommand<string>(HandleKeyPress);
@@ -3195,6 +3197,7 @@ namespace ZeroCue.DataProbe.ViewModels
             return target.StartsWith("Key", StringComparison.Ordinal)
                 || target.StartsWith("NumPad", StringComparison.Ordinal)
                 || target.StartsWith("Oem", StringComparison.Ordinal)
+                || MediaKeyTarget.IsMediaKey(target)
                 || IsFunctionKey(target)
                 || IsTopRowNumberKey(target)
                 || target is "Escape" or "Delete" or "Backspace" or "BackSpace" or "Tab"
@@ -3458,6 +3461,27 @@ namespace ZeroCue.DataProbe.ViewModels
             step.PropertyChanged -= MacroStep_PropertyChanged;
             MacroSteps.Remove(step);
             RebuildMacroFlow();
+
+            SaveCurrentMacro();
+        }
+
+        private void AddMacroMediaKey(string target)
+        {
+            if (IsMacroRecording || !MediaKeyTarget.IsMediaKey(target))
+            {
+                return;
+            }
+
+            var delayMs = MacroRecordFixedDelay ? MacroFixedDelayMs : MacroTap.DefaultDelayMs;
+            if (MacroSteps.Count > 0)
+            {
+                MacroSteps[^1].DelayMs = MacroTap.SeparatePreviousStep(MacroSteps[^1].DelayMs, delayMs);
+            }
+
+            foreach (var step in MacroTap.CreateKeyTap(target, delayMs))
+            {
+                AddMacroStepViewModel(step);
+            }
 
             SaveCurrentMacro();
         }

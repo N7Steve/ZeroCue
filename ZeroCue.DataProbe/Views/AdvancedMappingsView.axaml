@@ -4,9 +4,13 @@
              xmlns:models="using:ZeroCue.DataProbe.Models"
              xmlns:views="clr-namespace:ZeroCue.DataProbe.Views"
              xmlns:controls="using:ZeroCue.DataProbe.Controls"
+             xmlns:conv="using:ZeroCue.DataProbe.Converters"
              xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              x:Class="ZeroCue.DataProbe.Views.AdvancedMappingsView"
              x:DataType="vm:MainViewModel">
+    <UserControl.Resources>
+        <conv:RemapTargetNameConverter x:Key="RemapTargetNameConverter"/>
+    </UserControl.Resources>
     <UserControl.Styles>
         <Style Selector="Border.mappingRow">
             <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
@@ -97,7 +101,7 @@
                                                                             <materialIcons:MaterialIcon Grid.Column="2" Kind="{Binding IconKind}" Margin="6,0,0,0" Width="15" Height="15" Foreground="{Binding AccentBrush}"/>
                                                                             <TextBlock Grid.Column="3" Text="{Binding Label}" FontSize="12" Foreground="{DynamicResource TextSecondaryColor}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                                             <materialIcons:MaterialIcon Kind="ArrowRight" Width="14" Height="14" Foreground="{DynamicResource TextMutedColor}"/>
-                                                                            <Border Grid.Column="1" Classes="glyphChip" Width="40" Height="34" VerticalAlignment="Center"><Panel>
+                                                                            <Border Grid.Column="1" Classes="glyphChip" Width="40" Height="34" VerticalAlignment="Center" ToolTip.Tip="{Binding Target, Converter={StaticResource RemapTargetNameConverter}}"><Panel>
                                                                                 <Image Source="{Binding TargetIcon}" Width="28" Height="28" Stretch="Uniform" IsVisible="{Binding HasTargetIcon}"/>
                                                                                 <controls:GenericMappingIcon Text="{Binding TargetFallbackText}" Width="32" Height="28" CornerRadius="6" Padding="3" IsVisible="{Binding HasTargetFallback}"/>
                                                                                 <TextBlock Text="{Binding Target}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryColor}" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasTargetText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>

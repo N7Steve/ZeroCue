@@ -44,14 +44,7 @@ namespace ZeroCue.DataProbe.Converters
                 return null;
 
             var target = RemapConverterTargetResolver.GetTarget(name);
-            var targetDisplay = target switch
-            {
-                "Original" => LocalizationService.Get("Original"),
-                "Sin Mapeo" => LocalizationService.Get("Unmapped"),
-                _ when ToggleHoldTarget.IsToggleTarget(target) =>
-                    $"{LocalizationService.Get("ToggleHold")}: {ToggleHoldTarget.GetOutput(target)}",
-                _ => target
-            };
+            var targetDisplay = TargetDisplayName.Get(target);
 
             return target == "Original" || target == "Sin Mapeo"
                 ? $"{name} ({targetDisplay})"
@@ -178,6 +171,15 @@ namespace ZeroCue.DataProbe.Converters
 
             return isEmpty ? null : RemapContentConverter.BuildContent(string.Empty, target);
         }
+
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
+    }
+
+    /// <summary>Localized name of a raw remap target, used for tooltips.</summary>
+    public class RemapTargetNameConverter : IValueConverter
+    {
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => TargetDisplayName.Get(value as string);
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
     }

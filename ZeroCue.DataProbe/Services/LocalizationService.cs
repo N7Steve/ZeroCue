@@ -44,7 +44,7 @@ namespace ZeroCue.DataProbe.Services
             ["RgbBrightness"] = "Brightness",
             ["Deadzones"] = "Deadzones",
             ["MacroEmptyTitle"] = "No steps recorded",
-            ["MacroEmptyHint"] = "Start recording, then press keys, mouse buttons or controller buttons.",
+            ["MacroEmptyHint"] = "Start recording, then press keys, mouse buttons or controller buttons. Media keys can be added from the list.",
             ["StandardLayerName"] = "Standard layer",
             ["ShiftLayerName"] = "Shift layer",
             ["TriggerCurveCustomDescription"] = "Drag the points to shape your own response.",
@@ -347,7 +347,15 @@ namespace ZeroCue.DataProbe.Services
             ["MacroRecordFixedDelay"] = "Record fixed delay",
             ["TriggerOutputScrollHint"] = "Scroll to change output percentage",
             ["ToggleHold"] = "Toggle hold",
-            ["ToggleHoldDescription"] = "Press once to hold the output down, press again to release it."
+            ["ToggleHoldDescription"] = "Press once to hold the output down, press again to release it.",
+            ["MediaPlayPause"] = "Play / Pause",
+            ["MediaNextTrack"] = "Next track",
+            ["MediaPreviousTrack"] = "Previous track",
+            ["MediaStop"] = "Stop",
+            ["VolumeMute"] = "Mute",
+            ["VolumeDown"] = "Volume down",
+            ["VolumeUp"] = "Volume up",
+            ["MacroAddMediaKey"] = "Add media key"
         };
 
         private static readonly Dictionary<string, string> SpanishStrings = new()
@@ -379,7 +387,7 @@ namespace ZeroCue.DataProbe.Services
             ["RgbBrightness"] = "Brillo",
             ["Deadzones"] = "Zonas muertas",
             ["MacroEmptyTitle"] = "Sin pasos grabados",
-            ["MacroEmptyHint"] = "Inicia la grabación y pulsa teclas, botones del ratón o del mando.",
+            ["MacroEmptyHint"] = "Inicia la grabación y pulsa teclas, botones del ratón o del mando. Las teclas multimedia se añaden desde la lista.",
             ["StandardLayerName"] = "Capa estándar",
             ["ShiftLayerName"] = "Capa Shift",
             ["TriggerCurveCustomDescription"] = "Arrastra los puntos para crear tu propia respuesta.",
@@ -682,7 +690,15 @@ namespace ZeroCue.DataProbe.Services
             ["MacroRecordFixedDelay"] = "Grabar con delay fijo",
             ["TriggerOutputScrollHint"] = "Desplaza para cambiar el porcentaje de salida",
             ["ToggleHold"] = "Mantener fijo",
-            ["ToggleHoldDescription"] = "Pulsa una vez para dejar la salida pulsada y otra vez para soltarla."
+            ["ToggleHoldDescription"] = "Pulsa una vez para dejar la salida pulsada y otra vez para soltarla.",
+            ["MediaPlayPause"] = "Reproducir / Pausar",
+            ["MediaNextTrack"] = "Pista siguiente",
+            ["MediaPreviousTrack"] = "Pista anterior",
+            ["MediaStop"] = "Detener",
+            ["VolumeMute"] = "Silenciar",
+            ["VolumeDown"] = "Bajar volumen",
+            ["VolumeUp"] = "Subir volumen",
+            ["MacroAddMediaKey"] = "Añadir tecla multimedia"
         };
 
         public static void SetLanguage(string? languageCode)

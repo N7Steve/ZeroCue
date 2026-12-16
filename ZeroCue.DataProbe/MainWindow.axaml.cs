@@ -163,7 +163,7 @@ public partial class MainWindow : Window
         {
             if (vm.IsMacroRecording)
             {
-                vm.RecordMacroKeyboardEvent(ToMacroKeyName(e.Key), true);
+                vm.RecordMacroKeyboardEvent(MacroKeyNames.FromKey(e.Key), true);
                 e.Handled = true;
                 return;
             }
@@ -187,7 +187,7 @@ public partial class MainWindow : Window
     {
         if (DataContext is MainViewModel vm && vm.IsRemapping && vm.IsMacroRecording)
         {
-            vm.RecordMacroKeyboardEvent(ToMacroKeyName(e.Key), false);
+            vm.RecordMacroKeyboardEvent(MacroKeyNames.FromKey(e.Key), false);
             e.Handled = true;
         }
     }
@@ -257,38 +257,6 @@ public partial class MainWindow : Window
             PointerUpdateKind.XButton2Pressed when isDown => "MouseX2",
             PointerUpdateKind.XButton2Released when !isDown => "MouseX2",
             _ => string.Empty
-        };
-    }
-
-    private static string ToMacroKeyName(Avalonia.Input.Key key)
-    {
-        var keyName = key.ToString();
-        if (keyName.Length == 1 && char.IsLetter(keyName[0]))
-        {
-            return $"Key{char.ToUpperInvariant(keyName[0])}";
-        }
-
-        return keyName switch
-        {
-            "D0" or "D1" or "D2" or "D3" or "D4" or "D5" or "D6" or "D7" or "D8" or "D9" => keyName,
-            "NumPad0" or "NumPad1" or "NumPad2" or "NumPad3" or "NumPad4" or "NumPad5" or "NumPad6" or "NumPad7" or "NumPad8" or "NumPad9" => keyName,
-            "LeftShift" or "RightShift" or "LeftCtrl" or "RightCtrl" or "LeftAlt" or "RightAlt" => keyName,
-            "Return" => "Return",
-            "Escape" => "Escape",
-            "Back" => "Backspace",
-            "Space" => "Space",
-            "Tab" => "Tab",
-            "Delete" => "Delete",
-            "Insert" => "Insert",
-            "Home" => "Home",
-            "End" => "End",
-            "PageUp" => "PageUp",
-            "PageDown" => "PageDown",
-            "Up" => "Up",
-            "Down" => "Down",
-            "Left" => "Left",
-            "Right" => "Right",
-            _ => keyName
         };
     }
 

@@ -307,6 +307,9 @@ namespace ZeroCue.DataProbe.Services
             if (mapping.StartsWith("Action:LoadProfile"))
                 return "Icon:AccountSwitch";
 
+            if (MediaKeyTarget.Find(mapping) is { } mediaKey)
+                return $"Icon:{mediaKey.IconKind}";
+
             return Normalize(mapping) switch
             {
                 "Paddle_L4" => "L4",
@@ -354,8 +357,8 @@ namespace ZeroCue.DataProbe.Services
                 "Insert" => "Ins",
                 "PageUp" => "PgUp",
                 "PageDown" => "PgDn",
-                "OemTilde" => "`",
-                "OemOpenBrackets" => "[",
+                "OemTilde" or "Oem3" => "`",
+                "OemOpenBrackets" or "Oem4" => "[",
                 "OemCloseBrackets" => "]",
                 "OemPipe" => "\\",
                 "OemSemicolon" => ";",
@@ -363,6 +366,12 @@ namespace ZeroCue.DataProbe.Services
                 "OemComma" => ",",
                 "OemPeriod" => ".",
                 "OemQuestion" => "/",
+                "OemPlus" => "+",
+                "OemMinus" => "-",
+                "OemBackslash" => "<",
+                "PrintScreen" => "PrtSc",
+                "Scroll" => "ScrLk",
+                "Pause" => "Pause",
                 "Decimal" or "NumpadDecimal" => ".",
                 "KeyUp" => "Up",
                 "KeyDown" => "Dn",

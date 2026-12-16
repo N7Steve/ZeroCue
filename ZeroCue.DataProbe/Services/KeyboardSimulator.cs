@@ -308,6 +308,26 @@ namespace ZeroCue.DataProbe.Services
                 "OEMCOMMA" => 0xBC,
                 "OEMPERIOD" => 0xBE,
                 "OEMQUESTION" => 0xBF,
+                // Not on the mapping keyboard, but the macro recorder captures them. Oem3 and
+                // Oem4 are what older builds recorded for OemTilde and OemOpenBrackets.
+                "OEM3" => 0xC0,
+                "OEM4" => 0xDB,
+                "OEM8" => 0xDF,
+                "OEMPLUS" => 0xBB,
+                "OEMMINUS" => 0xBD,
+                "OEMBACKSLASH" => 0xE2,
+                "PRINTSCREEN" => 0x2C,
+                "SCROLL" => 0x91,
+                "PAUSE" => 0x13,
+                "APPS" => 0x5D,
+                // Media keys (names listed in MediaKeyTarget).
+                "VOLUMEMUTE" => 0xAD,
+                "VOLUMEDOWN" => 0xAE,
+                "VOLUMEUP" => 0xAF,
+                "MEDIANEXTTRACK" => 0xB0,
+                "MEDIAPREVIOUSTRACK" => 0xB1,
+                "MEDIASTOP" => 0xB2,
+                "MEDIAPLAYPAUSE" => 0xB3,
                 _ => 0
             };
         }

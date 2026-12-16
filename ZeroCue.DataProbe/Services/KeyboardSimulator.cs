@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace ZeroCue.DataProbe.Services
@@ -7,6 +8,18 @@ namespace ZeroCue.DataProbe.Services
     {
         [DllImport("user32.dll", SetLastError = true)]
         private static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
+
+        [DllImport("user32.dll", EntryPoint = "MapVirtualKeyExW")]
+        private static extern uint MapVirtualKeyEx(uint uCode, uint uMapType, IntPtr dwhkl);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetKeyboardLayout(uint idThread);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, IntPtr lpdwProcessId);
 
         [StructLayout(LayoutKind.Sequential)]
         private struct INPUT
@@ -54,7 +67,7 @@ namespace ZeroCue.DataProbe.Services
 
         private const uint INPUT_KEYBOARD = 1;
         private const uint INPUT_MOUSE = 0;
-        private const uint KEYEVENTF_KEYUP = 0x0002;
+        private const uint MAPVK_VK_TO_VSC_EX = 4;
         private const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
         private const uint MOUSEEVENTF_LEFTUP = 0x0004;
         private const uint MOUSEEVENTF_RIGHTDOWN = 0x0008;
@@ -68,6 +81,9 @@ namespace ZeroCue.DataProbe.Services
         private const uint XBUTTON2 = 0x0002;
         private const int WHEEL_DELTA = 120;
 
+        private static readonly KeyEventComposer KeyEvents = new(ResolveScanCode);
+        private static readonly SendInputFailureLimiter FailureLimiter = new(TimeSpan.FromSeconds(30));
+
         public static void KeyDown(string keyName)
         {
             if (TryMouseButton(keyName, true)) return;
@@ -75,19 +91,7 @@ namespace ZeroCue.DataProbe.Services
             ushort vk = GetVirtualKey(keyName);
             if (vk == 0) return;
 
-            INPUT input = new INPUT
-            {
-                type = INPUT_KEYBOARD,
-                U = new InputUnion
-                {
-                    ki = new KEYBDINPUT
-                    {
-                        wVk = vk,
-                        dwFlags = 0
-                    }
-                }
-            };
-            SendInput(1, new[] { input }, Marshal.SizeOf(typeof(INPUT)));
+            SendKey(KeyEvents.Down(vk));
         }
 
         public static void KeyUp(string keyName)
@@ -97,19 +101,53 @@ namespace ZeroCue.DataProbe.Services
             ushort vk = GetVirtualKey(keyName);
             if (vk == 0) return;
 
-            INPUT input = new INPUT
+            SendKey(KeyEvents.Up(vk));
+        }
+
+        private static void SendKey(KeyEvent key)
+        {
+            Send(new INPUT
             {
                 type = INPUT_KEYBOARD,
                 U = new InputUnion
                 {
                     ki = new KEYBDINPUT
                     {
-                        wVk = vk,
-                        dwFlags = KEYEVENTF_KEYUP
+                        wVk = key.VirtualKey,
+                        wScan = key.ScanCode,
+                        dwFlags = key.Flags
                     }
                 }
-            };
-            SendInput(1, new[] { input }, Marshal.SizeOf(typeof(INPUT)));
+            });
+        }
+
+        /// <summary>Scan code in the layout of the foreground window, the one receiving the key.</summary>
+        private static uint ResolveScanCode(ushort virtualKey)
+        {
+            // Thread 0, when there is no foreground window, means the calling thread.
+            uint threadId = GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero);
+            IntPtr layout = GetKeyboardLayout(threadId);
+            if (layout == IntPtr.Zero)
+            {
+                layout = GetKeyboardLayout(0);
+            }
+
+            return MapVirtualKeyEx(virtualKey, MAPVK_VK_TO_VSC_EX, layout);
+        }
+
+        private static void Send(INPUT input)
+        {
+            if (SendInput(1, new[] { input }, Marshal.SizeOf<INPUT>()) == 1)
+            {
+                return;
+            }
+
+            // Windows does not report input blocked by UIPI (an elevated foreground app) here.
+            int error = Marshal.GetLastPInvokeError();
+            if (FailureLimiter.ShouldReport(Stopwatch.GetElapsedTime(0), out int failures))
+            {
+                ZeroCueLog.InputMapping($"[INPUT] SendInput failed error={error} failures={failures}.");
+            }
         }
 
         public static void Pulse(string inputName)
@@ -165,7 +203,7 @@ namespace ZeroCue.DataProbe.Services
 
         private static void SendMouse(uint flags, uint mouseData)
         {
-            INPUT input = new INPUT
+            Send(new INPUT
             {
                 type = INPUT_MOUSE,
                 U = new InputUnion
@@ -176,8 +214,7 @@ namespace ZeroCue.DataProbe.Services
                         dwFlags = flags
                     }
                 }
-            };
-            SendInput(1, new[] { input }, Marshal.SizeOf(typeof(INPUT)));
+            });
         }
 
         internal static ushort GetVirtualKey(string keyName)

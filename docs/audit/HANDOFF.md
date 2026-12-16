@@ -134,7 +134,7 @@ Petición de un usuario: G5 → pulsar una vez deja F pulsada, pulsar otra vez l
 - UI: casilla «Mantener fijo» en el pie del diálogo de remapeo (pestañas mando/teclado/ratón) y
   candado en la vista del mando y en mapeos avanzados.
 - IN-6 parcial: `KeyboardSimulator` ya resuelve F1–F24 y `LeftShift/RightShift/LeftCtrl/...`
-  (antes no enviaban nada). Siguen faltando scan codes y la tecla extendida.
+  (antes no enviaban nada). Scan codes y tecla extendida: ver el punto de IN-6 más abajo.
 - Sin cambio de esquema de perfil (el target es un string más).
 - Instalación local permanente: `scripts/install-local.ps1` (en `%LOCALAPPDATA%\Programs\ZeroCue`;
   ver AGENTS.md). `zerocue.exe --exit` cierra la instancia abierta por la vía normal de salida.
@@ -194,13 +194,11 @@ qué hacer → criterio de aceptación.
    - **Qué hacer:** sacar el cálculo de gestos fuera del condicional. `SubmitVirtualOutput` ya
      gestiona `_xbox == null`.
 
-4. **IN-6: `SendInput` solo con VK.**
-   - **Problema:** `KeyboardSimulator.cs` no envía scan codes ni el flag de tecla extendida, no
-     tiene F1-F12 e ignora el valor de retorno (UIPI).
-   - **Qué hacer:** usar `KEYEVENTF_SCANCODE` con `MapVirtualKey(vk, MAPVK_VK_TO_VSC_EX)`, añadir el
-     flag extendido para flechas, Ins/Supr/Inicio/Fin/RePág/AvPág, Ctrl y Alt derechos y Num /, y
-     loguear los fallos.
-   - **Aceptación:** test de la tabla VK → scan code y teclas extendidas.
+4. **IN-6: hecho en código, pendiente de validar en juegos (issue #8).**
+   - `KeyEventComposer` envía VK + scan code + flag extendido. No se usa `KEYEVENTF_SCANCODE`:
+     cambiaría los dígitos del numpad con BloqNum apagado. El «up» repite el scan code del «down».
+   - Los fallos de `SendInput` se registran (máximo uno cada 30 s). Windows no informa del bloqueo
+     por UIPI en ese retorno, así que un juego elevado sigue sin detectarse.
 
 5. **IN-7: estado de los gestos separado por capa de Shift.**
    - **Problema:** `ScufDeviceService.RemapGestures.cs` (`GetGestureStateKey`, `UpdateShiftHeld`).

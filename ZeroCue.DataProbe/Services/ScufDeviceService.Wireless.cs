@@ -115,6 +115,7 @@ namespace ZeroCue.DataProbe.Services
                     result.Transport == null ||
                     result.SessionController == null)
                 {
+                    _controllerSilentOnReceiver = result.HandshakeFailure == WirelessHandshakeFailure.ControllerSilent;
                     if (!canceledForWiredUsb)
                     {
                         SetWaitingForControllerStatus();
@@ -163,6 +164,7 @@ namespace ZeroCue.DataProbe.Services
 
                 IsConnected = true;
                 IsConnecting = false;
+                _controllerSilentOnReceiver = false;
                 ConnectionKind = ScufConnectionKind.Wireless;
                 TransportName = "Wireless WinUSB";
                 SetConnectionStatus(

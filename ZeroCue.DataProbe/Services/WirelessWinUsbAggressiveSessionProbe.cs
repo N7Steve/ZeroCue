@@ -18,6 +18,7 @@ namespace ZeroCue.DataProbe.Services
         public string? DevicePath { get; init; }
         public string? FailureStage { get; init; }
         public string? Error { get; init; }
+        public WirelessHandshakeFailure HandshakeFailure { get; init; }
         public string? LogPath { get; init; }
         public WirelessDongleWinUsbTransport? Transport { get; init; }
         public WirelessSessionController? SessionController { get; init; }
@@ -56,6 +57,7 @@ namespace ZeroCue.DataProbe.Services
         private readonly string? _logPath;
         private int _heartbeatOkCount;
         private int _heartbeatFailCount;
+        private WirelessHandshakeFailure _handshakeFailure;
 
         public WirelessWinUsbAggressiveSessionProbe(
             Action<string> logger,
@@ -112,6 +114,7 @@ namespace ZeroCue.DataProbe.Services
                 {
                     ct.ThrowIfCancellationRequested();
                     failureStage = "EnumerateWinUsb";
+                    _handshakeFailure = WirelessHandshakeFailure.None;
                     enumerationAttempts++;
                     Log($"Enumeration loop elapsedMs={globalSw.ElapsedMilliseconds} enumerationAttempts={enumerationAttempts}/{MaxEnumerationAttempts} handshakeAttempts={attempts}/{MaxAttempts}");
 
@@ -358,7 +361,9 @@ namespace ZeroCue.DataProbe.Services
                         ? "Max bounded WinUSB enumeration attempts reached."
                         : "Global aggressive WinUSB timeout reached.";
                 Log($"WirelessWinUsbAggressiveSessionProbe failed: {error}");
-                Log("Recommendation: use ZeroCue receiver driver restoration for the exact detected identity (VID_1B1C PID_3A08/PID_3A09 or experimental VID_2E95 PID_434E/PID_5046) and restart Windows if the receiver keeps reenumerating badly.");
+                Log(_handshakeFailure == WirelessHandshakeFailure.ControllerSilent
+                    ? "Recommendation: the receiver and its WinUSB driver answer correctly; reinstalling drivers will not help. Check that the controller is on, in wireless mode and paired with this receiver."
+                    : "Recommendation: use ZeroCue receiver driver restoration for the exact detected identity (VID_1B1C PID_3A08/PID_3A09 or experimental VID_2E95 PID_434E/PID_5046) and restart Windows if the receiver keeps reenumerating badly.");
 
                 return new WirelessWinUsbAggressiveSessionProbeResult
                 {
@@ -366,6 +371,7 @@ namespace ZeroCue.DataProbe.Services
                     PipesFound = pipesFound,
                     FailureStage = failureStage,
                     Error = error,
+                    HandshakeFailure = _handshakeFailure,
                     LogPath = _logPath
                 };
             }
@@ -419,6 +425,8 @@ namespace ZeroCue.DataProbe.Services
                     Log($"REPLAY ACK timeout index={i:D3} allowTimeout={report.AllowTimeout} error={ex.Message}");
                     if (!report.AllowTimeout)
                     {
+                        _handshakeFailure = WirelessHandshakeDiagnosis.Classify(report);
+                        Log(WirelessHandshakeDiagnosis.Describe(report, i, reports.Count));
                         return false;
                     }
                 }

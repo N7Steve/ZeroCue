@@ -15,6 +15,7 @@ internal sealed class FakeDriverSystem : IDriverSystem
     public bool CorsairStopped { get; private set; }
     public bool CorsairRestored { get; private set; }
     public int DeleteDriverExitCode { get; set; }
+    public int RemoveDeviceExitCode { get; set; }
 
     /// <summary>UpdateDriver assigns WinUSB but leaves the node DN_NEED_RESTART (an app held it open).</summary>
     public bool UpdateLeavesRestartPending { get; set; }
@@ -39,6 +40,40 @@ internal sealed class FakeDriverSystem : IDriverSystem
         var device = new PnpDevice(instanceId, vid, pid, mi, true, service, inf, problem, 0, parent, null, status);
         Devices.Add(device);
         return device;
+    }
+
+    /// <summary>A node Windows remembers but that is not connected now.</summary>
+    public void AddDisconnectedDevice(string instanceId, string? service, string? inf = null)
+    {
+        var device = AddDevice(instanceId, service, inf);
+        Devices[Devices.IndexOf(device)] = device with { IsPresent = false };
+    }
+
+    public void Unplug(string instanceId)
+    {
+        int index = Devices.FindIndex(device => device.InstanceId == instanceId);
+        Devices[index] = Devices[index] with { IsPresent = false };
+    }
+
+    /// <summary>
+    /// Windows behaviour on arrival: a remembered node keeps its driver; an unknown one
+    /// gets the staged package that matches its hardware ID, or the inbox HID driver.
+    /// </summary>
+    public void Plug(string instanceId)
+    {
+        int index = Devices.FindIndex(device => device.InstanceId == instanceId);
+        if (index >= 0)
+        {
+            Devices[index] = Devices[index] with { IsPresent = true };
+            return;
+        }
+
+        var device = AddDevice(instanceId, "HidUsb", "input.inf");
+        var staged = Infs.FirstOrDefault(pair => pair.Value.HardwareKeys.Contains(device.HardwareKey)).Key;
+        if (staged != null)
+        {
+            Devices[Devices.IndexOf(device)] = device with { Service = "WinUSB", DriverInfPath = staged };
+        }
     }
 
     public void AddInf(string name, string content) => Infs[name] = InfClassifier.Parse(content);
@@ -96,6 +131,13 @@ internal sealed class FakeDriverSystem : IDriverSystem
         switch (arguments[0])
         {
             case "/remove-device":
+                if (RemoveDeviceExitCode is not (0 or 3010))
+                {
+                    return Task.FromResult(new ProcessOutcome(RemoveDeviceExitCode, false, "Failed to remove device."));
+                }
+
+                // Removing a disconnected node makes Windows forget it completely.
+                Devices.RemoveAll(device => device.InstanceId == arguments[1] && !device.IsPresent);
                 for (int i = 0; i < Devices.Count; i++)
                 {
                     if (Devices[i].InstanceId == arguments[1])

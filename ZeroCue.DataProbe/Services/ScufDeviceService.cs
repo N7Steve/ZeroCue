@@ -353,12 +353,15 @@ namespace ZeroCue.DataProbe.Services
             StatusDetail = detail;
         }
 
+        /// <summary>The last wireless attempt reached the receiver, but the controller never answered.</summary>
+        private volatile bool _controllerSilentOnReceiver;
+
         private void SetWaitingForControllerStatus()
         {
             SetConnectionStatus(
                 ConnectionStatusState.ReceiverOnly,
                 LocalizationService.Get("StatusWaitingController"),
-                LocalizationService.Get("StatusConnectControllerHint"));
+                LocalizationService.Get(_controllerSilentOnReceiver ? "StatusControllerSilentHint" : "StatusConnectControllerHint"));
         }
 
         private void BeginWirelessHandshakeStatus()

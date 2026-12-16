@@ -133,7 +133,9 @@ variant in one operation. For V2 this means the base `3A08` packages for `MI_04`
 and `MI_03` plus the whole-device active `3A09` package. The base and active PID
 states are mutually exclusive, so an absent binding is accepted only when its
 exact ZeroCue WinUSB package is staged in the Driver Store; every binding that
-is currently present must actually report the WinUSB service. iCUE and the
+is currently present must actually report the WinUSB service. If Windows still
+remembers a disconnected receiver interface on another driver, ZeroCue removes
+that exact device record so the staged package is selected when it reconnects. iCUE and the
 Corsair services are stopped during the operation and only the ones that were
 running before are started again; iCUE is relaunched without administrator
 rights. A result of "reboot required" is reported as such, not as a failure.

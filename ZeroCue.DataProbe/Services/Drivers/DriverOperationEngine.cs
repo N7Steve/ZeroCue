@@ -127,6 +127,11 @@ namespace ZeroCue.DataProbe.Services.Drivers
                     await EnsureBindingAsync(variant, binding, allowAbsent, usedPackages, result, ct);
                 }
 
+                if (allowAbsent)
+                {
+                    await ForgetStaleDisconnectedNodesAsync(variant, bindings, result, ct);
+                }
+
                 // Replacing MI_00 (or a PID transition) can re-enumerate the composite device
                 // and displace bindings that were ready a moment ago. Converge once more.
                 var pending = bindings.Where(binding => !IsBindingSatisfied(variant, binding, allowAbsent)).ToArray();
@@ -380,6 +385,55 @@ namespace ZeroCue.DataProbe.Services.Drivers
             }
 
             _log($"{binding.Name}: not ready after three attempts.");
+        }
+
+        /// <summary>
+        /// A staged package only reaches devices Windows has never seen: a remembered node
+        /// keeps its previous driver when it reconnects. The receiver state that is not
+        /// connected now (3A08 while the controller is off) would therefore come back on
+        /// HID, so its stale nodes are forgotten and Windows selects the staged package.
+        /// </summary>
+        private async Task ForgetStaleDisconnectedNodesAsync(
+            DriverVariant variant,
+            IReadOnlyList<DriverBinding> bindings,
+            DriverOperationResult result,
+            CancellationToken ct)
+        {
+            PnpDevice[] FindStaleNodes() => _system.GetDevices(new[] { variant.VendorId }, includePhantoms: true)
+                .Where(device => !device.IsPresent &&
+                    device.Service != null &&
+                    !device.IsWinUsb &&
+                    bindings.Any(binding => binding.Matches(device, variant.VendorId) && FindStagedPackage(binding.HardwareKey(variant.VendorId)) != null))
+                .ToArray();
+
+            var stale = FindStaleNodes();
+            if (stale.Length == 0)
+            {
+                return;
+            }
+
+            foreach (var node in stale)
+            {
+                // The receiver can change state at any moment; connected nodes are bound, not removed.
+                if (FindStaleNodes().All(candidate => candidate.InstanceId != node.InstanceId))
+                {
+                    continue;
+                }
+
+                var remove = await _system.RunAsync("pnputil.exe", new[] { "/remove-device", node.InstanceId }, PnpUtilTimeout, ct);
+                _log($"Forget disconnected node {node} exit={remove.ExitCode?.ToString() ?? "<none>"}.");
+                LogTail($"remove-device {node.InstanceId}", remove.Output);
+            }
+
+            // Covers a node that connected while it was being removed.
+            _system.Rescan();
+
+            var remaining = FindStaleNodes();
+            if (remaining.Length > 0)
+            {
+                _log($"Disconnected nodes still on their previous driver: {string.Join(" | ", remaining.Select(node => node.ToString()))}.");
+                result.Warnings.Add("Windows still remembers the previous driver for the linked receiver state. Install the receiver driver again with the controller turned on.");
+            }
         }
 
         private async Task<bool> WaitForBindingAsync(DriverVariant variant, DriverBinding binding, bool allowAbsent, TimeSpan timeout, CancellationToken ct)

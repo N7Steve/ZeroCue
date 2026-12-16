@@ -149,6 +149,7 @@ namespace ZeroCue.DataProbe.Services
             if (!string.Equals(signature, _lastPresenceSignature, StringComparison.Ordinal))
             {
                 _lastPresenceSignature = signature;
+                _controllerSilentOnReceiver = false;
                 LogInput($"[DETECT] Presence: {signature}");
             }
 

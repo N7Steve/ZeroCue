@@ -1,4 +1,5 @@
 using ZeroCue.DataProbe.Services.Drivers;
+using ZeroCue.DataProbe.Services.Pnp;
 using Xunit;
 
 namespace ZeroCue.Tests.Drivers;
@@ -35,6 +36,71 @@ public class DriverOperationEngineTests
         Assert.Contains("oem55.inf", result.OwnedPackages);
         Assert.True(system.CorsairStopped && system.CorsairRestored);
         Assert.True(result.IcueWasRunning);
+    }
+
+    private const string BaseReceiverParent = @"USB\VID_1B1C&PID_3A08\1E03B15300050217";
+    private const string BaseReceiverMi00 = @"USB\VID_1B1C&PID_3A08&MI_00\7&2AB3E7C1&0&0000";
+    private const string BaseReceiverMi03 = @"USB\VID_1B1C&PID_3A08&MI_03\7&2AB3E7C1&0&0003";
+    private const string BaseReceiverMi04 = @"USB\VID_1B1C&PID_3A08&MI_04\7&2AB3E7C1&0&0004";
+
+    /// <summary>Receiver used with iCUE, then the driver installed while the controller is off.</summary>
+    private static FakeDriverSystem ReceiverUsedWithIcueAndControllerOff()
+    {
+        var system = new FakeDriverSystem();
+        system.AddDevice(ActiveReceiver, "HidUsb", "input.inf");
+        system.AddDisconnectedDevice(BaseReceiverParent, "usbccgp", "usb.inf");
+        system.AddDisconnectedDevice(BaseReceiverMi00, "usbaudio", "wdma_usb.inf");
+        system.AddDisconnectedDevice(BaseReceiverMi03, "HidUsb", "input.inf");
+        system.AddDisconnectedDevice(BaseReceiverMi04, "HidUsb", "input.inf");
+        StageReceiverPackages(system);
+        return system;
+    }
+
+    [Fact]
+    public async Task Install_with_the_controller_off_leaves_the_connected_receiver_state_usable()
+    {
+        // Issue #11: the receiver enumerates as 3A09 while the controller is off and as
+        // 3A08 once it links. Windows remembered the 3A08 interfaces on the HID driver.
+        var system = ReceiverUsedWithIcueAndControllerOff();
+
+        var result = await CreateEngine(system).InstallAsync(DriverTarget.Receiver, CancellationToken.None);
+        system.Unplug(ActiveReceiver);
+        foreach (var node in new[] { BaseReceiverParent, BaseReceiverMi00, BaseReceiverMi03, BaseReceiverMi04 })
+        {
+            system.Plug(node);
+        }
+
+        Assert.Equal(DriverOperationStatus.Success, result.Status);
+        var receiver = ScufPresenceSnapshot.Evaluate(system.GetDevices(DriverCatalog.AllVendorIds)).Receiver;
+        Assert.Equal(0x3A08, receiver?.ProductId);
+        Assert.Equal(ScufDeviceReadiness.Ready, receiver?.Readiness);
+    }
+
+    [Fact]
+    public async Task Install_forgets_only_disconnected_managed_interfaces_on_another_driver()
+    {
+        var system = ReceiverUsedWithIcueAndControllerOff();
+        system.AddDisconnectedDevice(@"USB\VID_1B1C&PID_3A08&MI_04\7&OTHERPORT&0&0004", "WinUSB", "oem32.inf");
+        system.AddDisconnectedDevice(@"USB\VID_1B1C&PID_3A05&MI_04\6&1&0&0004", "HidUsb", "input.inf");
+        system.AddDisconnectedDevice(@"USB\VID_1B1C&PID_1BA6&MI_04\7&1&0&0004", "HidUsb", "input.inf");
+
+        await CreateEngine(system).InstallAsync(DriverTarget.Receiver, CancellationToken.None);
+
+        Assert.Equal(
+            new[] { $"pnputil.exe /remove-device {BaseReceiverMi03}", $"pnputil.exe /remove-device {BaseReceiverMi04}" },
+            system.Commands.Where(command => command.Contains("/remove-device")).OrderBy(command => command));
+    }
+
+    [Fact]
+    public async Task Install_warns_when_a_remembered_interface_cannot_be_forgotten()
+    {
+        var system = ReceiverUsedWithIcueAndControllerOff();
+        system.RemoveDeviceExitCode = 5;
+
+        var result = await CreateEngine(system).InstallAsync(DriverTarget.Receiver, CancellationToken.None);
+
+        Assert.Equal(DriverOperationStatus.SuccessWithWarnings, result.Status);
+        Assert.Contains(result.Warnings, warning => warning.Contains("controller turned on", StringComparison.Ordinal));
     }
 
     [Fact]

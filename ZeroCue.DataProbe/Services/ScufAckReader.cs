@@ -169,6 +169,9 @@ namespace ZeroCue.DataProbe.Services
                 throw new TimeoutException($"Timeout esperando ACK para Opcode 0x{expectedOpcode:X2}");
             }
 
+            // Cancellation can also land between two reads, where nothing throws.
+            ct.ThrowIfCancellationRequested();
+
             _transport.LogTransport($"TIMEOUT esperando ACK para Opcode 0x{expectedOpcode:X2}");
             throw new TimeoutException($"Timeout esperando ACK para Opcode 0x{expectedOpcode:X2}");
         }

@@ -51,6 +51,10 @@ Do not create new portable copies on the Desktop; uninstall is `uninstall.ps1` i
 - `Services/ScufDeviceService*.cs` — singleton device service split in partials:
   connection loop (`.Usb.cs`), wireless session (`.Wireless.cs`, `.WirelessInput.cs`),
   remapping/gestures/macros (`.RemapGestures.cs`), ViGEm/rumble (`.Emulation.cs`), profiles.
+  `.DeviceSettings.cs` holds the per-session work (settings, lighting effects, telemetry).
+- `Services/Protocol/` — commands, properties, firmware curves and D-pad decoding. What each byte
+  means, and how sure we are, is in `docs/scuf-protocol.md`: read it before touching device commands.
+- `Services/Lighting/` — host-side lighting effects.
 - `Services/WirelessDongleWinUsbTransport.cs` + `WinUsbInterop.cs` — WinUSB transport.
 - `ViewModels/MainViewModel.cs` — the (oversized) main view model.
 - `docs/audit/` — technical audit and the phased refactor plan. Read it before structural work.

@@ -157,6 +157,30 @@ Petición de un usuario: G5 → pulsar una vez deja F pulsada, pulsar otra vez l
   mando (esperado `3A08 … readiness=Ready` y conexión).
 - `ScufAckReader`: una cancelación entre dos lecturas ya no se notifica como timeout (test inestable).
 
+### 1.6 Protocolo descifrado y mejoras a partir de OpenLinkHub, publicadas en `v0.1.0-alpha.22` (16/12/2026)
+
+Significado de cada comando y nivel de certeza: `docs/scuf-protocol.md`. OpenLinkHub es GPL-3: se usan
+datos del protocolo, nunca su código.
+
+- **Curvas del firmware:** el «G5 fake mapping» escribía en el mando las curvas y zonas muertas de la
+  captura de iCUE. Ahora `AnalogConfiguration.Neutral` deja respuesta lineal y la app hace todo el ajuste.
+  Los replays por cable e inalámbrico ya no escriben esos valores ni desactivan el apagado automático.
+- **Perfiles, formato 4:** los perfiles anteriores con zona muerta interior menor del 8 % suben al 8 %
+  (era la que aplicaba el firmware sin decirlo). Exportar un perfil de formato 1 o 2 ya no falla.
+- **Refresco de 45 s (USB-9):** lee el modo del mando y solo reescribe si salió del modo software.
+- **Enlace de radio:** antes del handshake se pregunta al receptor si hay un mando enlazado
+  (`WirelessLinkGate`; uno de cada 6 intentos se hace completo por seguridad).
+- **Telemetría:** batería, carga y firmware (`ControllerTelemetryMonitor`, cada 60 s y por eventos). Cierra AR-15.
+- **D-pad con diagonales** (IN-8 / R12) en cable e inalámbrico, con `DPadHat`.
+- **Nuevo en la interfaz:** apagado por inactividad, fuerza por motor, efectos RGB (por el receptor a 5 fps)
+  y stick como ratón.
+- **Trabajo de sesión:** `ScufDeviceService.DeviceSettings.cs`; `Disconnect` lo cancela y lo espera antes de
+  cerrar el transporte.
+- **Visto con el receptor V2 (16/12, 23:52):** enlace `0x02`, las 17 escrituras analógicas aceptadas, batería 3 % → 4 %
+  «cargando», firmware 0.28.133 y modo software estable sin el refresco de 45 s.
+- **Validar con hardware:** lista al final de `docs/scuf-protocol.md`. Lo más importante: que los sticks
+  lleguen al 100 % y que no haya deriva en reposo.
+
 ## 2. Lo primero que hay que hacer
 
 1. **Recoger el resultado de la prueba con hardware de la dev.5** (dev.2–dev.4 analizadas en §1.1–§1.3). El log está en
@@ -194,7 +218,7 @@ qué hacer → criterio de aceptación.
    - **Aceptación:** un test que cambie de perfil en bucle mientras otro hilo procesa frames sin
      excepciones ni mapeos mixtos. Probar con hardware el cambio de perfil con un botón pulsado.
 
-2. **IN-8: D-pad sin diagonales.**
+2. **IN-8: D-pad sin diagonales. Hecho en código (§1.6), pendiente de validar con el mando.**
    - **Problema:** `ScufDeviceService.Usb.cs` (`AddButtonGesture("Up", hat == 0x00)` …) y
      `ScufDeviceService.WirelessInput.cs` (`dpadHat == 0x..`) solo aceptan los valores exactos
      0x00, 0x20, 0x40 y 0x60. El cálculo de Shift por D-pad tiene el mismo problema.
@@ -228,7 +252,7 @@ qué hacer → criterio de aceptación.
 
 ### P1: comunicación USB (fase 3 de la auditoría)
 
-7. **USB-9: escrituras periódicas al mando.**
+7. **USB-9: escrituras periódicas al mando. Hecho en código (§1.6), pendiente de validar.**
    - **Problema:** `StartWirelessSoftwareModeRefresh` (cada 45 s) y `ApplyWirelessRuntimeProfileAsync`
      reescriben RGB, brillo y el supresor de G5. `DeviceModeController` reenvía mappings y curvas
      «fake» con `ReplayTolerant`.
@@ -301,7 +325,7 @@ qué hacer → criterio de aceptación.
     «Sin Mapeo», «Lineal» y «Dinamica».
 22. **Dividir `MainViewModel` (5.300 líneas).** Usar CommunityToolkit.Mvvm y VMs hijos en el orden
     de §8, fase 5 de la auditoría.
-23. **AR-15: batería falsa.** «80% - In use» es un literal. Mostrar telemetría real u ocultarla.
+23. **AR-15: batería falsa. Hecho (§1.6).**
 24. **AR-14 y otros:**
     - Fugas de handlers en `TriggersView`, `SticksView` y `ControllerVectorView`.
     - Código muerto en el VM.

@@ -40,6 +40,8 @@ Corsair or SCUF Gaming.
   next press releases it.
 - Per-profile stick curves, deadzones, trigger curves, rumble, RGB, eco mode,
   and automatic application linking.
+- Lighting effects, strength per vibration motor, and either stick as a mouse.
+- Battery level, charge state, firmware version, and configurable auto-off.
 - Profile import and export through portable, versioned JSON files. Machine-local
   application links are excluded from transferred profiles.
 - Configurable system tray behavior that keeps remapping active in the

@@ -58,13 +58,9 @@ namespace ZeroCue.DataProbe.Services
         private CancellationTokenSource? _wirelessSessionCts;
         private CancellationTokenSource? _wirelessWiredUsbMonitorCts;
         private Task? _wirelessWiredUsbMonitorTask;
-        private CancellationTokenSource? _wirelessSoftwareModeRefreshCts;
-        private Task? _wirelessSoftwareModeRefreshTask;
-        private readonly SemaphoreSlim _wirelessSoftwareModeGate = new SemaphoreSlim(1, 1);
+        private readonly WirelessLinkGate _wirelessLinkGate = new WirelessLinkGate();
         private CancellationTokenSource? _wirelessForegroundMonitorCts;
         private Task? _wirelessForegroundMonitorTask;
-        private long _lastWirelessSoftwareModeRefreshMs;
-        private int _wirelessG5SuppressorActive;
         private string _lastWirelessForegroundPath = string.Empty;
 
         private UsbEndpointWriter? _rumbleWriter;
@@ -355,6 +351,9 @@ namespace ZeroCue.DataProbe.Services
 
         /// <summary>The last wireless attempt reached the receiver, but the controller never answered.</summary>
         private volatile bool _controllerSilentOnReceiver;
+
+        /// <summary>The last wireless attempt ended at the receiver, which reported no linked controller.</summary>
+        private volatile bool _controllerNotLinked;
 
         private void SetWaitingForControllerStatus()
         {
@@ -651,69 +650,7 @@ namespace ZeroCue.DataProbe.Services
             {
                 await _modeController.InitializeDeviceInSoftwareModeAsync(ct);
                 CurrentOperatingState = "SoftwareIcueSession";
-
-                _ = Task.Run(async () =>
-                {
-                    try
-                    {
-                        await Task.Delay(250, ct);
-                        await SetEcoModeAsync(EcoMode, ct);
-
-                        await Task.Delay(50, ct);
-                        await SetStaticRgbAsync(RgbRed, RgbGreen, RgbBlue, ct);
-                        await SetBrightnessAsync(RgbBrightness, ct);
-                        await SetRumbleIntensityAsync(RumbleIntensity, ct);
-                        await SuppressG5HardwareEcoToggleAsync(ct);
-                    }
-                    catch (Exception ex)
-                    {
-                        LogInput($"[WARN] Could not apply startup runtime profile: {ex.Message}");
-                    }
-                });
             }
-        }
-
-        public Task SetStaticRgbAsync(byte r, byte g, byte b, CancellationToken ct)
-        {
-            double factor = RgbBrightness / 1000.0;
-            byte scaledR = (byte)(r * factor);
-            byte scaledG = (byte)(g * factor);
-            byte scaledB = (byte)(b * factor);
-            return _modeController?.SetStaticRgbAsync(scaledR, scaledG, scaledB, ct) ?? Task.CompletedTask;
-        }
-
-        public async Task SetBrightnessAsync(ushort value, CancellationToken ct)
-        {
-            if (_modeController == null) return;
-            await _modeController.SetBrightnessAsync(1000, ct);
-
-            double factor = value / 1000.0;
-            byte scaledR = (byte)(RgbRed * factor);
-            byte scaledG = (byte)(RgbGreen * factor);
-            byte scaledB = (byte)(RgbBlue * factor);
-            await _modeController.SetStaticRgbAsync(scaledR, scaledG, scaledB, ct);
-        }
-
-        public Task SetEcoModeAsync(bool enabled, CancellationToken ct)
-        {
-            return _modeController?.SetEcoModeAsync(enabled, ct) ?? Task.CompletedTask;
-        }
-
-        public Task SetRumbleIntensityAsync(byte value, CancellationToken ct)
-        {
-            return _modeController?.SetRumbleIntensityAsync(value, ct) ?? Task.CompletedTask;
-        }
-
-        public Task SuppressG5HardwareEcoToggleAsync(CancellationToken ct)
-        {
-            return _modeController?.SuppressG5HardwareEcoToggleAsync(ct) ?? Task.CompletedTask;
-        }
-
-        public async Task ResetLightsAsync(CancellationToken ct)
-        {
-            if (_modeController == null) return;
-            await _modeController.SetStaticRgbAsync(255, 255, 255, ct);
-            await _modeController.SetBrightnessAsync(1000, ct);
         }
 
         private string _currentOperatingState = "Unknown";

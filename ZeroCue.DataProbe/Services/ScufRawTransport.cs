@@ -40,10 +40,9 @@ namespace ZeroCue.DataProbe.Services
             ct.ThrowIfCancellationRequested();
             return Task.Run(() =>
             {
-                var result = _writerEp02.Write(report, 1000, out int transferred);
+                var result = _writerEp02.Write(report, 1000, out _);
                 if (result == Error.Success)
                 {
-                    LogTransport($"WRITE OK Ep02 bytesWritten={transferred}");
                     return;
                 }
 

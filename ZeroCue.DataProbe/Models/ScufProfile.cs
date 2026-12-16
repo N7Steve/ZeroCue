@@ -7,7 +7,9 @@ namespace ZeroCue.DataProbe.Models
     {
         // 2: the right trigger and the right stick have their own curves.
         // 3: deadzones for each trigger and for each stick.
-        public const int CurrentFormatVersion = 3;
+        // 4: one strength per motor, lighting effects, sticks as mouse. From here on the stick
+        //    deadzones are the only ones; older profiles relied on a hidden 8 % in the firmware.
+        public const int CurrentFormatVersion = 4;
 
         public int FormatVersion { get; set; } = CurrentFormatVersion;
         public string Name { get; set; } = "Default";
@@ -20,7 +22,12 @@ namespace ZeroCue.DataProbe.Models
         public byte RgbGreen { get; set; } = 255;
         public byte RgbBlue { get; set; } = 255;
         public ushort RgbBrightness { get; set; } = 750;
+        public string LightingEffect { get; set; } = "Static";
+        public int LightingSpeed { get; set; } = 50;
+
+        // RumbleIntensity is the left motor (both motors up to format 3).
         public byte RumbleIntensity { get; set; } = 100;
+        public byte? RightRumbleIntensity { get; set; }
         public bool EcoMode { get; set; } = false;
         // The unprefixed curve and deadzone fields are the left trigger and the left stick (older
         // formats shared them between both sides). Right-side fields are null until migrated.
@@ -44,6 +51,14 @@ namespace ZeroCue.DataProbe.Models
         public double[]? RightStickCustomCurveY { get; set; }
         public double? RightStickDeadzoneMinPercent { get; set; }
         public double? RightStickDeadzoneMaxPercent { get; set; }
+
+        // What each stick drives ("Gamepad" or "Mouse"). Null until migrated from formats 1 to 3.
+        public string? LeftStickMode { get; set; }
+        public string? RightStickMode { get; set; }
+        public int LeftStickMouseSensitivity { get; set; } = 40;
+        public int RightStickMouseSensitivity { get; set; } = 40;
+        public bool LeftStickMouseInvertY { get; set; } = false;
+        public bool RightStickMouseInvertY { get; set; } = false;
 
         // Normal Layer
         public Dictionary<string, string> PaddleRemapTable { get; set; } = new Dictionary<string, string>();

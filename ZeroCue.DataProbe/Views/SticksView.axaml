@@ -137,6 +137,33 @@
                                     </StackPanel>
                                 </Grid>
                             </Grid>
+
+                            <!-- What the stick being edited drives -->
+                            <Border Classes="divider" Margin="0,2"/>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                                <StackPanel VerticalAlignment="Center" Width="132">
+                                    <TextBlock Classes="body" FontWeight="SemiBold" Text="{DynamicResource StickDrives}"/>
+                                    <TextBlock Classes="hint" Text="{Binding Sticks.Selected.Name}" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <Border Classes="segmentShell" Margin="0,0,16,0">
+                                        <ListBox Classes="segments" ItemsSource="{Binding Device.StickOutput.Modes}" SelectedItem="{Binding Device.StickOutput.SelectedMode}">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate><TextBlock Text="{Binding Text}"/></DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </Border>
+                                    <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,0,16,0" IsVisible="{Binding Device.StickOutput.IsMouse}">
+                                        <TextBlock Classes="body" Text="{DynamicResource PointerSpeed}" VerticalAlignment="Center"/>
+                                        <Slider Width="160" Value="{Binding Device.StickOutput.Sensitivity}" Minimum="1" Maximum="100" Foreground="{DynamicResource AccentColor}"/>
+                                        <TextBlock Classes="value" Width="28" Text="{Binding Device.StickOutput.Sensitivity}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding Device.StickOutput.IsMouse}">
+                                        <TextBlock Classes="body" Text="{DynamicResource InvertVertical}" VerticalAlignment="Center"/>
+                                        <CheckBox Classes="switch" IsChecked="{Binding Device.StickOutput.InvertY}"/>
+                                    </StackPanel>
+                                </WrapPanel>
+                            </Grid>
                         </StackPanel>
                     </Border>
 

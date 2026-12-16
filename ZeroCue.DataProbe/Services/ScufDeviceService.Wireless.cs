@@ -34,7 +34,8 @@ namespace ZeroCue.DataProbe.Services
                     1 => 2,
                     2 => 5,
                     3 => 10,
-                    _ => 30
+                    // Asking the receiver for its link state is one command, so it can be repeated sooner.
+                    _ => _controllerNotLinked ? 10 : 30
                 };
                 var cooldownTicks = cooldownSeconds * (long)Stopwatch.Frequency;
                 Interlocked.Exchange(ref _nextWirelessAutoProbeTimestamp, Stopwatch.GetTimestamp() + cooldownTicks);
@@ -47,7 +48,6 @@ namespace ZeroCue.DataProbe.Services
         private async Task<bool> TryConnectWirelessWinUsbAsync(bool autoConnect)
         {
             _wirelessSessionCts = new CancellationTokenSource();
-            Interlocked.Exchange(ref _wirelessG5SuppressorActive, 0);
             ResetWirelessRuntimeInputState();
             using var connectTimeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(95));
             using var connectLinkedCts = CancellationTokenSource.CreateLinkedTokenSource(_wirelessSessionCts.Token, connectTimeoutCts.Token);
@@ -100,6 +100,7 @@ namespace ZeroCue.DataProbe.Services
                         RequireRuntimeSetValidation = true,
                         EnableFileLogging = false,
                         EnableProtocolTrace = false,
+                        ShouldHandshake = _wirelessLinkGate.ShouldHandshake,
                         RadioInputFrameObserver = (frame, length) =>
                         {
                             BeginWirelessHandshakeStatus();
@@ -115,6 +116,7 @@ namespace ZeroCue.DataProbe.Services
                     result.Transport == null ||
                     result.SessionController == null)
                 {
+                    _controllerNotLinked = result.ControllerNotLinked;
                     _controllerSilentOnReceiver = result.HandshakeFailure == WirelessHandshakeFailure.ControllerSilent;
                     if (!canceledForWiredUsb)
                     {
@@ -165,6 +167,7 @@ namespace ZeroCue.DataProbe.Services
                 IsConnected = true;
                 IsConnecting = false;
                 _controllerSilentOnReceiver = false;
+                _controllerNotLinked = false;
                 ConnectionKind = ScufConnectionKind.Wireless;
                 TransportName = "Wireless WinUSB";
                 SetConnectionStatus(
@@ -174,7 +177,7 @@ namespace ZeroCue.DataProbe.Services
                 PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(ConnectionMode)));
                 LogInput("[WIRELESS-WINUSB] Cambio de estado: IsConnected=true ConnectionMode=Wireless WinUSB");
 
-                _ = Task.Run(ApplyWirelessRuntimeProfileAsync, CancellationToken.None);
+                StartControllerSession(_wirelessSessionCts?.Token ?? CancellationToken.None);
 
                 return true;
             }
@@ -208,42 +211,6 @@ namespace ZeroCue.DataProbe.Services
             }
         }
 
-        private async Task ApplyWirelessRuntimeProfileAsync()
-        {
-            var runtimeCt = _wirelessSessionCts?.Token ?? CancellationToken.None;
-
-            try
-            {
-                await Task.Delay(250, runtimeCt);
-                if (!IsConnected || ConnectionKind != ScufConnectionKind.Wireless)
-                {
-                    return;
-                }
-
-                LogInput("[WIRELESS-WINUSB] Aplicando perfil wireless diferido tras estabilizar la sesion.");
-                await RunWirelessG5SuppressorAsync("initial-profile", runtimeCt, requireConnected: true, waitForGate: true);
-                await Task.Delay(150, runtimeCt);
-                await SetEcoModeAsync(EcoMode, runtimeCt);
-                await Task.Delay(150, runtimeCt);
-                await SetStaticRgbAsync(RgbRed, RgbGreen, RgbBlue, runtimeCt);
-                await Task.Delay(150, runtimeCt);
-                await SetBrightnessAsync(RgbBrightness, runtimeCt);
-                await Task.Delay(150, runtimeCt);
-                await SetRumbleIntensityAsync(RumbleIntensity, runtimeCt);
-                await Task.Delay(150, runtimeCt);
-                await ReapplyWirelessSoftwareModeAsync("initial-profile", runtimeCt);
-                StartWirelessSoftwareModeRefresh();
-            }
-            catch (OperationCanceledException)
-            {
-                // Normal cleanup/disconnect path.
-            }
-            catch (Exception ex)
-            {
-                LogInput($"[WIRELESS-WINUSB] Runtime profile deferred apply incomplete/unsupported: {ex.Message}");
-            }
-        }
-
         private void HandleWirelessSessionLost()
         {
             LogInput("[WIRELESS] Sesion perdida detectada; liberando conexion activa.");
@@ -258,159 +225,6 @@ namespace ZeroCue.DataProbe.Services
                     LogInput($"[WIRELESS] Error al liberar conexion perdida: {ex.Message}");
                 }
             });
-        }
-
-        private void StartWirelessSoftwareModeRefresh()
-        {
-            StopWirelessSoftwareModeRefresh();
-            _wirelessSoftwareModeRefreshCts = CancellationTokenSource.CreateLinkedTokenSource(_wirelessSessionCts?.Token ?? CancellationToken.None);
-            var ct = _wirelessSoftwareModeRefreshCts.Token;
-            _wirelessSoftwareModeRefreshTask = Task.Run(async () =>
-            {
-                try
-                {
-                    while (!ct.IsCancellationRequested)
-                    {
-                        await Task.Delay(TimeSpan.FromSeconds(45), ct);
-                        if (!IsConnected || ConnectionKind != ScufConnectionKind.Wireless)
-                        {
-                            continue;
-                        }
-
-                        await ReapplyWirelessSoftwareModeAsync("periodic-refresh", ct);
-                    }
-                }
-                catch (OperationCanceledException)
-                {
-                    // Normal cleanup.
-                }
-                catch (Exception ex)
-                {
-                    LogInput($"[WIRELESS-WINUSB] Software mode refresh loop stopped: {ex.Message}");
-                }
-            }, CancellationToken.None);
-        }
-
-        private void StopWirelessSoftwareModeRefresh()
-        {
-            _wirelessSoftwareModeRefreshCts?.Cancel();
-            if (_wirelessSoftwareModeRefreshTask != null)
-            {
-                try { _wirelessSoftwareModeRefreshTask.Wait(500); } catch { }
-            }
-
-            _wirelessSoftwareModeRefreshTask = null;
-            _wirelessSoftwareModeRefreshCts?.Dispose();
-            _wirelessSoftwareModeRefreshCts = null;
-        }
-
-        private void ScheduleWirelessSoftwareModeRefresh(string reason)
-        {
-            if (!IsConnected || ConnectionKind != ScufConnectionKind.Wireless)
-            {
-                return;
-            }
-
-            var now = Environment.TickCount64;
-            var last = Interlocked.Read(ref _lastWirelessSoftwareModeRefreshMs);
-            if (now - last < 5000)
-            {
-                LogInput($"[WIRELESS-WINUSB] Software mode refresh skipped reason={reason} recentMs={now - last}.");
-                return;
-            }
-
-            if (Interlocked.CompareExchange(ref _lastWirelessSoftwareModeRefreshMs, now, last) != last)
-            {
-                return;
-            }
-
-            _ = Task.Run(async () =>
-            {
-                try
-                {
-                    await Task.Delay(100);
-                    await ReapplyWirelessSoftwareModeAsync(reason, _wirelessSessionCts?.Token ?? CancellationToken.None);
-                }
-                catch (OperationCanceledException)
-                {
-                    // Normal cleanup.
-                }
-                catch (Exception ex)
-                {
-                    LogInput($"[WIRELESS-WINUSB] Software mode refresh failed reason={reason}: {ex.Message}");
-                }
-            });
-        }
-
-        private async Task ReapplyWirelessSoftwareModeAsync(string reason, CancellationToken ct)
-        {
-            if (!IsConnected || ConnectionKind != ScufConnectionKind.Wireless)
-            {
-                return;
-            }
-
-            if (!await TryEnterWirelessSoftwareModeGateAsync(reason, waitForGate: false, ct))
-            {
-                return;
-            }
-
-            try
-            {
-                Interlocked.Exchange(ref _lastWirelessSoftwareModeRefreshMs, Environment.TickCount64);
-                LogInput($"[WIRELESS-WINUSB] Reapplying Software Mode reason={reason}.");
-                await SetStaticRgbAsync(RgbRed, RgbGreen, RgbBlue, ct);
-                await Task.Delay(100, ct);
-                await SetBrightnessAsync(RgbBrightness, ct);
-                await Task.Delay(100, ct);
-                await SuppressG5HardwareEcoToggleAsync(ct);
-                Interlocked.Exchange(ref _wirelessG5SuppressorActive, 1);
-            }
-            finally
-            {
-                _wirelessSoftwareModeGate.Release();
-            }
-        }
-
-        private async Task RunWirelessG5SuppressorAsync(string reason, CancellationToken ct, bool requireConnected, bool waitForGate)
-        {
-            if (requireConnected && (!IsConnected || ConnectionKind != ScufConnectionKind.Wireless))
-            {
-                return;
-            }
-
-            if (!await TryEnterWirelessSoftwareModeGateAsync(reason, waitForGate, ct))
-            {
-                return;
-            }
-
-            try
-            {
-                Interlocked.Exchange(ref _lastWirelessSoftwareModeRefreshMs, Environment.TickCount64);
-                LogInput($"[WIRELESS-WINUSB] Applying G5 suppressor reason={reason}.");
-                await SuppressG5HardwareEcoToggleAsync(ct);
-                Interlocked.Exchange(ref _wirelessG5SuppressorActive, 1);
-            }
-            finally
-            {
-                _wirelessSoftwareModeGate.Release();
-            }
-        }
-
-        private async Task<bool> TryEnterWirelessSoftwareModeGateAsync(string reason, bool waitForGate, CancellationToken ct)
-        {
-            if (waitForGate)
-            {
-                await _wirelessSoftwareModeGate.WaitAsync(ct);
-                return true;
-            }
-
-            if (await _wirelessSoftwareModeGate.WaitAsync(0, ct))
-            {
-                return true;
-            }
-
-            LogInput($"[WIRELESS-WINUSB] Software mode sequence coalesced reason={reason}; another sequence is already running.");
-            return false;
         }
 
         private void StartWirelessForegroundMonitor()
@@ -550,10 +364,8 @@ namespace ZeroCue.DataProbe.Services
 
         private async Task CleanupWirelessAsync()
         {
-            Interlocked.Exchange(ref _wirelessG5SuppressorActive, 0);
             ResetWirelessRuntimeInputState();
             StopWirelessWiredUsbMonitor();
-            StopWirelessSoftwareModeRefresh();
             StopWirelessForegroundMonitor();
 
             if (_wirelessSessionController != null)

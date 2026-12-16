@@ -447,6 +447,7 @@ namespace ZeroCue.DataProbe.Services
                         LocalizationService.Get("StatusControllerConnected"),
                         LocalizationService.Get("StatusControllerActive"));
                     LogInput("[SYSTEM] Dispositivo conectado y configurado correctamente");
+                    StartControllerSession(inputToken);
                     _lastWiredConnectFailure = null;
                 }
                 catch (Exception ex)
@@ -527,6 +528,7 @@ namespace ZeroCue.DataProbe.Services
             {
                 _xbox.FeedbackReceived -= Xbox_FeedbackReceived;
             }
+            StopControllerSession();
             StopRumbleBeforeDisconnect();
             if (_rumbleWriter != null)
             {
@@ -774,6 +776,11 @@ namespace ZeroCue.DataProbe.Services
         /// <summary>Queues G-key/software-button frames that the ACK reader consumed from Ep82.</summary>
         private void ForwardWiredAuxiliaryFrame(byte[] frame, int length)
         {
+            if (ObserveControllerEvent(frame, length))
+            {
+                return;
+            }
+
             var writer = _wiredAuxiliaryFrames;
             if (writer == null)
             {
@@ -832,6 +839,9 @@ namespace ZeroCue.DataProbe.Services
                         continue;
                     }
                     consecutiveErrors = 0;
+
+                    if (ObserveControllerEvent(buffer, length))
+                        continue;
 
                     // Other reports are ACKs/telemetry, not mapping state. In
                     // particular trigger telemetry must not fill the digital queue.
@@ -1050,8 +1060,11 @@ namespace ZeroCue.DataProbe.Services
                 ushort lt = (ushort)(buf[9] | ((buf[10] & 0x03) << 8));
                 ushort rt = (ushort)(((buf[10] >> 2) & 0x3F) | ((buf[11] & 0x0F) << 6));
 
-                // Hat switch uses bits 4-7 of byte 11 (0x80=neutral, 0x60=Up, 0x40=Down, 0x20=Left, 0x00=Right)
-                byte hat = (byte)(buf[11] & 0xF0);
+                var dpad = DPadHat.Decode(buf[11]);
+                bool dpadUp = (dpad & DPadDirections.Up) != 0;
+                bool dpadRight = (dpad & DPadDirections.Right) != 0;
+                bool dpadDown = (dpad & DPadDirections.Down) != 0;
+                bool dpadLeft = (dpad & DPadDirections.Left) != 0;
                 byte bc = buf[12];
                 byte bd = buf[13];
 
@@ -1224,10 +1237,10 @@ namespace ZeroCue.DataProbe.Services
                         if (ShiftModifierButton == "Start" && (bc & 0x80) != 0) isShiftHeld = true;
                         if (ShiftModifierButton == "LeftThumb" && (bdCleanCheck & 0x01) != 0) isShiftHeld = true;
                         if (ShiftModifierButton == "RightThumb" && (bdCleanCheck & 0x02) != 0) isShiftHeld = true;
-                        if (ShiftModifierButton == "Up" && hat == 0x00) isShiftHeld = true;
-                        if (ShiftModifierButton == "Right" && hat == 0x20) isShiftHeld = true;
-                        if (ShiftModifierButton == "Down" && hat == 0x40) isShiftHeld = true;
-                        if (ShiftModifierButton == "Left" && hat == 0x60) isShiftHeld = true;
+                        if (ShiftModifierButton == "Up" && dpadUp) isShiftHeld = true;
+                        if (ShiftModifierButton == "Right" && dpadRight) isShiftHeld = true;
+                        if (ShiftModifierButton == "Down" && dpadDown) isShiftHeld = true;
+                        if (ShiftModifierButton == "Left" && dpadLeft) isShiftHeld = true;
                     }
 
                     UpdateShiftHeld(isShiftHeld);
@@ -1264,10 +1277,10 @@ namespace ZeroCue.DataProbe.Services
                     AddButtonGesture("Start", (bc & 0x80) != 0);
                     AddButtonGesture("LeftThumb", ((bd & 0x03) & 0x01) != 0);
                     AddButtonGesture("RightThumb", ((bd & 0x03) & 0x02) != 0);
-                    AddButtonGesture("Up", hat == 0x00);
-                    AddButtonGesture("Right", hat == 0x20);
-                    AddButtonGesture("Down", hat == 0x40);
-                    AddButtonGesture("Left", hat == 0x60);
+                    AddButtonGesture("Up", dpadUp);
+                    AddButtonGesture("Right", dpadRight);
+                    AddButtonGesture("Down", dpadDown);
+                    AddButtonGesture("Left", dpadLeft);
                     CollectTriggerGestureTargets(lt, rt, ltOut, rtOut, activeButtonTable, activeAdvancedTable, _frameTargets, now, IsShiftHeld, out ltOut, out rtOut);
 
                     foreach (var paddle in new[] { "Paddle_R4", "Paddle_R5", "Paddle_L4", "Paddle_L5", "SAX_L", "SAX_R" })
@@ -1299,10 +1312,10 @@ namespace ZeroCue.DataProbe.Services
                         ("LeftThumb", (bd & 0x01) != 0),
                         ("RightThumb", (bd & 0x02) != 0),
                         ("Guide", (bd & 0x04) != 0),
-                        ("Up", hat == 0x00),
-                        ("Right", hat == 0x20),
-                        ("Down", hat == 0x40),
-                        ("Left", hat == 0x60),
+                        ("Up", dpadUp),
+                        ("Right", dpadRight),
+                        ("Down", dpadDown),
+                        ("Left", dpadLeft),
                         ("LeftTrigger", lt > TriggerPressedThreshold),
                         ("RightTrigger", rt > TriggerPressedThreshold),
                         ("Paddle_R4", smoothedActivePaddles.Contains("Paddle_R4")),
@@ -1349,14 +1362,7 @@ namespace ZeroCue.DataProbe.Services
                         LogInput("[BUTTON] Guide (Home) physical release pulse detected (0x04) - activating virtual Guide");
                     }
 
-                    byte hatFiltered = hat;
-
-
-                    DPadState = hatFiltered == 0x00 ? "Up"
-                              : hatFiltered == 0x40 ? "Down"
-                              : hatFiltered == 0x60 ? "Left"
-                              : hatFiltered == 0x20 ? "Right"
-                              : "Neutral";
+                    DPadState = DPadHat.GetName(buf[11]);
 
                     // Telemetry: log Ep01 button byte changes (bytes 0, 11-15) with annotations, ignoring axes to avoid jitter noise
                     for (int bi = 0; bi < Math.Min(len, 16); bi++)
@@ -1378,12 +1384,7 @@ namespace ZeroCue.DataProbe.Services
                                 byte previousHat = (byte)(last[bi] & 0xF0);
                                 if (hatVal != previousHat)
                                 {
-                                    string hatStr = hatVal == 0x00 ? "Up"
-                                                  : hatVal == 0x40 ? "Down"
-                                                  : hatVal == 0x60 ? "Left"
-                                                  : hatVal == 0x20 ? "Right"
-                                                  : "Neutral";
-                                    parts.Add($"Hat={hatStr}");
+                                    parts.Add($"Hat={DPadHat.GetName(hatVal)}");
                                 }
                                 if (parts.Count > 0) annotation = $" [{string.Join("+", parts)}]";
                             }

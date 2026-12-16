@@ -36,6 +36,22 @@
                 <Border Grid.Column="0" Classes="card">
                     <StackPanel Spacing="18">
                         <TextBlock Classes="cardTitle" Text="{DynamicResource RgbLighting}"/>
+                        <StackPanel Spacing="10">
+                            <WrapPanel>
+                                <Border Classes="segmentShell" Margin="0,0,16,0">
+                                    <ListBox Classes="segments" ItemsSource="{Binding Device.Effects}" SelectedItem="{Binding Device.SelectedEffect}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate><TextBlock Text="{Binding Text}"/></DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Border>
+                                <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding Device.IsEffectAnimated}">
+                                    <TextBlock Classes="body" Text="{DynamicResource LightingSpeed}" VerticalAlignment="Center"/>
+                                    <Slider Width="180" Value="{Binding Device.EffectSpeed}" Minimum="1" Maximum="100" Foreground="{DynamicResource AccentColor}"/>
+                                </StackPanel>
+                            </WrapPanel>
+                            <TextBlock Classes="hint" Text="{DynamicResource LightingEffectHint}" IsVisible="{Binding Device.IsEffectAnimated}"/>
+                        </StackPanel>
                         <Grid ColumnDefinitions="2*,28,3*">
                             <controls:ColorWheel MaxHeight="300" VerticalAlignment="Center" Color="{Binding LightColor, Mode=TwoWay}"/>
                             <StackPanel Grid.Column="2" Spacing="14" VerticalAlignment="Center">
@@ -87,12 +103,20 @@
                 <StackPanel Grid.Column="2" Spacing="12">
                     <Border Classes="card">
                         <StackPanel Spacing="12">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="cardTitle" Text="{DynamicResource Vibration}"/>
-                                <TextBlock Grid.Column="1" Classes="value" Text="{Binding RumbleIntensityText}"/>
-                            </Grid>
-                            <Slider Value="{Binding RumbleIntensity, Mode=TwoWay}" Minimum="0" Maximum="100" Foreground="{DynamicResource AccentColor}"/>
-                            <Button Classes="btn" Command="{Binding TestRumbleCommand}" HorizontalAlignment="Left">
+                            <TextBlock Classes="cardTitle" Text="{DynamicResource Vibration}"/>
+                            <StackPanel>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="body" Text="{DynamicResource LeftMotor}"/>
+                                    <TextBlock Grid.Column="1" Classes="value" Text="{Binding Device.LeftRumble, StringFormat={}{0}%}"/>
+                                </Grid>
+                                <Slider Value="{Binding Device.LeftRumble, Mode=TwoWay}" Minimum="0" Maximum="100" Foreground="{DynamicResource AccentColor}"/>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="body" Text="{DynamicResource RightMotor}"/>
+                                    <TextBlock Grid.Column="1" Classes="value" Text="{Binding Device.RightRumble, StringFormat={}{0}%}"/>
+                                </Grid>
+                                <Slider Value="{Binding Device.RightRumble, Mode=TwoWay}" Minimum="0" Maximum="100" Foreground="{DynamicResource AccentColor}"/>
+                            </StackPanel>
+                            <Button Classes="btn" Command="{Binding Device.TestRumbleCommand}" HorizontalAlignment="Left">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <materialIcons:MaterialIcon Kind="Vibrate" Width="17" Height="17"/>
                                     <TextBlock Text="{DynamicResource TestRumble}" VerticalAlignment="Center"/>
@@ -101,13 +125,38 @@
                         </StackPanel>
                     </Border>
                     <Border Classes="card">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-                            <StackPanel Spacing="6">
-                                <TextBlock Classes="cardTitle" Text="{DynamicResource EcoModeOn}"/>
-                                <TextBlock Classes="hint" Text="{DynamicResource EcoModeDescription}"/>
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="cardTitle" Text="{DynamicResource EcoModeOn}"/>
+                                    <TextBlock Classes="hint" Text="{DynamicResource EcoModeDescription}"/>
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding IsEcoModeEnabled}"/>
+                            </Grid>
+                            <Border Classes="divider"/>
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="body" Text="{DynamicResource AutoOff}"/>
+                                <TextBlock Classes="hint" Text="{DynamicResource AutoOffDescription}"/>
+                                <ComboBox ItemsSource="{Binding Device.AutoOffOptions}" SelectedItem="{Binding Device.SelectedAutoOff}" HorizontalAlignment="Stretch">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding Text}"/></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
                             </StackPanel>
-                            <CheckBox Grid.Column="1" Classes="switch" IsChecked="{Binding IsEcoModeEnabled}"/>
-                        </Grid>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="cardTitle" Text="{DynamicResource ControllerInfo}"/>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="body" Text="{DynamicResource Battery}"/>
+                                <TextBlock Grid.Column="1" Classes="value" Text="{Binding Device.BatteryText}"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="body" Text="{DynamicResource FirmwareVersion}"/>
+                                <TextBlock Grid.Column="1" Classes="value" Text="{Binding Device.FirmwareText}"/>
+                            </Grid>
+                        </StackPanel>
                     </Border>
                 </StackPanel>
             </Grid>

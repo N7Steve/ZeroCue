@@ -11,6 +11,11 @@ namespace ZeroCue.DataProbe.Services
     {
         private void ProcessWirelessWinUsbInputFrame(byte[] buf, int len)
         {
+            if (ObserveControllerEvent(buf, len))
+            {
+                return;
+            }
+
             var arrivedAt = Stopwatch.GetTimestamp();
             // Runtime/control and auxiliary radio readers can both deliver input.
             // All downstream gesture/remap state uses mutable collections and must
@@ -92,16 +97,12 @@ namespace ZeroCue.DataProbe.Services
             var suppressedG5Route = false;
             ButtonGuide = rawGuidePulse;
 
-            var dpadHat = frame[11] & 0xF0;
-            var dpadLeft = dpadHat == 0x60;
-            var dpadUp = dpadHat == 0x00;
-            var dpadRight = dpadHat == 0x20;
-            var dpadDown = dpadHat == 0x40;
-            DPadState = dpadUp ? "Up"
-                      : dpadRight ? "Right"
-                      : dpadDown ? "Down"
-                      : dpadLeft ? "Left"
-                      : "Neutral";
+            var dpad = DPadHat.Decode(frame[11]);
+            var dpadUp = (dpad & DPadDirections.Up) != 0;
+            var dpadRight = (dpad & DPadDirections.Right) != 0;
+            var dpadDown = (dpad & DPadDirections.Down) != 0;
+            var dpadLeft = (dpad & DPadDirections.Left) != 0;
+            DPadState = DPadHat.GetName(frame[11]);
 
             var activePhysicalPaddles = GetWirelessWinUsbPaddles(frame);
             var activeGKeys = GetWirelessWinUsbGKeys(frame, suppressedG5Route);

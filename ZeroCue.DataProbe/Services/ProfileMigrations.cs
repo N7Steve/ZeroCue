@@ -1,3 +1,4 @@
+using System;
 using ZeroCue.DataProbe.Models;
 
 namespace ZeroCue.DataProbe.Services
@@ -6,6 +7,9 @@ namespace ZeroCue.DataProbe.Services
     public static class ProfileMigrations
     {
         public const int OldestSupportedFormatVersion = 1;
+
+        /// <summary>Inner stick deadzone that earlier versions left configured in the firmware.</summary>
+        private const double FormerFirmwareStickDeadzone = 8.0;
 
         public static bool IsSupported(int formatVersion) =>
             formatVersion >= OldestSupportedFormatVersion && formatVersion <= ScufProfile.CurrentFormatVersion;
@@ -36,7 +40,24 @@ namespace ZeroCue.DataProbe.Services
             profile.RightTriggerDeadzoneMinPercent ??= profile.TriggerDeadzoneMinPercent;
             profile.RightTriggerDeadzoneMaxPercent ??= profile.TriggerDeadzoneMaxPercent;
 
+            // Up to format 3 both motors shared one strength, and the firmware removed the first 8 %
+            // of stick travel before the app saw it. The app now receives the whole travel, so a
+            // smaller deadzone in such a profile would let a resting stick drift.
+            profile.RightRumbleIntensity ??= profile.RumbleIntensity;
+            if (profile.LeftStickMode == null)
+            {
+                profile.LeftStickMode = StickOutputSettings.Gamepad;
+                profile.StickDeadzoneMinPercent = RaiseDeadzone(profile.StickDeadzoneMinPercent, profile.StickDeadzoneMaxPercent);
+                profile.RightStickDeadzoneMinPercent = RaiseDeadzone(profile.RightStickDeadzoneMinPercent.Value, profile.RightStickDeadzoneMaxPercent.Value);
+            }
+
+            profile.RightStickMode ??= StickOutputSettings.Gamepad;
+
             profile.FormatVersion = ScufProfile.CurrentFormatVersion;
         }
+
+        /// <summary>Stays below an unusually small outer limit, so the pair remains valid.</summary>
+        private static double RaiseDeadzone(double min, double max) =>
+            Math.Max(min, Math.Min(FormerFirmwareStickDeadzone, max - 1.0));
     }
 }

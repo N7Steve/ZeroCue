@@ -68,6 +68,7 @@ namespace ZeroCue.DataProbe.Services
         private const uint INPUT_KEYBOARD = 1;
         private const uint INPUT_MOUSE = 0;
         private const uint MAPVK_VK_TO_VSC_EX = 4;
+        private const uint MOUSEEVENTF_MOVE = 0x0001;
         private const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
         private const uint MOUSEEVENTF_LEFTUP = 0x0004;
         private const uint MOUSEEVENTF_RIGHTDOWN = 0x0008;
@@ -168,6 +169,9 @@ namespace ZeroCue.DataProbe.Services
             KeyUp(inputName);
         }
 
+        /// <summary>Moves the pointer by a relative offset; Windows applies the user's pointer speed.</summary>
+        public static void MoveMouse(int dx, int dy) => SendMouse(MOUSEEVENTF_MOVE, 0, dx, dy);
+
         private static bool TryMouseButton(string keyName, bool isDown)
         {
             switch (keyName)
@@ -201,7 +205,7 @@ namespace ZeroCue.DataProbe.Services
             }
         }
 
-        private static void SendMouse(uint flags, uint mouseData)
+        private static void SendMouse(uint flags, uint mouseData, int dx = 0, int dy = 0)
         {
             Send(new INPUT
             {
@@ -210,6 +214,8 @@ namespace ZeroCue.DataProbe.Services
                 {
                     mi = new MOUSEINPUT
                     {
+                        dx = dx,
+                        dy = dy,
                         mouseData = mouseData,
                         dwFlags = flags
                     }

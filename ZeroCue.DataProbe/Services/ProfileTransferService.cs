@@ -124,6 +124,8 @@ namespace ZeroCue.DataProbe.Services
 
         public static void Export(ScufProfile profile, string profileName, string destinationPath)
         {
+            // The file on disk may still be in an older format, which would not pass validation.
+            ProfileMigrations.Upgrade(profile);
             profile.FormatVersion = ScufProfile.CurrentFormatVersion;
             profile.Name = profileName;
 
@@ -160,6 +162,7 @@ namespace ZeroCue.DataProbe.Services
             profile.RightStickCurve = string.IsNullOrWhiteSpace(profile.RightStickCurve) ? profile.StickCurve : profile.RightStickCurve;
             profile.RightStickCustomCurveX ??= DefaultCurve();
             profile.RightStickCustomCurveY ??= DefaultCurve();
+            profile.LightingEffect = LightingEffects.Normalize(profile.LightingEffect);
             profile.PaddleRemapTable ??= new Dictionary<string, string>();
             profile.GKeyRemapTable ??= new Dictionary<string, string>();
             profile.ButtonRemapTable ??= new Dictionary<string, string>();
@@ -178,6 +181,12 @@ namespace ZeroCue.DataProbe.Services
         {
             if (profile.RgbBrightness > 1000
                 || profile.RumbleIntensity > 100
+                || profile.RightRumbleIntensity is null or > 100
+                || profile.LightingSpeed is < LightingEffects.MinSpeed or > LightingEffects.MaxSpeed
+                || !StickOutputSettings.IsKnownMode(profile.LeftStickMode)
+                || !StickOutputSettings.IsKnownMode(profile.RightStickMode)
+                || profile.LeftStickMouseSensitivity is < StickOutputSettings.MinSensitivity or > StickOutputSettings.MaxSensitivity
+                || profile.RightStickMouseSensitivity is < StickOutputSettings.MinSensitivity or > StickOutputSettings.MaxSensitivity
                 || !IsFiniteRange(profile.StickDeadzoneMinPercent, 0, 95)
                 || !IsFiniteRange(profile.StickDeadzoneMaxPercent, 5, 100)
                 || profile.StickDeadzoneMinPercent >= profile.StickDeadzoneMaxPercent

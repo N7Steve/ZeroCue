@@ -19,6 +19,9 @@ namespace ZeroCue.DataProbe.Services
         public string? FailureStage { get; init; }
         public string? Error { get; init; }
         public WirelessHandshakeFailure HandshakeFailure { get; init; }
+
+        /// <summary>The receiver reported that no controller is linked, so no handshake was tried.</summary>
+        public bool ControllerNotLinked { get; init; }
         public string? LogPath { get; init; }
         public WirelessDongleWinUsbTransport? Transport { get; init; }
         public WirelessSessionController? SessionController { get; init; }
@@ -38,6 +41,9 @@ namespace ZeroCue.DataProbe.Services
         public int? ReplayDelayCapMs { get; init; }
         public int? ReplayReportLimit { get; init; }
         public bool RequireRuntimeSetValidation { get; init; } = true;
+
+        /// <summary>Receives the receiver's radio link state; returning false skips the handshake.</summary>
+        public Func<byte?, bool>? ShouldHandshake { get; init; }
         public Action<byte[], int>? RadioInputFrameObserver { get; init; }
         public Action? ControllerActivityObserver { get; init; }
         public bool EnableFileLogging { get; init; } = true;
@@ -50,6 +56,10 @@ namespace ZeroCue.DataProbe.Services
         private const int MaxAttempts = 5;
         private const int MaxEnumerationAttempts = 8;
         private const int InitialHeartbeatSpacingMs = 500;
+
+        // A controller that has just been switched on needs a moment to link.
+        private const int LinkQueryAttempts = 3;
+        private const int LinkQuerySpacingMs = 400;
 
         private readonly Action<string> _uiLogger;
         private readonly SemaphoreSlim _ioLock;
@@ -190,7 +200,12 @@ namespace ZeroCue.DataProbe.Services
                         runtimeTransport.FrameObserver = (frame, length) =>
                         {
                             unifiedInputMapLogger.ObserveFrame(frame, length);
-                            _options.ControllerActivityObserver?.Invoke();
+
+                            // ACKs also come from the receiver alone; ReadAckAsync reports those.
+                            if (length > 0 && frame[0] != 0x01)
+                            {
+                                _options.ControllerActivityObserver?.Invoke();
+                            }
                         };
                         Log($"Unified active receiver transport selected: commands, ACKs and controller input share OUT 0x{selectedReceiverIdentity.ControlOutPipe:X2} / IN 0x{selectedReceiverIdentity.ControlInPipe:X2}. A single runtime reader is enforced; no auxiliary radio handle will be opened.");
                     }
@@ -198,6 +213,31 @@ namespace ZeroCue.DataProbe.Services
                     try
                     {
                         Log($"WinUSB runtime/control open runtimePath={runtimeTransport.DevicePath}");
+
+                        if (_options.ShouldHandshake != null)
+                        {
+                            failureStage = "RadioLinkQuery";
+                            var linkState = await QueryRadioLinkAsync(runtimeTransport, ct);
+                            if (!_options.ShouldHandshake(linkState))
+                            {
+                                error = "The receiver reports that no controller is linked.";
+                                Log($"Radio link state=0x{linkState:X2}: handshake skipped, the controller is off or out of range.");
+                                await runtimeTransport.DisconnectAsync();
+                                await StopRadioMi03Async(radioTransport, radioPumpCts, radioPumpTask);
+                                return new WirelessWinUsbAggressiveSessionProbeResult
+                                {
+                                    WinUsbDeviceFound = deviceFound,
+                                    PipesFound = pipesFound,
+                                    FailureStage = failureStage,
+                                    Error = error,
+                                    HandshakeFailure = WirelessHandshakeFailure.ControllerSilent,
+                                    ControllerNotLinked = true,
+                                    LogPath = _logPath
+                                };
+                            }
+
+                            Log($"Radio link state={(linkState.HasValue ? $"0x{linkState:X2}" : "unknown")}: starting the handshake.");
+                        }
 
                         failureStage = "WirelessInitialization";
                         var replaySw = Stopwatch.StartNew();
@@ -392,6 +432,41 @@ namespace ZeroCue.DataProbe.Services
             {
                 Log($"result final elapsedMs={globalSw.ElapsedMilliseconds}");
             }
+        }
+
+        /// <summary>
+        /// Asks the receiver for its radio link state, repeating while it reports no controller.
+        /// Null when the receiver does not answer or rejects the query.
+        /// </summary>
+        private async Task<byte?> QueryRadioLinkAsync(WirelessDongleWinUsbTransport transport, CancellationToken ct)
+        {
+            byte? state = null;
+            for (var attempt = 1; attempt <= LinkQueryAttempts; attempt++)
+            {
+                if (attempt > 1)
+                {
+                    await Task.Delay(LinkQuerySpacingMs, ct);
+                }
+
+                try
+                {
+                    await transport.WriteReportAsync(
+                        ScufCommands.Read((byte)ScufWirelessCommandChannel.Init, ScufProperty.RadioLink), ct);
+                    var ack = await ReadAckAsync(transport, 0x00, ScufCommands.ReadOpcode, ct, notifyActivity: false);
+                    state = ScufReports.CopyPropertyValue(ack)?[0];
+                }
+                catch (TimeoutException)
+                {
+                    return null;
+                }
+
+                if (state != WirelessLinkGate.NotLinked)
+                {
+                    break;
+                }
+            }
+
+            return state;
         }
 
         private async Task<bool> RunReplayAsync(WirelessDongleWinUsbTransport transport, CancellationToken ct)
@@ -654,7 +729,7 @@ namespace ZeroCue.DataProbe.Services
             }
         }
 
-        private async Task<byte[]> ReadAckAsync(WirelessDongleWinUsbTransport transport, byte expectedAckChannel, byte expectedOpcode, CancellationToken ct)
+        private async Task<byte[]> ReadAckAsync(WirelessDongleWinUsbTransport transport, byte expectedAckChannel, byte expectedOpcode, CancellationToken ct, bool notifyActivity = true)
         {
             var buffer = new byte[64];
             var sw = Stopwatch.StartNew();
@@ -677,7 +752,11 @@ namespace ZeroCue.DataProbe.Services
                     }
 
                     Trace($"ACK candidate expectedChannel=0x{expectedAckChannel:X2} expectedOpcode=0x{expectedOpcode:X2} raw={ScufReportBuilder.ToHex(ack)}");
-                    _options.ControllerActivityObserver?.Invoke();
+                    if (notifyActivity)
+                    {
+                        _options.ControllerActivityObserver?.Invoke();
+                    }
+
                     return ack;
                 }
 

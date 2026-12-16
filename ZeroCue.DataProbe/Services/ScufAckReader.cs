@@ -97,8 +97,19 @@ namespace ZeroCue.DataProbe.Services
 
         public async Task<byte> SendCommandAndWaitAckAsync(byte[] report, byte expectedAckChannel, byte expectedOpcode, CancellationToken ct, bool strictStatus = true)
         {
-            _transport.LogTransport($"--- ENVIANDO COMANDO (AckChannel Esperado: 0x{expectedAckChannel:X2}, Opcode Esperado: 0x{expectedOpcode:X2}) ---");
-            _transport.LogTransport($"OUT [Ep02] Req: 64 bytes | Payload: {BitConverter.ToString(report).Replace("-", " ")}");
+            var ack = await SendCommandAndReadAckAsync(report, expectedAckChannel, expectedOpcode, ct, strictStatus);
+            return ack[3];
+        }
+
+        /// <summary>Sends a command and returns its whole ACK frame, which carries the value of property reads.</summary>
+        /// <param name="verbose">False for recurring commands (telemetry, lighting frames), which would flood the log.</param>
+        public async Task<byte[]> SendCommandAndReadAckAsync(byte[] report, byte expectedAckChannel, byte expectedOpcode, CancellationToken ct, bool strictStatus = true, bool verbose = true)
+        {
+            if (verbose)
+            {
+                _transport.LogTransport($"--- ENVIANDO COMANDO (AckChannel Esperado: 0x{expectedAckChannel:X2}, Opcode Esperado: 0x{expectedOpcode:X2}) ---");
+                _transport.LogTransport($"OUT [Ep02] Req: 64 bytes | Payload: {BitConverter.ToString(report).Replace("-", " ")}");
+            }
 
             var readBuffer = new byte[64];
             await DrainStaleFramesAsync(readBuffer, ct);
@@ -117,32 +128,17 @@ namespace ZeroCue.DataProbe.Services
                     {
                         if (IsAckFor(readBuffer, expectedAckChannel, expectedOpcode))
                         {
-                            if (ignoredFrames > 0)
+                            if (verbose)
                             {
-                                _transport.LogTransport($"ACK encontrado tras ignorar {ignoredFrames} frame(s) no coincidentes.");
+                                LogAck(readBuffer, bytesRead, expectedOpcode, ignoredFrames, strictStatus);
                             }
 
-                            _transport.LogTransport($"IN  [Ep82] ACK recibido: {BitConverter.ToString(readBuffer, 0, bytesRead).Replace("-", " ")}");
-                            byte status = readBuffer[3];
-                            _transport.LogTransport($"Status Byte (ack[3]): 0x{status:X2}");
-                            if (status == 0x00)
-                            {
-                                _transport.LogTransport($"[SUCCESS] ACK Status OK para Opcode 0x{expectedOpcode:X2}");
-                            }
-                            else if (!strictStatus)
-                            {
-                                _transport.LogTransport($"[WARN] ACK Status 0x{status:X2} para Opcode 0x{expectedOpcode:X2} (Tolerado por strictStatus=false)");
-                            }
-                            else
-                            {
-                                _transport.LogTransport($"[FAIL] ACK Status Error (0x{status:X2}) para Opcode 0x{expectedOpcode:X2}.");
-                            }
                             if (PostAckCourtesyDelayMs > 0)
                             {
                                 await Task.Delay(PostAckCourtesyDelayMs, ct);
                             }
 
-                            return status;
+                            return readBuffer.AsSpan(0, bytesRead).ToArray();
                         }
 
                         ignoredFrames++;
@@ -151,7 +147,7 @@ namespace ZeroCue.DataProbe.Services
                             ForwardNonAck(readBuffer, bytesRead);
                         }
 
-                        if (ignoredFrames <= 3 || ignoredFrames % 25 == 0)
+                        if (verbose && (ignoredFrames <= 3 || ignoredFrames % 25 == 0))
                         {
                             _transport.LogTransport($"ACK ignorado count={ignoredFrames} firstByte=0x{readBuffer[0]:X2} esperando canal=0x{expectedAckChannel:X2} opcode=0x{expectedOpcode:X2}");
                         }
@@ -174,6 +170,30 @@ namespace ZeroCue.DataProbe.Services
 
             _transport.LogTransport($"TIMEOUT esperando ACK para Opcode 0x{expectedOpcode:X2}");
             throw new TimeoutException($"Timeout esperando ACK para Opcode 0x{expectedOpcode:X2}");
+        }
+
+        private void LogAck(byte[] ack, int length, byte opcode, int ignoredFrames, bool strictStatus)
+        {
+            if (ignoredFrames > 0)
+            {
+                _transport.LogTransport($"ACK encontrado tras ignorar {ignoredFrames} frame(s) no coincidentes.");
+            }
+
+            _transport.LogTransport($"IN  [Ep82] ACK recibido: {BitConverter.ToString(ack, 0, length).Replace("-", " ")}");
+            byte status = ack[3];
+            _transport.LogTransport($"Status Byte (ack[3]): 0x{status:X2}");
+            if (status == 0x00)
+            {
+                _transport.LogTransport($"[SUCCESS] ACK Status OK para Opcode 0x{opcode:X2}");
+            }
+            else if (!strictStatus)
+            {
+                _transport.LogTransport($"[WARN] ACK Status 0x{status:X2} para Opcode 0x{opcode:X2} (Tolerado por strictStatus=false)");
+            }
+            else
+            {
+                _transport.LogTransport($"[FAIL] ACK Status Error (0x{status:X2}) para Opcode 0x{opcode:X2}.");
+            }
         }
 
         private static bool IsAckFor(byte[] buffer, byte expectedAckChannel, byte expectedOpcode)

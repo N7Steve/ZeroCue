@@ -40,6 +40,7 @@ namespace ZeroCue.DataProbe.Services
                         _closeBehavior = settings.CloseBehavior;
                         _askBeforeClosing = settings.AskBeforeClosing;
                         _defaultProfileName = string.IsNullOrWhiteSpace(settings.DefaultProfileName) ? "Default" : settings.DefaultProfileName.Trim();
+                        _autoOffMinutes = NormalizeAutoOffMinutes(settings.ControllerAutoOffMinutes);
                         WindowsStartupService.RepairIfStale(_startWithWindows, _startMinimized);
                     }
                 }
@@ -62,7 +63,8 @@ namespace ZeroCue.DataProbe.Services
                     StartMinimized = _startMinimized,
                     CloseBehavior = _closeBehavior,
                     AskBeforeClosing = _askBeforeClosing,
-                    DefaultProfileName = _defaultProfileName
+                    DefaultProfileName = _defaultProfileName,
+                    ControllerAutoOffMinutes = _autoOffMinutes
                 };
                 var options = new JsonSerializerOptions { WriteIndented = true };
                 string json = JsonSerializer.Serialize(settings, options);
@@ -139,6 +141,13 @@ namespace ZeroCue.DataProbe.Services
                         RumbleIntensity = profile.RumbleIntensity;
                         EcoMode = profile.EcoMode;
                         ProfileMigrations.Upgrade(profile);
+                        RightRumbleIntensity = profile.RightRumbleIntensity ?? profile.RumbleIntensity;
+                        LightingSpeed = profile.LightingSpeed;
+                        LightingEffect = profile.LightingEffect;
+                        SetStickOutput(ControlSide.Left, StickOutputSettings.Create(
+                            profile.LeftStickMode, profile.LeftStickMouseSensitivity, profile.LeftStickMouseInvertY));
+                        SetStickOutput(ControlSide.Right, StickOutputSettings.Create(
+                            profile.RightStickMode, profile.RightStickMouseSensitivity, profile.RightStickMouseInvertY));
                         LeftTriggerCurve.Load(profile.TriggerCurve, profile.CustomCurveX, profile.CustomCurveY);
                         RightTriggerCurve.Load(profile.RightTriggerCurve, profile.RightTriggerCustomCurveX, profile.RightTriggerCustomCurveY);
                         LeftTriggerCurve.SetDeadzone(profile.TriggerDeadzoneMinPercent, profile.TriggerDeadzoneMaxPercent);
@@ -419,6 +428,15 @@ namespace ZeroCue.DataProbe.Services
                     RgbBlue = RgbBlue,
                     RgbBrightness = RgbBrightness,
                     RumbleIntensity = RumbleIntensity,
+                    RightRumbleIntensity = RightRumbleIntensity,
+                    LightingEffect = LightingEffect,
+                    LightingSpeed = LightingSpeed,
+                    LeftStickMode = _leftStickOutput.Mode,
+                    LeftStickMouseSensitivity = _leftStickOutput.MouseSensitivity,
+                    LeftStickMouseInvertY = _leftStickOutput.InvertMouseY,
+                    RightStickMode = _rightStickOutput.Mode,
+                    RightStickMouseSensitivity = _rightStickOutput.MouseSensitivity,
+                    RightStickMouseInvertY = _rightStickOutput.InvertMouseY,
                     EcoMode = EcoMode,
                     TriggerCurve = LeftTriggerCurve.Preset,
                     CustomCurveX = (double[])LeftTriggerCurve.CustomX.Clone(),
@@ -475,6 +493,8 @@ namespace ZeroCue.DataProbe.Services
             RightTriggerCurve.Reset();
             LeftStickCurve.Reset();
             RightStickCurve.Reset();
+            SetStickOutput(ControlSide.Left, StickOutputSettings.Default);
+            SetStickOutput(ControlSide.Right, StickOutputSettings.Default);
 
             PaddleRemapTable = new Dictionary<string, string>
             {

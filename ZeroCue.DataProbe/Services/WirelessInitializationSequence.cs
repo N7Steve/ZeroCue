@@ -11,6 +11,9 @@ namespace ZeroCue.DataProbe.Services
         // saves ~1 s per connection. Set to false to replay the full capture again.
         internal static readonly bool SkipRepeatedRadioReports = true;
 
+        // Entries marked ProfileSetting are the settings of whoever recorded the capture: auto-off
+        // disabled, firmware deadzones and response curves (whose last curve is cut short, so it
+        // overwrote the left stick entry). The service writes its own values once connected.
         internal static readonly SequenceEntry[] Entries =
         {
             new("02080203", 5, 0),
@@ -103,22 +106,22 @@ namespace ZeroCue.DataProbe.Services
             new("020906001B", 5, 4155),
             new("020901840064", 94, 4158, RepeatedRadioReport: true),
             new("020901850064", 70, 4252, RepeatedRadioReport: true),
-            new("0209010D", 60, 4322),
-            new("020901800002", 90, 4382),
-            new("0209017C0008", 90, 4472),
-            new("020901DD000D", 100, 4562),
-            new("02090D012B", 70, 4662),
-            new("02090901", 84, 4732),
-            new("02090801", 264, 4816),
-            new("0209050101", 72, 5080),
-            new("020901810002", 80, 5152),
-            new("0209017D0008", 100, 5232),
-            new("020901DE000D", 80, 5332),
-            new("02090D012B", 80, 5412),
-            new("02090901", 94, 5492),
-            new("020906013B00000026000400060000141428283C3C5050646401060000141428283C3C5050646402060000140628103C2150426464", 276, 5586),
-            new("02090701426464", 90, 5862),
-            new("0209050101", 0, 5952),
+            new("0209010D", 60, 4322, ProfileSetting: true),
+            new("020901800002", 90, 4382, ProfileSetting: true),
+            new("0209017C0008", 90, 4472, ProfileSetting: true),
+            new("020901DD000D", 100, 4562, ProfileSetting: true),
+            new("02090D012B", 70, 4662, ProfileSetting: true),
+            new("02090901", 84, 4732, ProfileSetting: true),
+            new("02090801", 264, 4816, ProfileSetting: true),
+            new("0209050101", 72, 5080, ProfileSetting: true),
+            new("020901810002", 80, 5152, ProfileSetting: true),
+            new("0209017D0008", 100, 5232, ProfileSetting: true),
+            new("020901DE000D", 80, 5332, ProfileSetting: true),
+            new("02090D012B", 80, 5412, ProfileSetting: true),
+            new("02090901", 94, 5492, ProfileSetting: true),
+            new("020906013B00000026000400060000141428283C3C5050646401060000141428283C3C5050646402060000140628103C2150426464", 276, 5586, ProfileSetting: true),
+            new("02090701426464", 90, 5862, ProfileSetting: true),
+            new("0209050101", 0, 5952, ProfileSetting: true),
         };
 
         public static IReadOnlyList<InitializationReport> Reports { get; } = BuildReports();
@@ -129,7 +132,7 @@ namespace ZeroCue.DataProbe.Services
             for (var index = 0; index < Entries.Length; index++)
             {
                 var entry = Entries[index];
-                if (SkipRepeatedRadioReports && entry.RepeatedRadioReport)
+                if (entry.ProfileSetting || (SkipRepeatedRadioReports && entry.RepeatedRadioReport))
                 {
                     continue;
                 }
@@ -157,7 +160,7 @@ namespace ZeroCue.DataProbe.Services
             return reports.AsReadOnly();
         }
 
-        internal sealed record SequenceEntry(string PayloadHex, int DelayAfterMs, int RelativeTimestampMs, bool RepeatedRadioReport = false);
+        internal sealed record SequenceEntry(string PayloadHex, int DelayAfterMs, int RelativeTimestampMs, bool RepeatedRadioReport = false, bool ProfileSetting = false);
 
         public sealed record InitializationReport(
             string Name,

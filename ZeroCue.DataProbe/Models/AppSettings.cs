@@ -18,5 +18,8 @@ namespace ZeroCue.DataProbe.Models
         public ApplicationCloseBehavior CloseBehavior { get; set; } = ApplicationCloseBehavior.MinimizeToTray;
         public bool AskBeforeClosing { get; set; } = true;
         public string DefaultProfileName { get; set; } = "Default";
+
+        /// <summary>Idle minutes before the controller turns itself off; zero keeps it on.</summary>
+        public int ControllerAutoOffMinutes { get; set; } = 0;
     }
 }

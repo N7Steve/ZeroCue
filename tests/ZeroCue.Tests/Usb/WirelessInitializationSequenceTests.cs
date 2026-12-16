@@ -34,10 +34,25 @@ public class WirelessInitializationSequenceTests
     }
 
     [Fact]
-    public void Reports_SkipOnlyTheMarkedRepeats_AndKeepCaptureOrder()
+    public void CapturedUserSettings_AreNotReplayed()
+    {
+        // Auto-off (0D) and the firmware deadzones and curves belong to the user, not to the capture.
+        Assert.DoesNotContain(WirelessInitializationSequence.Reports, report =>
+            report.Payload64[1] == 0x09 && report.Payload64[2] == 0x01 && report.Payload64[3] is 0x0D or (>= 0x7A and <= 0x81) or (>= 0xDB and <= 0xDE));
+        Assert.DoesNotContain(WirelessInitializationSequence.Reports, report =>
+            report.Payload64[2] == 0x0D && report.Payload64[3] == 0x01 && report.Payload64[4] == 0x2B);
+
+        // The LED endpoint opened by the capture is still needed by every colour write.
+        Assert.Contains(WirelessInitializationSequence.Reports, report =>
+            report.Payload64[1] == 0x09 && report.Payload64[2] == 0x0D && report.Payload64[3] == 0x00 && report.Payload64[4] == 0x01);
+    }
+
+    [Fact]
+    public void Reports_SkipOnlyTheMarkedEntries_AndKeepCaptureOrder()
     {
         var entries = WirelessInitializationSequence.Entries;
         var expected = entries
+            .Where(entry => !entry.ProfileSetting)
             .Where(entry => !WirelessInitializationSequence.SkipRepeatedRadioReports || !entry.RepeatedRadioReport)
             .Select(entry => entry.PayloadHex)
             .ToList();

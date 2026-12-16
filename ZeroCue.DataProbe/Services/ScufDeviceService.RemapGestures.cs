@@ -1399,13 +1399,15 @@ namespace ZeroCue.DataProbe.Services
             // unavailable or a virtual report fails.
             SubmitKeyboardOutput();
 
+            var leftStickOut = ApplyStickOutput(ControlSide.Left, leftStickX, leftStickY);
+            var rightStickOut = ApplyStickOutput(ControlSide.Right, rightStickX, rightStickY);
+            RouteSticksToMouse(ref leftStickOut, ref rightStickOut);
+
             if (_xbox == null)
             {
                 return;
             }
 
-            var leftStickOut = ApplyStickOutput(ControlSide.Left, leftStickX, leftStickY);
-            var rightStickOut = ApplyStickOutput(ControlSide.Right, rightStickX, rightStickY);
             ApplyVirtualStickTargets(ref leftStickOut, ref rightStickOut);
             _xbox.SetAxisValue(Xbox360Axis.LeftThumbX, leftStickOut.X);
             _xbox.SetAxisValue(Xbox360Axis.LeftThumbY, leftStickOut.Y);

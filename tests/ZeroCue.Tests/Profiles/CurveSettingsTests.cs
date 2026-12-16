@@ -145,12 +145,63 @@ namespace ZeroCue.Tests.Profiles
             Assert.Equal("Agresiva", profile.RightStickCurve);
         }
 
+        [Fact]
+        public void FormatThreeKeepsTheDeadzoneTheFirmwareUsedToApply()
+        {
+            const string json = """
+                {"FormatVersion":3,"StickDeadzoneMinPercent":2,"StickDeadzoneMaxPercent":100,"RightStickDeadzoneMinPercent":29,
+                 "RightStickDeadzoneMaxPercent":100,"RightTriggerCurve":"Lineal","RightStickCurve":"Lineal","RumbleIntensity":60}
+                """;
+            var profile = JsonSerializer.Deserialize<ScufProfile>(json)!;
+
+            ProfileMigrations.Upgrade(profile);
+
+            Assert.Equal(8, profile.StickDeadzoneMinPercent);
+            Assert.Equal(29, profile.RightStickDeadzoneMinPercent);
+            Assert.Equal((byte)60, profile.RightRumbleIntensity);
+            Assert.Equal("Gamepad", profile.LeftStickMode);
+            Assert.Equal("Gamepad", profile.RightStickMode);
+            Assert.Equal("Static", profile.LightingEffect);
+        }
+
+        [Fact]
+        public void ASmallDeadzoneChosenInFormatFourIsRespected()
+        {
+            var profile = new ScufProfile { StickDeadzoneMinPercent = 2, LeftStickMode = "Mouse", RightStickMode = "Gamepad", RightRumbleIntensity = 10 };
+
+            ProfileMigrations.Upgrade(profile);
+
+            Assert.Equal(2, profile.StickDeadzoneMinPercent);
+            Assert.Equal("Mouse", profile.LeftStickMode);
+            Assert.Equal((byte)10, profile.RightRumbleIntensity);
+        }
+
+        [Fact]
+        public void OldProfilesCanBeExportedAndImportedBack()
+        {
+            var profile = JsonSerializer.Deserialize<ScufProfile>("""{"FormatVersion":1,"TriggerCurve":"Agresiva"}""")!;
+            var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"zerocue-{System.Guid.NewGuid():N}.json");
+            try
+            {
+                ProfileTransferService.Export(profile, "Old", path);
+                var imported = ProfileTransferService.ReadImport(path).Profile;
+
+                Assert.Equal(ScufProfile.CurrentFormatVersion, imported.FormatVersion);
+                Assert.Equal("Agresiva", imported.RightTriggerCurve);
+            }
+            finally
+            {
+                System.IO.File.Delete(path);
+            }
+        }
+
         [Theory]
         [InlineData(0, false)]
         [InlineData(1, true)]
         [InlineData(2, true)]
         [InlineData(3, true)]
-        [InlineData(4, false)]
+        [InlineData(4, true)]
+        [InlineData(5, false)]
         public void SupportedVersions(int version, bool supported)
         {
             Assert.Equal(supported, ProfileMigrations.IsSupported(version));

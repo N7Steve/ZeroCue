@@ -234,49 +234,6 @@ namespace ZeroCue.DataProbe.ViewModels
             }, ct);
         }
 
-        private byte _rumbleIntensity = 100;
-        public byte RumbleIntensity
-        {
-            get => _rumbleIntensity;
-            set
-            {
-                var clamped = Math.Clamp(value, (byte)0, (byte)100);
-                if (SetProperty(ref _rumbleIntensity, clamped))
-                {
-                    OnPropertyChanged(nameof(RumbleIntensityText));
-                    DebounceRumbleIntensityUpdate();
-                }
-            }
-        }
-
-        public string RumbleIntensityText => $"{RumbleIntensity}%";
-
-        private CancellationTokenSource? _rumbleDebounceCts;
-        private void DebounceRumbleIntensityUpdate()
-        {
-            _rumbleDebounceCts?.Cancel();
-            _rumbleDebounceCts = new CancellationTokenSource();
-            var ct = _rumbleDebounceCts.Token;
-
-            Task.Run(async () =>
-            {
-                try
-                {
-                    await Task.Delay(150, ct);
-                    if (!ct.IsCancellationRequested)
-                    {
-                        await _service.SetRumbleIntensityAsync(RumbleIntensity, CancellationToken.None);
-                        _service.RumbleIntensity = RumbleIntensity;
-                        _service.SaveProfile(SelectedProfile);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Dispatcher.UIThread.Post(() => EventLog.Add($"[WARN] Rumble command failed: {ex.Message}"));
-                }
-            }, ct);
-        }
-
         private readonly string[] _themeResourceNames =
         {
             "DefaultTheme",
@@ -1210,7 +1167,6 @@ namespace ZeroCue.DataProbe.ViewModels
         public ICommand AcceptRemapCommand { get; }
         public ICommand MapActionCommand { get; }
         public ICommand ManualMapCommand { get; }
-        public ICommand TestRumbleCommand { get; }
         public ICommand CreateProfileCommand { get; }
 
         // Observable log list
@@ -1318,10 +1274,10 @@ namespace ZeroCue.DataProbe.ViewModels
             }
         }
 
-        public bool DPadUp => DPadState == "Up";
-        public bool DPadDown => DPadState == "Down";
-        public bool DPadLeft => DPadState == "Left";
-        public bool DPadRight => DPadState == "Right";
+        public bool DPadUp => DPadState.Contains("Up", StringComparison.Ordinal);
+        public bool DPadDown => DPadState.Contains("Down", StringComparison.Ordinal);
+        public bool DPadLeft => DPadState.Contains("Left", StringComparison.Ordinal);
+        public bool DPadRight => DPadState.Contains("Right", StringComparison.Ordinal);
 
         // Normalized sticks values (0 to 100 range, center = 50)
         public double LeftStickXNormalized => 50.0 + (_service.LeftStickX / 32768.0) * 40.0;
@@ -1347,6 +1303,9 @@ namespace ZeroCue.DataProbe.ViewModels
 
         /// <summary>Response curves of the sticks, one per side.</summary>
         public CurvePageViewModel Sticks { get; }
+
+        /// <summary>Lighting effect, vibration, auto-off, battery and what each stick drives.</summary>
+        public ControllerDeviceViewModel Device { get; }
 
         /// <summary>Response curves of the triggers, one per side.</summary>
         public CurvePageViewModel Triggers { get; }
@@ -1411,11 +1370,6 @@ namespace ZeroCue.DataProbe.ViewModels
             AcceptRemapCommand = new RelayCommand(AcceptRemap);
             MapActionCommand = new RelayCommand<string>(HandleMapAction);
             ManualMapCommand = new RelayCommand<string>(HandleKeyPress);
-            TestRumbleCommand = new RelayCommand(() =>
-            {
-                byte motor = (byte)Math.Round(RumbleIntensity / 100.0 * byte.MaxValue);
-                _service.TestRumble(motor, motor);
-            });
             CreateProfileCommand = new RelayCommand(OpenCreateProfileDialog);
             ConfirmProfileEditorCommand = new RelayCommand(ConfirmProfileEditor);
             CancelProfileEditorCommand = new RelayCommand(CloseProfileEditorDialog);
@@ -1432,6 +1386,7 @@ namespace ZeroCue.DataProbe.ViewModels
             RefreshAdvancedMappingsCommand = new RelayCommand(RefreshAdvancedMappings);
             Triggers = CurvePageViewModel.ForTriggers(_service, () => _service.SaveProfile(SelectedProfile));
             Sticks = CurvePageViewModel.ForSticks(_service, () => _service.SaveProfile(SelectedProfile));
+            Device = new ControllerDeviceViewModel(_service, Sticks, () => _service.SaveProfile(SelectedProfile));
             SetStandardModeCommand = new RelayCommand(() => IsShiftMode = false);
             SetShiftModeCommand = new RelayCommand(() => IsShiftMode = true);
             OpenShiftModifierPickerCommand = new RelayCommand(() =>
@@ -1519,6 +1474,7 @@ namespace ZeroCue.DataProbe.ViewModels
         {
             Triggers.RefreshLocalizedText();
             Sticks.RefreshLocalizedText();
+            Device.RefreshLocalizedText();
             NotifyRemapGestureStateChanged();
             NotifySelectedShiftModifierChanged();
             RefreshAdvancedMappings();
@@ -1793,7 +1749,7 @@ namespace ZeroCue.DataProbe.ViewModels
             RgbGreen = _service.RgbGreen;
             RgbBlue = _service.RgbBlue;
             RgbBrightness = _service.RgbBrightness;
-            RumbleIntensity = _service.RumbleIntensity;
+            Device.OnProfileLoaded();
             IsEcoModeEnabled = _service.EcoMode;
             if (SynchronizeShiftModifierMappings() && !string.IsNullOrWhiteSpace(SelectedProfile))
             {

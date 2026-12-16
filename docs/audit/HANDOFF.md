@@ -142,6 +142,21 @@ Petición de un usuario: G5 → pulsar una vez deja F pulsada, pulsar otra vez l
   cerrar la app y desconectar con F fijada (no debe quedar pulsada); cambiar de perfil con F fijada.
   Por cable sin ViGEmBus no funciona (IN-10, igual que el resto de mapeos a teclado).
 
+### 1.5 Issues #8, #9 y #11 de GitHub, publicadas en `v0.1.0-alpha.21` junto al rediseño (16/12/2026)
+
+- **#8 (teclas ignoradas en Arma Reforger):** ver IN-6 en §3. Falta confirmarlo en el juego; si Arma
+  o su anti-cheat rechazan la entrada inyectada, no se intenta esquivar.
+- **#9 (teclas multimedia):** `MediaKeyTarget`, fila en la pestaña Teclado y «Añadir tecla multimedia»
+  en macros. No admiten «Mantener fijo». Pendiente aparte: `MouseMove*` no tiene salida, y las flechas
+  grabadas en macros (`Up/Down/Left/Right`) se reproducen como D-pad.
+- **#11 (receptor no conecta):** el receptor V2 es `3A09` con el mando apagado y `3A08` al enlazar.
+  Instalar con el mando apagado dejaba los nodos `3A08` recordados en HID. El motor ahora los olvida
+  (`ForgetStaleDisconnectedNodesAsync`). Causa del usuario no confirmada: hace falta su log.
+- **Validar con hardware (#11):** restaurar el receptor, usar iCUE con el mando encendido, apagar el
+  mando, instalar el driver del receptor (esperado `Forget disconnected node … exit=0`) y encender el
+  mando (esperado `3A08 … readiness=Ready` y conexión).
+- `ScufAckReader`: una cancelación entre dos lecturas ya no se notifica como timeout (test inestable).
+
 ## 2. Lo primero que hay que hacer
 
 1. **Recoger el resultado de la prueba con hardware de la dev.5** (dev.2–dev.4 analizadas en §1.1–§1.3). El log está en
